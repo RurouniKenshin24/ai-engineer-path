@@ -40,7 +40,7 @@ developed and tested on macOS and should work on Linux. Windows isn't supported 
 test runner relies on POSIX process groups.
 
 ```sh
-git clone <repository-url> ai-engineer-path
+git clone https://github.com/RurouniKenshin24/ai-engineer-path.git
 cd ai-engineer-path
 uv sync
 uv run practice
