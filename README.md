@@ -121,7 +121,8 @@ service. Career prep has been tried only on `claude-sonnet-5-6`.
   ([Where your data lives](docs/user-guide.md#where-your-data-lives)).
 
 [Privacy & keys](docs/user-guide.md#privacy--keys) says what each request holds,
-how keys are redacted and how your code is run.
+how keys are redacted and how your code is run. To report a security problem, see
+[SECURITY.md](SECURITY.md).
 
 ## Cost
 
