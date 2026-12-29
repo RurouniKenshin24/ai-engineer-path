@@ -943,7 +943,10 @@ def test_a_hint_names_the_learners_workspace_and_the_temp_folder_by_role(make_ai
 
     text = ai_ctx.fake.requests[0].messages[-1].text.split("FAILING TESTS\n", 1)[1]
     assert "<tmp>/" in text and "/solution.py <workspace>/x" in text
-    assert str(ai_ctx.workspace_root) not in text and tempfile.gettempdir() not in text
+    assert str(ai_ctx.workspace_root) not in text
+    # The temp folder as a whole folder, ending in a slash: on Linux it is /tmp, and the
+    # <tmp>/tmpab12 that replaces it still holds the letters "/tmp".
+    assert f"{tempfile.gettempdir()}/" not in text
 
 
 def test_build_hint_request_lists_earlier_hints_oldest_first(fixture_exercise):
