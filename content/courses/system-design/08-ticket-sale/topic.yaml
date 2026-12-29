@@ -1,0 +1,75 @@
+id: s08-ticket-sale
+order: 8
+title: Limited-seat ticket sale
+summary: One stadium show, 40,000 seats and 2 million fans at 10:00, from estimates, API and data model to a waiting room with admission control, seat holds that expire, never selling a seat twice, paying exactly once when payments fail, and bots and fairness.
+est_minutes: 75
+checked: 2026-12-28
+prerequisites:
+  [s01-estimates-and-scaling, s02-storing-data, s03-caching-and-queues,
+   s04-consistency-and-reliability, s06-rate-limiter-service]
+prepare: [postgres-transaction-isolation, stripe-idempotency]
+resources:
+  [cloudflare-waiting-room, cloudflare-waiting-room-events, redis-replication,
+   dynamodb-transactions, mysql-semisync, stripe-place-hold, stripe-webhooks,
+   stripe-rate-limits, adyen-idempotency, aws-idempotent-apis, idempotency-key-draft,
+   aws-transactional-outbox, sre-handling-overload, book-sdi, book-ddia,
+   system-design-primer]
+project:
+  title: A ticket sale you can stampede
+  brief: >-
+    Build a small ticket sale for a 2,000-seat hall, in any language you like. Keep one row per
+    seat in PostgreSQL or MySQL, with a hold endpoint that runs a single conditional UPDATE and
+    lets holds lapse by the database's clock, and a pay endpoint. Write a stub card provider
+    yourself: it honours idempotency keys, captures and cancels, declines one call in ten, on
+    one call in twenty approves but answers only after your client has timed out, and leaves one
+    in fifty waiting for a customer who never confirms. Put a waiting room in front, with signed
+    queue tokens that carry a random number and one admission threshold that a small controller
+    raises from the number of active shoppers, the latency of holds and the payment backlog.
+    Drive 100,000 simulated fans at it with a load tool such as k6 or Locust, or an asyncio
+    script, all joining in the two minutes before the sale opens and favouring the front rows.
+    Afterwards, check four invariants in SQL and against the stub's log: no seat has two
+    tickets, every approval the stub gave ended either captured with tickets or cancelled
+    without them, no order was charged twice, and no seat stayed in paying past your timeout
+    while the stub was up. Run it again while killing the booking service and the stub at random
+    moments, and check again. Finish with a one-page note: the hold length you chose and how
+    many seats it hid, the admission rate the controller settled on, and every invariant you
+    broke on the way and what fixed it.
+  skills:
+    - holding and selling seats with conditional updates that can't double-sell
+    - building a waiting room whose status checks need no database read
+    - keeping payments idempotent through retries, timeouts and crashes
+    - checking business invariants after a run with injected failures
+  stretch:
+    - Keep the holds in Redis with SET NX and an expiry instead, fail its primary over to an
+      asynchronous replica in the middle of a run, and count the seats that two fans paid for.
+    - Give simulated fans network delays from 10 to 300 ms, and compare who gets in first
+      under arrival order and under a pre-queue shuffled at the opening.
+    - Sell 2,000 unnumbered tickets from one stock row, measure conflicts and latency as the
+      load rises, then split the stock across 10 rows and measure again.
+    - Slow the booking service on purpose during a run, and plot the controller's target,
+      the active shoppers and the 99th-percentile hold latency over time.
+design_prompts:
+  - id: dp-s08-ticket-sale
+    prompt: >-
+      A ticketing platform sells a single reunion show at a stadium with 40,000 numbered seats
+      in 50 sections at four prices. Fans choose seats on a seat map or ask for the best
+      available in a price band. The sale opens at 10:00 on a Saturday, and about 2 million
+      people will be trying at that moment, most of them on phones; each account may buy at
+      most 4 tickets. Payment goes through a third-party card provider, and a fan's bank may
+      ask them to confirm a payment, which can take a few minutes. Resellers will use software
+      and many accounts to get good seats, and the platform's other events keep selling the
+      same day. Never sell a seat twice, through crashes and failovers. Never charge a fan for
+      seats they don't get or twice for one order, and give tickets to everyone whose payment
+      went through. Keep seats a fan has picked theirs for long enough to pay. Give each
+      person one fair chance, whether they joined at 09:40 or 09:59 and however many tabs they
+      open. Tell people honestly where they stand, and quickly when the tickets are gone. Keep
+      the site responsive for the fans let in, and the rest of the platform unaffected.
+    checklist:
+      - Estimates the load on the waiting room, the rate fans can be let in, the hold and payment rates and the time to sell out, with stated assumptions
+      - Puts a waiting room in front of booking, says what sets the admission rate and how a fan proves it is their turn, and what happens when the waiting room or its controller fails
+      - Defines fairness for the sale and defends it against bots and many accounts, with one place per account and the 4-ticket limit enforced in the data
+      - Says how a seat hold is recorded, how long it lasts and why, how it expires, and what releases it
+      - Shows the atomic step that stops a seat being held or sold twice, including a hold of several seats, and a last guard such as a unique key on tickets
+      - Makes payment idempotent from the fan's retries to the card provider, naming the key used at each hop
+      - Says what happens when a payment is declined, times out with an unknown outcome, is approved just before a crash, or waits on a fan who never finishes the bank's check, with the database deciding between a late approval and a timeout's cancel, so no one is charged twice or without tickets, no ticket goes unpaid, and no seats stay stuck, even after a crash
+      - Sizes what the sale shares with the rest of the platform, such as the card provider's request limits and the account service, and keeps the sale inside its share

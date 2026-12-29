@@ -1,0 +1,79 @@
+id: s13-video-streaming
+order: 13
+title: Video streaming
+summary: A video platform for amateur sports clubs, from uploads that are never lost and a chunked transcoding pipeline that builds a bitrate ladder to segments, adaptive bitrate, two CDNs with shields, and view counts.
+est_minutes: 75
+checked: 2026-12-28
+prerequisites:
+  [s01-estimates-and-scaling, s02-storing-data, s03-caching-and-queues,
+   s04-consistency-and-reliability, s05-url-shortener]
+prepare: [apple-hls-authoring, mdn-http-caching]
+resources:
+  [rfc8216-hls, dashif-iop-v5, apple-hls-content-steering, mediaconvert-auto-abr,
+   netflix-do-encoding, netflix-vmaf, meta-av1-reels, ffmpeg-docs, ec2-spot-interruptions,
+   buffer-based-abr, hlsjs-api, dashjs-abr, fastly-request-collapsing, fastly-shielding,
+   cloudfront-origin-shield, cloudfront-origin-failover, rfc8246-immutable, s3-performance,
+   s3-replication-time-control, book-sdi]
+project:
+  title: A small streaming stack you can starve and break
+  brief: >-
+    Take a 20-minute recording of a match, or any video with plenty of motion, and build a
+    ladder of four rungs with FFmpeg and libx264. Cut the source into 60-second chunks, encode
+    them in parallel with a keyframe forced every 2 seconds at the same timestamps in every
+    rung, and package the result as CMAF segments with an HLS playlist, once with 4-second and
+    once with 6-second segments. Check that segment boundaries line up across rungs by listing
+    their start times. Run a chunk queue in a small database table with leases, start three
+    workers, and kill one in the middle of a chunk: show that another worker takes the chunk
+    after the lease expires and that the finished video has every segment exactly once. Serve
+    the segments from a folder through a caching proxy such as NGINX with proxy_cache or
+    Varnish, with immutable cache headers, and play them in a page using hls.js. Shape the
+    network with tc netem on Linux or the Network Link Conditioner on a Mac: 3 Mbit/s with 30 ms
+    of delay, then a drop to 1 Mbit/s halfway through. Log start-up time, stalls and every rung
+    switch from hls.js events, with a cold and a warm proxy, for both segment lengths. Finish
+    by sending view events with duplicates and retries to a small counter, and showing that a
+    view is counted once and only after 10 seconds. Write a one-page note comparing what you
+    measured with the start-up and switching arithmetic in this topic.
+  skills:
+    - building a bitrate ladder with aligned keyframes from parallel chunks
+    - retrying lost work safely with leases and conditional updates
+    - measuring start-up time, stalls and rung switches under a shaped network
+    - reading a cache's hit ratio for many small, immutable files
+  stretch:
+    - Encode the same chunk at five bitrates per resolution, score each with libvmaf, and pick
+      a ladder from the points nearest the best quality for each bitrate. Compare it with the
+      fixed ladder for a fast match and for a talk filmed from a tripod.
+    - Put a second proxy beside the first as a second CDN, publish both as pathways with a
+      steering manifest or a second URL, stop the first proxy during playback, and time how
+      long the player takes to move.
+    - Run the workers on spot or preemptible machines, or kill them at random every few
+      minutes, and measure how much encoding time the leases waste.
+    - Encode one chunk with libx264 and with SVT-AV1 at the same VMAF score, and compare file
+      sizes and encoding time.
+design_prompts:
+  - id: dp-s13-video-streaming
+    prompt: >-
+      A video platform for amateur sports clubs across Europe. Club volunteers upload full
+      match recordings, about 100 minutes at 1080p and 10 Mbit/s, so 7.5 GB each, and short
+      clips, from phones or club cameras over Wi-Fi or 4G that drops. Players, families and
+      fans watch mostly on phones, some from far abroad; a typical match draws a few dozen
+      viewers in its first days, and one clip drew 300,000 views in its first hour. Clubs report
+      views to sponsors monthly, and some deals pay per view; club admins remove videos. Assume
+      25,000 clubs, 40,000 matches and 150,000 one-minute clips a week, 16,000 matches finishing
+      their upload between 16:00 and 22:00 on Saturday, 15 million hours watched a month and
+      100,000 streams at once on Sunday evening. Once the app says a video is uploaded, losing
+      a zone or a region must not lose it. A match must play at one quality within 15 minutes
+      of its upload finishing, even on Saturday evening, with all qualities later. On a 3 Mbit/s
+      phone connection, playback must start within 2 seconds in 9 plays out of 10 and stall for
+      under 1% of watch time. Losing a zone, a region or a CDN must not stop playback; the last
+      CDN failure took everything down for 40 minutes. A view means at least 10 seconds
+      watched: the count under a video may lag by minutes, but the sponsors' report must never
+      count a view twice. Live streaming, DRM and recommendations are out of scope.
+    checklist:
+      - Estimates upload throughput, encoding work and storage at the Saturday peak, edge bandwidth and segment requests, with stated assumptions
+      - Uploads straight to object storage in resumable parts, says when an upload counts as safe in a second region, and how a lost completion call is caught
+      - Designs a ladder with keyframes aligned across rungs, never above the source, and says when to choose rungs per video
+      - Splits encoding into retryable chunk tasks with leases, meets the 15 minutes at the peak with a zone down, and sizes the fleet and the quotas it needs
+      - Chooses a segment length and manifest format and shows the start-up time by arithmetic on a 3 Mbit/s link, for warm and cold starts
+      - Explains how the player picks a rung, switches down and up, and abandons a segment that would arrive too late
+      - Designs the CDN path with immutable headers, a clean cache key and a shield, sizes origin egress normally and after a CDN fails, and handles a viral clip, a lost home region and a removed video
+      - Counts a view after 10 seconds without double counting retries, keeps an approximate public count and a monthly report that counts each view once

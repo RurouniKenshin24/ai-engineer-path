@@ -1,0 +1,9 @@
+id: ai-04-tool-dispatch
+title: Tool dispatch
+track: ai
+pattern: parsing, validating and dispatching tool calls
+level: hard
+est_minutes: 30
+language: python
+tags: [tools, function-calling, json-schema, validation, exceptions]
+resources: [json-schema-guide, owasp-llm-top10]

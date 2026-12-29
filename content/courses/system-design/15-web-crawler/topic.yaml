@@ -1,0 +1,87 @@
+id: s15-web-crawler
+order: 15
+title: Web crawler
+summary: A polite crawler for a new search index, from estimates, API and data model to per-host queues with leases, pace and robots.txt, opt-outs, freshness, trap budgets and duplicate URLs and pages with normalisation, Bloom filters and simhash.
+est_minutes: 75
+checked: 2026-12-28
+prerequisites:
+  [s01-estimates-and-scaling, s02-storing-data, s03-caching-and-queues,
+   s04-consistency-and-reliability, s06-rate-limiter-service]
+prepare: [rfc9309-robots-exclusion, mdn-conditional-requests]
+resources:
+  [rfc3986-uri-syntax, rfc6596-canonical-link, rfc6585,
+   rfc9110-http-semantics, google-robots-txt, google-reduce-crawl-rate,
+   google-verify-googlebot, bing-crawl-delay-2012, sitemaps-protocol, google-build-sitemap,
+   indexnow-docs, public-suffix-list, warc-format, s3-performance, google-public-dns-isp,
+   irlbot-paper, cho-freshness-paper, bloom-filter-survey, manku-simhash-paper,
+   broder-resemblance-paper, henzinger-near-duplicates, data-scraping-joint-statement,
+   aws-backoff-jitter, book-sdi, book-ddia, system-design-primer]
+project:
+  title: A polite crawler you can trap
+  brief: >-
+    Build a small crawler and a test site to aim it at, both on your own machine: never point
+    it at sites you don't own or have permission to crawl. Make the site with a few hundred
+    pages served under three or four local host names, such as shop.localhost and
+    news.localhost, all from one address. Give it a robots.txt with Disallow and Allow rules
+    and a Crawl-delay, pages that answer slowly, a switch that makes a host answer 503 with a
+    Retry-After, an endless calendar, links carrying session IDs, the same article at several
+    URLs and copies that differ only in a date or an advert. Log every request the site
+    receives with its time. Write the crawler in any language, with a queue per host and
+    leases kept in SQLite or PostgreSQL, a few fetchers working at once, URL normalisation,
+    a seen check and simhash fingerprints of each page's text. First crawl the site and prove
+    from the site's own log that no host ever had two requests at once, that gaps were never
+    shorter than the pace allowed, and that no disallowed path was fetched. Then turn on the
+    503s and check that nothing arrives before Retry-After has passed. Kill a fetcher in the
+    middle of a request and count what the reaper fetches twice. Finally, count how many
+    calendar pages and duplicate pages were fetched and indexed, before and after adding
+    site budgets, shape limits and the duplicate checks. Finish with a one-page note
+    comparing what you measured with the design's bounds.
+  skills:
+    - scheduling hosts rather than URLs, with leases that survive a crashed fetcher
+    - reading and obeying robots.txt, Crawl-delay, 429, 503 and Retry-After
+    - normalising URLs and checking billions of them against what is already known
+    - finding exact and near-duplicate pages with a content hash and simhash
+    - bounding what a crawler trap or a spam site can cost
+  stretch:
+    - Replace the seen check with a Bloom filter sized for 10,000 URLs at 1% false positives,
+      fill it with 10,000 and then 20,000 URLs, and compare the false-positive rates you
+      measure with the formula's 1% and about 16%.
+    - Add MinHash over 5-word shingles beside simhash, make 200 pairs of pages that share
+      between 50% and 100% of their text, and plot which pairs each method calls duplicates.
+    - Add a per-address limit shared by the host names on one address, run two crawler
+      processes against it, and show from the site's log that the address's limit held.
+    - Serve robots.txt from a host that answers 500 for an hour, then 429, then 404, and check
+      that the crawler fetches nothing, then nothing, then everything, as the design says.
+design_prompts:
+  - id: dp-s15-web-crawler
+    prompt: >-
+      A crawler for a European search engine that is building its own index in about 30
+      languages. The index team wants 4 billion pages worth indexing; the news team wants new
+      articles in search within half an hour; site owners, from small shops on shared hosting
+      to marketplaces with 40 million pages, pay for every request. Assume the crawler knows
+      about 30 billion URLs on 150 million hosts, learns 100 million more a day and fetches
+      from about 40 million hosts a day, including the 100 million most promising new URLs.
+      Of the indexed pages, 2% change at least daily, 18% about weekly and the rest more
+      slowly; 20,000 news sites have about 25 front and section pages each; an average page is
+      40 KB compressed with 50 links. The crawler must never fetch a page that robots.txt
+      disallows, judged by a copy at most 24 hours old, and must fetch nothing from a host
+      whose robots.txt fails with a server error. By default it sends one request at a time
+      to a host, at least 5 seconds apart or further if Crawl-delay asks, slows at once on
+      429 or 503 and waits out any Retry-After, and limits hosts that share one server. A
+      verified site owner can stop it within 5 minutes. News front pages are fetched every 15
+      minutes, and new articles linked from them within 30 minutes; every indexed page is
+      fetched again within 30 days where its host's pace allows. A page found at several URLs
+      or copied with small changes is indexed once, and no URL is fetched before it is due
+      except once after a crash. No site may take more than its daily budget, whatever it
+      links to. Losing a server or a zone must not stop the crawl or break the politeness
+      rules; losing the region stops it until a standby takes over, still without breaking
+      them.
+    checklist:
+      - Estimates fetches a second, links a second, URL records and storage from stated assumptions, and says which numbers shape the design
+      - Keeps a queue per host and schedules hosts, deciding each lease in one place with a conditional update, and says what frees a lease when a fetcher dies and what keeps the limit through a failover
+      - Paces each host and each shared server, slowing on 429, 503 and Retry-After and recovering once they stop, honouring Crawl-delay, raising the pace above the default only on evidence, and says what happens when the shared limiter fails
+      - Fetches robots.txt per origin at most a day apart, checks it when a URL is leased, and says what 2xx, 3xx, 4xx, 429 and 5xx answers mean and why
+      - Normalises URLs and checks every found link against those already known, comparing the memory and the errors of an exact set with a Bloom filter's
+      - Finds exact and near-duplicate pages with a content hash and simhash or MinHash, says how neighbours are found among billions, and settles two copies arriving at once
+      - Spends a fixed recrawl budget by each page's estimated change rate, knows why fetching in proportion to change wastes it, uses conditional requests, and shows news articles fetched within 30 minutes, including when a zone is lost or a 429 slows the site
+      - Bounds traps and spam with daily site budgets and URL shape limits, applies a site owner's stop within 5 minutes, and says which constraints hold when the region is lost

@@ -1,0 +1,9 @@
+id: ai-11-agent-loop
+title: Agent loop
+track: ai
+pattern: a tool-calling loop with step and token budgets
+level: medium
+est_minutes: 25
+language: python
+tags: [agents, tools, loops, budgets, exceptions]
+resources: [anthropic-building-agents, openai-agents-guide]

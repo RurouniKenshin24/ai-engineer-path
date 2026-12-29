@@ -1,0 +1,10 @@
+id: al-07-top-k-frequent
+title: Top k most frequent words
+track: algorithms
+pattern: heap / top-k
+level: medium
+est_minutes: 15
+language: python
+tags: [heap, counter, sorting, top-k]
+leetcode_link: https://leetcode.com/problems/top-k-frequent-words/
+resources: [fcc-dsa-python, neetcode-roadmap]

@@ -1,0 +1,10 @@
+id: al-03-shortest-window
+title: Shortest window containing all required letters
+track: algorithms
+pattern: sliding window
+level: hard
+est_minutes: 30
+language: python
+tags: [sliding-window, hash-map, strings, counting]
+leetcode_link: https://leetcode.com/problems/minimum-window-substring/
+resources: [fcc-dsa-python, neetcode-roadmap]

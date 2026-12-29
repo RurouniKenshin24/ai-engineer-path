@@ -1,0 +1,9 @@
+id: ai-03-safe-templates
+title: Safe prompt templates
+track: ai
+pattern: templating and escaping
+level: medium
+est_minutes: 25
+language: python
+tags: [prompts, templates, escaping, regex, strings]
+resources: [dair-prompt-guide]

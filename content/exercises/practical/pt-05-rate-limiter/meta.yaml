@@ -1,0 +1,9 @@
+id: pt-05-rate-limiter
+title: Sliding-window rate limiter
+track: practical
+pattern: rate limiting
+level: hard
+est_minutes: 25
+language: python
+tags: [deque, rate-limiting, classes, time]
+resources: [fcc-system-design]

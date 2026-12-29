@@ -1,0 +1,19 @@
+id: system-design
+title: System design
+subject: system design
+order: 2
+draft: false
+topic_prefix: s
+recall_track: system-design
+exercise_track: system-design
+groups:
+  - title: Building blocks
+    first: 1
+    last: 4
+    kind: lessons
+    pages: [3, 5]
+  - title: Interview problems
+    first: 5
+    last: 16
+    kind: problems
+    pages: [5, 7]

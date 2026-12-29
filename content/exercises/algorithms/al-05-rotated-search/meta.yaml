@@ -1,0 +1,10 @@
+id: al-05-rotated-search
+title: Search a rotated sorted list
+track: algorithms
+pattern: binary search
+level: medium
+est_minutes: 20
+language: python
+tags: [binary-search, arrays, rotation]
+leetcode_link: https://leetcode.com/problems/search-in-rotated-sorted-array/
+resources: [fcc-dsa-python, neetcode-roadmap]

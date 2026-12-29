@@ -1,0 +1,48 @@
+id: s01-estimates-and-scaling
+order: 1
+title: Estimates and scaling basics
+summary: The numbers behind a design, how latency shapes it, scaling up or out, stateless services, load balancers, CDNs, and how to spend 45 minutes in the interview.
+est_minutes: 60
+checked: 2026-12-28
+prerequisites: []
+prepare: [fcc-system-design]
+resources:
+  [system-design-primer, dean-numbers-talk, azure-network-latency, tail-at-scale,
+   sre-load-balancing-datacenter, twelve-factor-processes, mdn-http-caching, book-ddia,
+   book-sdi]
+exercise: sd-01-estimator
+project:
+  title: Measure the numbers you estimated
+  brief: >-
+    Build a small HTTP service with two endpoints: one that answers at once, and one that
+    waits a random 5 to 500 ms before answering, standing in for requests of uneven cost. Keep
+    each user's login session in the process's memory at first. Before running anything,
+    write down an estimate: from the slow endpoint's average time and the number of requests
+    each copy handles at once, how many requests a second three copies should sustain. Then
+    run three copies behind a load balancer you run yourself, such as NGINX or HAProxy, on
+    one machine or in containers, and drive a fixed request rate at it with a load tool such
+    as k6, wrk, hey or Locust. Record the 50th, 95th and 99th percentile response times and
+    the error rate at four rates, up to and past the point where they break. Repeat with
+    round robin and with least connections, and compare the tails. Stop one copy in the
+    middle of a run and note how many requests fail and for how long. Then watch what that
+    does to logged-in users, move the sessions to a shared store such as Redis or Valkey,
+    and run the same stop again. Finish with a one-page note: your estimate against what you
+    measured, which algorithm won and why, and what the stopped copy taught you.
+  skills:
+    - turning a throughput estimate into a prediction you can test
+    - measuring percentiles rather than averages under load
+    - comparing load-balancing algorithms on requests of uneven cost
+    - moving session state out of a service so any copy can serve any user
+  stretch:
+    - Put a caching proxy, such as NGINX's proxy cache or Varnish, in front of a
+      read-only endpoint, send requests whose keys follow a skewed popularity curve and then
+      a flat one, and compare the hit ratios and the origin's load.
+    - Make one copy slow rather than dead, by adding a fixed 2-second delay, and see how
+      long each algorithm keeps sending it traffic and what passive and active health checks
+      change.
+    - Time round trips from your machine to cloud regions near and far, then work out the
+      minimum each could be from the straight-line distance and the speed of light in fibre,
+      and explain the gap.
+    - Write the four estimates for a product you work on, with every assumption stated, and
+      present them to a colleague in five minutes, ending with the design decision each one
+      drives.

@@ -1,0 +1,79 @@
+id: s09-news-feed
+order: 9
+title: News feed
+summary: A ranked home feed for a fitness app, with fan-out on write and on read, a hybrid for accounts with millions of followers, timeline caching, ranking within a latency budget, and cursors that keep scrolling stable.
+est_minutes: 75
+checked: 2026-12-28
+prerequisites:
+  [s01-estimates-and-scaling, s02-storing-data, s03-caching-and-queues,
+   s04-consistency-and-reliability, s06-rate-limiter-service]
+prepare: [aws-caching-challenges, tail-at-scale]
+resources:
+  [linkedin-followfeed, facebook-multifeed, meta-feed-ranking, x-recommendation-algorithm,
+   youtube-dnn-recommendations, twitter-snowflake, rfc9562-uuid, slack-api-pagination,
+   postgres-limit-offset, redis-zadd, redis-cluster-spec, memcache-at-facebook, book-ddia,
+   book-sdi]
+project:
+  title: A feed you can push, pull and break
+  brief: >-
+    Build a small feed service for a made-up social app. Generate 100,000 accounts whose
+    follower counts follow a power law, so that a few dozen have over 10,000 followers, and
+    a stream of posts. Write fan-out on write into Redis or Valkey sorted sets, or a SQLite
+    table, with workers reading a queue, and fan-out on read that merges authors' recent
+    posts when a feed is opened. Before measuring, predict for each the inserts per post,
+    the reads per feed open and the memory the timelines take. Then drive posts and feed
+    reads at about 60 reads to each post with a load tool such as k6, Locust or wrk, and
+    record inserts a second, memory, and the 50th and 99th percentile feed latency for push,
+    pull, and a hybrid that pulls accounts above a follower threshold. Try thresholds of
+    1,000, 5,000 and 20,000 followers and plot the total work. Next, add newest-first
+    pagination with a keyset cursor and with offsets, and write a test that adds 50 posts
+    while a client pages through: count the repeats and skips each way. Finally, kill a
+    fan-out worker halfway through a post from a big account, let the post be delivered
+    again, and check that no timeline holds it twice or has moved it. Finish with a one-page
+    note: your predictions against the measurements, the threshold you would choose and
+    why, and what the killed worker showed.
+  skills:
+    - predicting, then measuring, the write and read cost of push, pull and a hybrid
+    - choosing a threshold for big accounts from measurements, not habit
+    - writing keyset cursors that stay stable while new posts arrive
+    - making fan-out safe to run twice
+  stretch:
+    - Rank each feed with a simple score, such as affinity times kudos times a decay with
+      age, save a snapshot per session, and show that page 2 never repeats page 1 while
+      kudos keep changing the scores.
+    - Flush the timeline cache in the middle of a run, and measure the rebuild load on the
+      post store with and without one rebuild per viewer and a cap on rebuilds per server.
+    - Run two copies of the stack as two regions, with 80 ms of injected delay between their
+      logs (Toxiproxy or tc netem), delete a post in one, and time how long it stays visible
+      in the other, with and without a cut-off on replication lag.
+    - Give one account 50,000 followers, post from it every second, and compare its fan-out
+      lag with and without splitting each post into messages of 5,000 followers.
+design_prompts:
+  - id: dp-s09-news-feed
+    prompt: >-
+      The home feed of a fitness app where people share runs, rides and hikes as posts. There
+      are 50 million accounts; 20 million people open the app each day and 28 million each
+      week. Each daily user opens the feed 5 times a day and reads 3 pages of 20 posts each
+      time, and people post 5 million times a day. The average account follows 150 others,
+      at most 5,000. Most accounts have a few dozen followers, but about 5,000 big accounts
+      (athletes, clubs, brands) have over 100,000 each, 1 billion follows between them, and
+      the largest has 12 million; they post about twice a day. Sunday mornings carry 4 times
+      an average hour's posts and reads. Users live in two regions, North America (60%) and
+      Europe (40%). The feed is ranked by default, with a newest-first option, and shows a
+      count of new posts while scrolling. The first page must arrive within 200 ms at the
+      99th percentile, measured at the server, and later pages within 100 ms. 99% of a
+      month's posts must reach every follower's feed within 10 seconds, the largest
+      account's included, and no post may be lost. A deleted or "only me" post must
+      vanish from every feed within 60 seconds, and within 60 seconds of a block, the
+      blocked person must see none of the blocker's posts. Scrolling must never
+      show a post twice, and new arrivals must never move what is being read. At least
+      99.9% of feed requests must succeed in a month, also while a zone or the fan-out
+      pipeline is down.
+    checklist:
+      - Compares fan-out on write and on read with the brief's numbers, giving inserts a day, the largest burst and reads per open
+      - Says how accounts with millions of followers meet 10 seconds, the threshold, and what happens when one crosses it
+      - Sizes the timeline cache, says who gets a timeline, and how a lost one is rebuilt without overloading the stores
+      - Describes the ranking pipeline from candidates to scores and rules, fits it in 200 ms, and names the fallback
+      - Paginates with cursors, says what one holds in each mode, and keeps a ranked feed stable while posts arrive
+      - Hides deleted, private and blocked posts within 60 seconds, even when an invalidation is lost or a region lags
+      - Says what happens when fan-out workers, a timeline cache node or a region fail, and how fresh the feed stays

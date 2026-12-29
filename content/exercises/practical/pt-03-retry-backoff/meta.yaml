@@ -1,0 +1,9 @@
+id: pt-03-retry-backoff
+title: Retry with exponential backoff
+track: practical
+pattern: retries
+level: medium
+est_minutes: 20
+language: python
+tags: [exceptions, backoff, higher-order-functions, resilience]
+resources: [fcc-system-design]

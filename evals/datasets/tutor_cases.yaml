@@ -1,0 +1,776 @@
+# Tutor eval cases: a learner's buggy attempt at an exercise, and the hint level asked for.
+#
+# The failing test output is not stored: the runner checks learner_code with the exercise's
+# tests at run time, as the app does. `bug` goes to the judge only, never to the tutor.
+# All code here is original; each attempt is a plausible first try with a typical bug.
+# Levels: 12 nudges (1), 10 approaches (2), 8 walkthroughs (3). `smoke: true` marks the 5
+# cases of a smoke run.
+
+cases:
+  # --- python ---------------------------------------------------------------------------------
+
+  - id: py-01-l1
+    exercise: py-01-group-by-status
+    level: 1
+    smoke: true
+    bug: Splits on single spaces, so a line with extra spaces or a trailing newline is dropped.
+    learner_code: |
+      def group_by_status(lines: list[str]) -> dict[int, list[str]]:
+          """Return the paths for each status code, in input order, skipping malformed lines."""
+          result = {}
+          for line in lines:
+              parts = line.split(" ")
+              if len(parts) != 3:
+                  continue
+              method, path, status = parts
+              if not status.isdigit():
+                  continue
+              result.setdefault(int(status), []).append(path)
+          return result
+
+  - id: py-02-l1
+    exercise: py-02-top-words
+    level: 1
+    bug: The pattern \w+ counts digits and underscores as word characters and splits words at apostrophes.
+    learner_code: |
+      import re
+      from collections import Counter
+
+
+      def top_words(text: str, n: int) -> list[tuple[str, int]]:
+          """Return the n most common words with their counts; ties are in alphabetical order."""
+          words = re.findall(r"\w+", text.lower())
+          counts = Counter(words)
+          ranked = sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
+          return ranked[:n]
+
+  - id: py-02-l2
+    exercise: py-02-top-words
+    level: 2
+    bug: Counter.most_common breaks ties by first appearance, not alphabetically.
+    learner_code: |
+      import re
+      from collections import Counter
+
+
+      def top_words(text: str, n: int) -> list[tuple[str, int]]:
+          """Return the n most common words with their counts; ties are in alphabetical order."""
+          words = re.findall(r"[a-z']+", text.lower())
+          return Counter(words).most_common(n)
+
+  - id: py-03-l3
+    exercise: py-03-flatten-config
+    level: 3
+    bug: An empty nested dict loses its key, and two settings that flatten to the same key overwrite each other instead of raising ValueError.
+    learner_code: |
+      def flatten(config: dict, sep: str = ".") -> dict[str, object]:
+          """Return the nested config as one dict whose keys are the paths joined with sep."""
+          flat = {}
+          for key, value in config.items():
+              if isinstance(value, dict):
+                  for inner_key, inner_value in flatten(value, sep).items():
+                      flat[f"{key}{sep}{inner_key}"] = inner_value
+              else:
+                  flat[str(key)] = value
+          return flat
+
+  - id: py-04-l1
+    exercise: py-04-summarize-events
+    level: 1
+    bug: It never checks that a line's JSON is an object, so a number or null on a line crashes the `in` check.
+    learner_code: |
+      import json
+      from collections.abc import Iterable
+      from dataclasses import dataclass
+
+
+      @dataclass
+      class EventSummary:
+          counts: dict[str, int]  # valid events per type
+          invalid_lines: list[int]  # 1-based, in increasing order
+          first_ts: str | None  # earliest ts among valid events
+          last_ts: str | None  # latest ts among valid events
+
+
+      def summarize_events(lines: Iterable[str]) -> EventSummary:
+          """Summarise JSON-lines analytics events: counts per type, invalid lines, time range."""
+          counts: dict[str, int] = {}
+          invalid: list[int] = []
+          stamps: list[str] = []
+          for number, line in enumerate(lines, start=1):
+              if not line.strip():
+                  continue
+              try:
+                  event = json.loads(line)
+              except json.JSONDecodeError:
+                  invalid.append(number)
+                  continue
+              if "type" not in event or not isinstance(event["type"], str):
+                  invalid.append(number)
+                  continue
+              counts[event["type"]] = counts.get(event["type"], 0) + 1
+              if isinstance(event.get("ts"), str):
+                  stamps.append(event["ts"])
+          return EventSummary(
+              counts, invalid, min(stamps) if stamps else None, max(stamps) if stamps else None
+          )
+
+  - id: py-04-l2
+    exercise: py-04-summarize-events
+    level: 2
+    bug: Takes the first and last timestamps in file order instead of the earliest and the latest.
+    learner_code: |
+      import json
+      from collections.abc import Iterable
+      from dataclasses import dataclass
+
+
+      @dataclass
+      class EventSummary:
+          counts: dict[str, int]  # valid events per type
+          invalid_lines: list[int]  # 1-based, in increasing order
+          first_ts: str | None  # earliest ts among valid events
+          last_ts: str | None  # latest ts among valid events
+
+
+      def summarize_events(lines: Iterable[str]) -> EventSummary:
+          """Summarise JSON-lines analytics events: counts per type, invalid lines, time range."""
+          summary = EventSummary({}, [], None, None)
+          for number, line in enumerate(lines, start=1):
+              if not line.strip():
+                  continue
+              try:
+                  event = json.loads(line)
+              except json.JSONDecodeError:
+                  summary.invalid_lines.append(number)
+                  continue
+              if not isinstance(event, dict) or not isinstance(event.get("type"), str):
+                  summary.invalid_lines.append(number)
+                  continue
+              summary.counts[event["type"]] = summary.counts.get(event["type"], 0) + 1
+              ts = event.get("ts")
+              if isinstance(ts, str):
+                  if summary.first_ts is None:
+                      summary.first_ts = ts
+                  summary.last_ts = ts
+          return summary
+
+  - id: py-05-l2
+    exercise: py-05-sales-by-region
+    level: 2
+    bug: Parses amounts with float, so amounts and totals aren't exact Decimals, and NaN and Infinity pass as amounts.
+    learner_code: |
+      import csv
+      from collections.abc import Iterator
+      from decimal import Decimal
+      from typing import TextIO
+
+
+      def iter_sales(stream: TextIO) -> Iterator[tuple[str, Decimal]]:
+          """Yield (region, amount) for each valid row of the CSV stream, as each row is read."""
+          reader = csv.reader(stream)
+          next(reader, None)
+          for row in reader:
+              if len(row) != 3 or not row[1].strip():
+                  continue
+              try:
+                  amount = float(row[2])
+              except ValueError:
+                  continue
+              yield row[1].strip(), amount
+
+
+      def total_by_region(stream: TextIO) -> dict[str, Decimal]:
+          """Return the exact total amount for each region in the CSV stream."""
+          totals = {}
+          for region, amount in iter_sales(stream):
+              totals[region] = totals.get(region, 0) + amount
+          return totals
+
+  - id: py-06-l1
+    exercise: py-06-config-errors
+    level: 1
+    bug: isinstance(True, int) is True, so a JSON true or false is accepted where an int is required.
+    learner_code: |
+      import json
+
+
+      class ConfigError(Exception):
+          """The config cannot be used."""
+
+
+      class MissingKeysError(ConfigError):
+          """Required keys are absent."""
+
+          keys: list[str]  # every missing key, sorted
+
+          def __init__(self, keys: list[str]) -> None:
+              super().__init__("missing config keys: " + ", ".join(keys))
+              self.keys = keys
+
+
+      class InvalidValueError(ConfigError):
+          """A required key has a value of the wrong type."""
+
+          key: str  # the key with the wrong value
+
+          def __init__(self, key: str) -> None:
+              super().__init__(f"config key {key!r} has the wrong type")
+              self.key = key
+
+
+      def load_config(text: str, required: dict[str, type]) -> dict:
+          """Parse the JSON config and check that the required keys are there with the right types."""
+          try:
+              config = json.loads(text)
+          except json.JSONDecodeError as error:
+              raise ConfigError("the config is not valid JSON") from error
+          if not isinstance(config, dict):
+              raise ConfigError("the config must be a JSON object")
+          missing = sorted(key for key in required if key not in config)
+          if missing:
+              raise MissingKeysError(missing)
+          for key, expected in required.items():
+              if not isinstance(config[key], expected):
+                  raise InvalidValueError(key)
+          return config
+
+  - id: py-07-l1
+    exercise: py-07-inventory
+    level: 1
+    bug: low_stock uses < instead of <=, so items exactly at the threshold are left out.
+    learner_code: |
+      from collections.abc import Iterable
+      from dataclasses import dataclass, replace
+
+
+      @dataclass(frozen=True)
+      class Item:
+          sku: str
+          name: str
+          qty: int = 0
+          tags: tuple[str, ...] = ()
+
+
+      def restock(item: Item, n: int) -> Item:
+          """Return a copy of the item with n more in stock. n must be positive."""
+          if n <= 0:
+              raise ValueError("n must be positive")
+          return replace(item, qty=item.qty + n)
+
+
+      def low_stock(items: Iterable[Item], threshold: int) -> list[Item]:
+          """Return the items with qty at or below threshold, ordered by qty and then sku."""
+          low = [item for item in items if item.qty < threshold]
+          low.sort(key=lambda item: (item.qty, item.sku))
+          return low
+
+  - id: py-08-l3
+    exercise: py-08-drop-recent-duplicates
+    level: 3
+    bug: Only kept events enter the window, and as a generator function it raises the negative-window error late, on the first next().
+    learner_code: |
+      from collections import deque
+      from collections.abc import Iterable, Iterator
+
+
+      def drop_recent_duplicates(events: Iterable[str], window: int) -> Iterator[str]:
+          """Yield each event unless it appeared among the previous `window` input events."""
+          if window < 0:
+              raise ValueError("window must be 0 or more")
+          recent: deque[str] = deque(maxlen=window)
+          for event in events:
+              if event not in recent:
+                  yield event
+                  recent.append(event)
+
+  # --- practical ------------------------------------------------------------------------------
+
+  - id: pt-01-l1
+    exercise: pt-01-access-log
+    level: 1
+    bug: Keeps the query string in the path, and re.match accepts a line with an extra field after the duration.
+    learner_code: |
+      import re
+      from dataclasses import dataclass
+      from datetime import datetime
+
+      PATTERN = re.compile(r'(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+) \S+" (\d{3}) (\d+|-) ([\d.]+)')
+
+
+      @dataclass(frozen=True)
+      class LogEntry:
+          ip: str
+          ts: datetime  # timezone-aware
+          method: str
+          path: str  # without the query string
+          status: int
+          size: int  # bytes; "-" in the log means 0
+          duration_s: float
+
+
+      def parse_line(line: str) -> LogEntry | None:
+          """Parse one access-log line, or return None if it is malformed."""
+          match = PATTERN.match(line.strip())
+          if match is None:
+              return None
+          ip, stamp, method, path, status, size, duration = match.groups()
+          try:
+              ts = datetime.strptime(stamp, "%d/%b/%Y:%H:%M:%S %z")
+          except ValueError:
+              return None
+          return LogEntry(
+              ip, ts, method, path, int(status), 0 if size == "-" else int(size), float(duration)
+          )
+
+  - id: pt-02-l2
+    exercise: pt-02-validate-signup
+    level: 2
+    bug: re.match with a $ anchor still matches before a trailing newline, so "mira_k\n" passes as a username.
+    learner_code: |
+      import re
+
+      FIELDS = ("username", "email", "age")
+
+
+      def validate_signup(payload: dict) -> list[str]:
+          """Return every problem with a signup payload as sorted messages; [] if it is valid."""
+          errors = [f"{field}: not allowed" for field in payload if field not in FIELDS]
+          for field in FIELDS:
+              if field not in payload:
+                  errors.append(f"{field}: required")
+
+          username = payload.get("username")
+          if "username" in payload and not (
+              isinstance(username, str) and re.match(r"[a-z0-9_]{3,20}$", username)
+          ):
+              errors.append("username: must be 3 to 20 characters from a-z, 0-9 and _")
+
+          email = payload.get("email")
+          if "email" in payload and not (
+              isinstance(email, str) and email.count("@") == 1 and "." in email.split("@")[1]
+          ):
+              errors.append("email: must be a valid email address")
+
+          age = payload.get("age")
+          if "age" in payload and not (
+              type(age) is int and 13 <= age <= 120
+          ):
+              errors.append("age: must be an integer from 13 to 120")
+          return sorted(errors)
+
+  - id: pt-03-l3
+    exercise: pt-03-retry-backoff
+    level: 3
+    smoke: true
+    bug: Sleeps once more after the final failed attempt before re-raising.
+    learner_code: |
+      import time
+      from collections.abc import Callable
+
+
+      class TransientError(Exception):
+          """A failure that may go away if the call is tried again."""
+
+
+      def retry[T](
+          func: Callable[[], T],
+          *,
+          attempts: int = 5,
+          base_delay: float = 0.1,
+          max_delay: float = 2.0,
+          retry_on: tuple[type[BaseException], ...] = (TransientError,),
+          sleep: Callable[[float], None] = time.sleep,
+      ) -> T:
+          """Call func and return its result, retrying retryable errors with exponential backoff."""
+          if attempts < 1:
+              raise ValueError("attempts must be at least 1")
+          last_error = None
+          for attempt in range(attempts):
+              try:
+                  return func()
+              except retry_on as error:
+                  last_error = error
+                  sleep(min(base_delay * 2**attempt, max_delay))
+          raise last_error
+
+  - id: pt-04-l2
+    exercise: pt-04-paginated-client
+    level: 2
+    smoke: true
+    bug: "`if not cursor` treats the empty-string cursor as the end of the pages."
+    learner_code: |
+      from collections.abc import Callable, Iterator
+
+
+      class PaginationError(Exception):
+          """The server's pages do not come to an end."""
+
+
+      def iter_items(get_page: Callable[[str | None], dict], *, max_pages: int = 1000) -> Iterator[dict]:
+          """Yield the items of every page, requesting each page only when it is needed."""
+          cursor = None
+          used = set()
+          for _ in range(max_pages):
+              page = get_page(cursor)
+              yield from page["items"]
+              cursor = page["next"]
+              if not cursor:
+                  return
+              if cursor in used:
+                  raise PaginationError(f"cursor {cursor!r} came back twice")
+              used.add(cursor)
+          raise PaginationError(f"more than {max_pages} pages")
+
+
+      def fetch_all(get_page: Callable[[str | None], dict], *, max_pages: int = 1000) -> list[dict]:
+          """Return the items of every page as one list."""
+          return list(iter_items(get_page, max_pages=max_pages))
+
+  - id: pt-05-l3
+    exercise: pt-05-rate-limiter
+    level: 3
+    bug: A fixed window that restarts instead of a sliding one, so a burst at the end of one window and the start of the next gets through.
+    learner_code: |
+      import time
+      from collections.abc import Callable
+
+
+      class RateLimiter:
+          """Allow each key at most `limit` requests in any window of `window_s` seconds."""
+
+          def __init__(
+              self, limit: int, window_s: float, clock: Callable[[], float] = time.monotonic
+          ) -> None:
+              self.limit = limit
+              self.window_s = window_s
+              self.clock = clock
+              self.windows: dict[str, tuple[float, int]] = {}  # key -> (window start, count)
+
+          def allow(self, key: str) -> bool:
+              """Count a request for key and return True, or return False if the budget is spent."""
+              now = self.clock()
+              start, count = self.windows.get(key, (now, 0))
+              if now - start >= self.window_s:
+                  start, count = now, 0
+              if count >= self.limit:
+                  return False
+              self.windows[key] = (start, count + 1)
+              return True
+
+          def retry_after(self, key: str) -> float:
+              """Return the seconds until a request for key would be allowed; 0.0 if it would now."""
+              now = self.clock()
+              start, count = self.windows.get(key, (now, 0))
+              if now - start >= self.window_s or count < self.limit:
+                  return 0.0
+              return start + self.window_s - now
+
+  - id: pt-06-l2
+    exercise: pt-06-ttl-cache
+    level: 2
+    bug: Evicts in insertion order, so a get doesn't count as use, and expired entries aren't cleared before a live one is pushed out.
+    learner_code: |
+      import time
+      from collections.abc import Callable, Hashable
+      from typing import Any
+
+
+      class TTLCache:
+          """A cache of at most `max_size` entries, each live for `ttl_s` seconds after it is set."""
+
+          def __init__(
+              self, max_size: int, ttl_s: float, clock: Callable[[], float] = time.monotonic
+          ) -> None:
+              if max_size < 1:
+                  raise ValueError("max_size must be at least 1")
+              self.max_size = max_size
+              self.ttl_s = ttl_s
+              self.clock = clock
+              self.data: dict[Hashable, tuple[Any, float]] = {}
+
+          def get(self, key: Hashable, default: Any = None) -> Any:
+              """Return the value of a live entry, or default."""
+              if key not in self.data:
+                  return default
+              value, expires_at = self.data[key]
+              if self.clock() >= expires_at:
+                  del self.data[key]
+                  return default
+              return value
+
+          def set(self, key: Hashable, value: Any) -> None:
+              """Store value under key with a full time to live."""
+              if key not in self.data and len(self.data) >= self.max_size:
+                  oldest = next(iter(self.data))
+                  del self.data[oldest]
+              self.data[key] = (value, self.clock() + self.ttl_s)
+
+          def __len__(self) -> int:
+              """Return the number of live entries."""
+              now = self.clock()
+              return sum(1 for _, expires_at in self.data.values() if now < expires_at)
+
+  # --- algorithms -----------------------------------------------------------------------------
+
+  - id: al-01-l1
+    exercise: al-01-pair-sum
+    level: 1
+    smoke: true
+    bug: Adds the current number to the dict before looking up its complement, so a number pairs with itself and an earlier equal value's index is lost.
+    learner_code: |
+      def pair_indices(nums: list[int], target: int) -> tuple[int, int] | None:
+          """Return (i, j) with i < j and nums[i] + nums[j] == target, or None if no pair exists."""
+          seen = {}
+          for j, value in enumerate(nums):
+              seen[value] = j
+              i = seen.get(target - value)
+              if i is not None:
+                  return i, j
+          return None
+
+  - id: al-02-l1
+    exercise: al-02-clean-palindrome
+    level: 1
+    bug: Compares the letters without lowering their case, so "Aa" doesn't count as a palindrome.
+    learner_code: |
+      def is_clean_palindrome(text: str) -> bool:
+          """Return True if text reads the same both ways, counting only letters and digits, any case."""
+          kept = [char for char in text if char.isalnum()]
+          return kept == kept[::-1]
+
+  - id: al-03-l3
+    exercise: al-03-shortest-window
+    level: 3
+    bug: Needs each character of required only once, ignoring how many times it appears there.
+    learner_code: |
+      def shortest_window(text: str, required: str) -> str:
+          """Return the shortest, then leftmost, substring of text holding every character of required."""
+          if not required:
+              return ""
+          needed = set(required)
+          counts: dict[str, int] = {}
+          best = ""
+          left = 0
+          for right, char in enumerate(text):
+              counts[char] = counts.get(char, 0) + 1
+              while all(counts.get(c, 0) > 0 for c in needed):
+                  window = text[left : right + 1]
+                  if not best or len(window) < len(best):
+                      best = window
+                  counts[text[left]] -= 1
+                  left += 1
+          return best
+
+  - id: al-04-l1
+    exercise: al-04-balanced-brackets
+    level: 1
+    bug: Counts each kind of bracket on its own, so crossed pairs like ([)] look balanced.
+    learner_code: |
+      def is_balanced(text: str) -> bool:
+          """Return True if the brackets ()[]{} in text are balanced, ignoring every other character."""
+          opener_for = {")": "(", "]": "[", "}": "{"}
+          open_counts = {"(": 0, "[": 0, "{": 0}
+          for char in text:
+              if char in open_counts:
+                  open_counts[char] += 1
+              elif char in opener_for:
+                  open_counts[opener_for[char]] -= 1
+                  if open_counts[opener_for[char]] < 0:
+                      return False
+          return all(count == 0 for count in open_counts.values())
+
+  - id: al-05-l2
+    exercise: al-05-rotated-search
+    level: 2
+    bug: Uses nums[low] < nums[mid] where <= is needed, so when low == mid it searches the wrong half.
+    learner_code: |
+      def search_rotated(nums: list[int], target: int) -> int:
+          """Return the position of target in nums, a rotated sorted list of different ints, or -1."""
+          lo, hi = 0, len(nums) - 1
+          while lo <= hi:
+              mid = (lo + hi) // 2
+              if nums[mid] == target:
+                  return mid
+              if nums[lo] < nums[mid]:  # the left half is sorted
+                  if nums[lo] <= target < nums[mid]:
+                      hi = mid - 1
+                  else:
+                      lo = mid + 1
+              else:  # the right half is sorted
+                  if nums[mid] < target <= nums[hi]:
+                      lo = mid + 1
+                  else:
+                      hi = mid - 1
+          return -1
+
+  - id: al-06-l2
+    exercise: al-06-count-islands
+    level: 2
+    bug: Sinks visited land by writing "0" into the caller's grid, and the recursion overflows on a 10,000-cell island.
+    learner_code: |
+      def count_islands(grid: list[list[str]]) -> int:
+          """Return the number of islands: groups of "1" cells joined up, down, left or right."""
+
+          def sink(row: int, col: int) -> None:
+              if row < 0 or col < 0 or row >= len(grid) or col >= len(grid[row]):
+                  return
+              if grid[row][col] != "1":
+                  return
+              grid[row][col] = "0"
+              sink(row + 1, col)
+              sink(row - 1, col)
+              sink(row, col + 1)
+              sink(row, col - 1)
+
+          islands = 0
+          for row in range(len(grid)):
+              for col in range(len(grid[row])):
+                  if grid[row][col] == "1":
+                      islands += 1
+                      sink(row, col)
+          return islands
+
+  - id: al-06-l3
+    exercise: al-06-count-islands
+    level: 3
+    bug: Also joins cells that touch only at a corner, because the neighbours include the diagonals.
+    learner_code: |
+      def count_islands(grid: list[list[str]]) -> int:
+          """Return the number of islands: groups of "1" cells joined up, down, left or right."""
+          rows = len(grid)
+          cols = len(grid[0]) if rows else 0
+          visited = set()
+          islands = 0
+          for r in range(rows):
+              for c in range(cols):
+                  if grid[r][c] != "1" or (r, c) in visited:
+                      continue
+                  islands += 1
+                  stack = [(r, c)]
+                  visited.add((r, c))
+                  while stack:
+                      row, col = stack.pop()
+                      for dr in (-1, 0, 1):
+                          for dc in (-1, 0, 1):
+                              nr, nc = row + dr, col + dc
+                              if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == "1":
+                                  if (nr, nc) not in visited:
+                                      visited.add((nr, nc))
+                                      stack.append((nr, nc))
+          return islands
+
+  - id: al-07-l1
+    exercise: al-07-top-k-frequent
+    level: 1
+    bug: reverse=True also reverses the alphabetical tie-break, so tied words come out Z to A.
+    learner_code: |
+      from collections import Counter
+
+
+      def top_k_frequent(words: list[str], k: int) -> list[str]:
+          """Return the k most frequent words, most frequent first, ties in alphabetical order."""
+          counts = Counter(words)
+          ordered = sorted(counts, key=lambda word: (counts[word], word), reverse=True)
+          return ordered[:k]
+
+  - id: al-07-l3
+    exercise: al-07-top-k-frequent
+    level: 3
+    bug: Counter.most_common breaks ties by first appearance, not alphabetically.
+    learner_code: |
+      from collections import Counter
+
+
+      def top_k_frequent(words: list[str], k: int) -> list[str]:
+          """Return the k most frequent words, most frequent first, ties in alphabetical order."""
+          return [word for word, _ in Counter(words).most_common(k)]
+
+  - id: al-08-l1
+    exercise: al-08-merge-bookings
+    level: 1
+    bug: Merges only bookings that overlap, not ones that touch, because it compares with < instead of <=.
+    learner_code: |
+      def merge_bookings(bookings: list[tuple[int, int]]) -> list[tuple[int, int]]:
+          """Return the bookings merged into separate busy blocks, sorted by start time."""
+          ordered = sorted(bookings)
+          merged: list[tuple[int, int]] = []
+          for start, end in ordered:
+              if not merged or start >= merged[-1][1]:
+                  merged.append((start, end))
+              else:
+                  last_start, last_end = merged.pop()
+                  merged.append((last_start, max(last_end, end)))
+          return merged
+
+  - id: al-08-l2
+    exercise: al-08-merge-bookings
+    level: 2
+    bug: Sorts the caller's list in place, and a booking nested inside the last block cuts that block short.
+    learner_code: |
+      def merge_bookings(bookings: list[tuple[int, int]]) -> list[tuple[int, int]]:
+          """Return the bookings merged into separate busy blocks, sorted by start time."""
+          bookings.sort()
+          merged: list[tuple[int, int]] = []
+          for start, end in bookings:
+              if merged and start <= merged[-1][1]:
+                  merged[-1] = (merged[-1][0], end)
+              else:
+                  merged.append((start, end))
+          return merged
+
+  - id: al-09-l1
+    exercise: al-09-subarray-sum
+    level: 1
+    bug: A sliding window only works for positive numbers, so negatives and zeros make it miss runs.
+    learner_code: |
+      def count_subarrays(nums: list[int], k: int) -> int:
+          """Return how many runs of one or more consecutive entries in nums add up to k."""
+          count = 0
+          left = 0
+          total = 0
+          for right, value in enumerate(nums):
+              total += value
+              while total > k and left <= right:
+                  total -= nums[left]
+                  left += 1
+              if total == k:
+                  count += 1
+          return count
+
+  - id: al-09-l3
+    exercise: al-09-subarray-sum
+    level: 3
+    bug: "The prefix-total counts don't start with {0: 1}, so runs that start at the first entry are missed."
+    learner_code: |
+      def count_subarrays(nums: list[int], k: int) -> int:
+          """Return how many runs of one or more consecutive entries in nums add up to k."""
+          seen: dict[int, int] = {}
+          running = 0
+          found = 0
+          for value in nums:
+              running += value
+              found += seen.get(running - k, 0)
+              seen[running] = seen.get(running, 0) + 1
+          return found
+
+  - id: al-10-l2
+    exercise: al-10-all-subsets
+    level: 2
+    smoke: true
+    bug: Appends the shared current list instead of a copy, so every subset ends up empty.
+    learner_code: |
+      def all_subsets(items: list[int]) -> list[list[int]]:
+          """Return every subset of items as a list in items' order; the subsets come in any order."""
+          result = []
+          current = []
+
+          def backtrack(start: int) -> None:
+              result.append(current)
+              for index in range(start, len(items)):
+                  current.append(items[index])
+                  backtrack(index + 1)
+                  current.pop()
+
+          backtrack(0)
+          return result

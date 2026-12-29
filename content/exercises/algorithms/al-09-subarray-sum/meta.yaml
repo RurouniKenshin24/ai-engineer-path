@@ -1,0 +1,10 @@
+id: al-09-subarray-sum
+title: Count subarrays that sum to k
+track: algorithms
+pattern: prefix sums
+level: medium
+est_minutes: 20
+language: python
+tags: [prefix-sums, hash-map, arrays, counting]
+leetcode_link: https://leetcode.com/problems/subarray-sum-equals-k/
+resources: [fcc-dsa-python, neetcode-roadmap]

@@ -1,0 +1,9 @@
+id: sd-01-estimator
+title: Estimator
+track: system-design
+pattern: back-of-the-envelope QPS, storage and bandwidth arithmetic, with units
+level: easy
+est_minutes: 15
+language: python
+tags: [system-design, estimation, capacity, units]
+resources: [dean-numbers-talk, system-design-primer]

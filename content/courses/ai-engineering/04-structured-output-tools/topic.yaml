@@ -1,0 +1,41 @@
+id: t04-structured-output-tools
+order: 4
+title: Structured output and tool use
+summary: Getting replies your code can trust, and letting a model call your functions safely.
+est_minutes: 60
+checked: 2026-12-26
+prerequisites: [t02-calling-apis, t03-prompt-engineering]
+prepare: [json-schema-guide]
+resources: [owasp-llm-top10, twelve-factor-agents, hf-agents-course]
+exercise: ai-04-tool-dispatch
+project:
+  title: Ask your spreadsheet
+  brief: >-
+    Pick a CSV file of a few thousand rows from your own work or life, such as a bank export, a
+    list of support tickets or a public dataset, and build a command-line assistant that answers
+    questions about it through a real model and three tools of your own: one that lists the
+    columns with their types and a few sample values, one that filters rows and returns a count
+    and the first few matches, and one that computes a count, sum, mean, minimum or maximum of a
+    column over the filtered rows. The model never sees the file, only what the tools return.
+    Filters are structured, a column, an operator from a fixed list and a value, never SQL or
+    code written by the model. Give every tool a strict JSON Schema and a careful description,
+    validate each call yourself anyway, and answer an unknown column or a bad value with an
+    error result the model can act on. Run independent calls in parallel, cap the rows a tool
+    returns and the tool rounds per question, and log every call with its arguments, result and
+    time. Finish with 15 questions whose answers you have worked out by hand, including some
+    that need two tools and some the data can't answer, and report how many the assistant gets
+    right, how often it recovered from a tool error, and the tokens each question cost.
+  skills:
+    - defining tools with JSON Schemas and clear descriptions
+    - running the tool-call cycle, including parallel calls
+    - validating tool arguments and returning errors a model can use
+    - limiting what a tool can read, return and do
+    - checking a model's answers against known results
+  stretch:
+    - End each answer with a schema-constrained summary holding the answer, the tool calls it
+      rests on and whether the data fully supports it, and validate it before printing.
+    - Generate a second provider's tool definitions from the same schemas, with its strict mode
+      on, such as Gemini's parametersJsonSchema with VALIDATED calling; note which schema keywords
+      each provider rejects or ignores, and compare tool errors on the 15 questions.
+    - Add a tool that saves a filtered CSV, and make it show the user what it will write and ask
+      before writing anything.

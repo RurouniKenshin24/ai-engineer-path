@@ -1,0 +1,56 @@
+id: t14-evals-llmops
+order: 14
+title: Evals and LLMOps
+summary: Datasets, graders and LLM judges, regression gates in CI, and traces, cost and guardrails in production.
+est_minutes: 60
+checked: 2026-12-27
+prerequisites:
+  [t01-llm-fundamentals, t02-calling-apis, t03-prompt-engineering, t04-structured-output-tools,
+   t10-rag]
+prepare: []
+resources:
+  [hamel-evals-faq, openai-eval-best-practices, anthropic-agent-evals, owasp-llm-top10-2026,
+   otel-genai-semconv, promptfoo, inspect-ai, deepeval, book-ai-engineering]
+exercise: ai-14-eval-harness
+project:
+  title: A gate for an earlier project
+  brief: >-
+    Pick one of your earlier projects that calls a real model, such as the prompt playground
+    from topic 3, the spreadsheet assistant from topic 4 or the docs bot from topic 10. Before
+    you write a grader, run it on at least 100 realistic inputs, read every output, write a
+    one-line note on each failure, and group the notes into four to six failure modes with a
+    count for each. From those notes build a dataset of at least 40 cases in a file kept in the
+    repository, tagged by feature and failure mode, with at least 5 cases whose right answer is
+    a refusal and 5 that carry a planted instruction. Grade with code wherever it can decide,
+    such as exact labels, schema checks, citation checks and length, and grade the rest by hand
+    against yes-or-no criteria, outside the gate. Put the model call behind a function so that
+    unit tests can pass in a fake, and test a reply cut off at the token limit, a refusal and a
+    tool that fails. Then add a CI workflow, in GitHub Actions or whatever your repository uses:
+    unit tests on every push; on pull requests that change a prompt, the model or retrieval
+    settings, the eval suite, compared per tag with a stored baseline from the main branch. Fail
+    the build on a drop larger than a tolerance you set by running the unchanged app five times,
+    and on any planted instruction obeyed. Save each run's prompt version, model, settings,
+    per-case results, tokens and cost to a JSON Lines file kept as a build artefact. Finish with
+    one change meant to help and one meant to hurt, and show the gate's verdict on each.
+  skills:
+    - error analysis, reading outputs and counting failure modes before choosing metrics
+    - building a tagged eval dataset from realistic inputs, refusals and attacks included
+    - grading with code and yes-or-no rubrics
+    - unit-testing LLM code against a fake model
+    - gating a build on per-tag regressions, with a tolerance measured from reruns
+    - recording prompt version, model, tokens and cost for every run
+  stretch:
+    - For one criterion that code can't check, write an LLM judge on a model from a different
+      family from the app's. Label 100 outputs yourself, with at least 30 real failures among
+      them (write cases that provoke the failure if you have fewer), and report the judge's
+      true positive and true negative rates before you rely on it.
+    - Grade 30 pairs of answers with your judge in both orders and report how often the
+      verdict flips with the order; then count only consistent wins and see how many
+      comparisons become ties.
+    - Send every model call to a tracing tool you host yourself, such as Langfuse or Arize
+      Phoenix, and use one trace to explain a failure your graders caught.
+    - Add an output guardrail, a moderation classifier or a check of your own, and measure
+      what it blocks among the cases it should block, what it blocks among your ordinary
+      cases, and the latency it adds.
+    - Run the whole suite on a second model as if it were your fallback, and list the tags
+      that would fall below your floors if it served all traffic.

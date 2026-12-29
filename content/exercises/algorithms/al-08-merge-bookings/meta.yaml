@@ -1,0 +1,10 @@
+id: al-08-merge-bookings
+title: Merge overlapping bookings
+track: algorithms
+pattern: intervals
+level: medium
+est_minutes: 15
+language: python
+tags: [intervals, sorting, scheduling]
+leetcode_link: https://leetcode.com/problems/merge-intervals/
+resources: [fcc-dsa-python, neetcode-roadmap]

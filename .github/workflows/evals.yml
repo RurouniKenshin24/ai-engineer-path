@@ -1,0 +1,58 @@
+name: Evals
+
+# Manual only: a run calls Claude with the repository's key and costs money.
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Which suite to run
+        type: choice
+        options: [tutor, prep]
+        default: tutor
+      smoke:
+        description: Run only the smoke cases
+        type: boolean
+        default: true
+      web:
+        description: Let a full prep run search the web (costs far more; see evals/README.md)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120  # a full prep run (evals/README.md) can take more than an hour
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false  # no later step pushes: leave no token in .git/config
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.11.8"  # the uv the lock file was made with
+      - run: uv sync --locked --group evals
+      - name: Run the eval suite
+        # The inputs reach the command as variables, never pasted into the script.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          UV_LOCKED: "1"
+          SUITE: ${{ inputs.suite }}
+          SMOKE: ${{ inputs.smoke }}
+          WEB: ${{ inputs.web }}
+        run: |
+          smoke=()
+          if [ "$SMOKE" = "true" ]; then smoke=(--smoke); fi
+          # A full prep run searches the web only when asked. Smoke runs never do, and the
+          # tutor suite refuses the flag.
+          web=()
+          if [ "$SUITE" = "prep" ] && [ "$SMOKE" != "true" ] && [ "$WEB" != "true" ]; then
+            web=(--no-web)
+          fi
+          uv run --group evals python -m evals.run --suite "$SUITE" "${smoke[@]}" "${web[@]}" --yes
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()  # a run that failed part way has still been paid for
+        with:
+          name: eval-results
+          path: evals/results/

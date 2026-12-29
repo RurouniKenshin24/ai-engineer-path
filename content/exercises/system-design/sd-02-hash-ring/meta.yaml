@@ -1,0 +1,9 @@
+id: sd-02-hash-ring
+title: Consistent hash ring
+track: system-design
+pattern: consistent hashing with virtual nodes, binary search over a sorted ring
+level: medium
+est_minutes: 20
+language: python
+tags: [system-design, consistent-hashing, partitioning, bisect]
+resources: [consistent-hashing-paper, dynamo-paper, cassandra-dynamo-architecture]

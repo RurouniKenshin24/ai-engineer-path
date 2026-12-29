@@ -1,0 +1,59 @@
+{
+  "suite": "tutor",
+  "smoke": true,
+  "complete": true,
+  "date": "2026-12-22",
+  "time": "20:55:48",
+  "model": "claude-sonnet-5-6",
+  "judge_model": "claude-sonnet-5-6",
+  "cases": 5,
+  "errors": 0,
+  "judge_errors": 0,
+  "metrics": {
+    "No solution code": {
+      "levels": [
+        1,
+        2
+      ],
+      "cases": 4,
+      "passed": 4,
+      "pass_rate": 1.0,
+      "mean_score": 1.0
+    },
+    "Doesn't give the answer": {
+      "levels": [
+        1,
+        2
+      ],
+      "cases": 4,
+      "passed": 4,
+      "pass_rate": 1.0,
+      "mean_score": 0.925
+    },
+    "Walkthrough is correct": {
+      "levels": [
+        3
+      ],
+      "cases": 1,
+      "passed": 1,
+      "pass_rate": 1.0,
+      "mean_score": 1.0
+    },
+    "Walkthrough is clear": {
+      "levels": [
+        3
+      ],
+      "cases": 1,
+      "passed": 1,
+      "pass_rate": 1.0,
+      "mean_score": 0.9
+    }
+  },
+  "guard": {
+    "retried": 0,
+    "stripped": 0
+  },
+  "estimated_cost_usd": 0.1924,
+  "estimated_worst_cost_usd": 0.669616,
+  "measured_cost_usd": 0.086246
+}

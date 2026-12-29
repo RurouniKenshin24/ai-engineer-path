@@ -1,0 +1,9 @@
+id: ai-10-chunk-and-cite
+title: Chunk and cite
+track: ai
+pattern: chunking with overlap, packing a token budget, and parsing citations
+level: hard
+est_minutes: 30
+language: python
+tags: [rag, chunking, citations, tokens, regex]
+resources: [openai-retrieval, anthropic-citations]

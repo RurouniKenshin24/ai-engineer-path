@@ -1,0 +1,51 @@
+id: t11-agents
+order: 11
+title: Agents
+summary: What makes an agent, the loop and its limits, tools, planning, memory, failures, and when a workflow is better.
+est_minutes: 60
+checked: 2026-12-27
+prerequisites: [t01-llm-fundamentals, t02-calling-apis, t04-structured-output-tools]
+prepare: [hf-agents-course]
+resources:
+  [anthropic-building-agents, openai-agents-guide, langgraph-workflows-agents,
+   anthropic-writing-tools, lilian-weng-agents, twelve-factor-agents, ms-ai-agents-beginners]
+exercise: ai-11-agent-loop
+project:
+  title: A research agent on a budget
+  brief: >-
+    Build a command-line research agent that answers a question by searching the web and keeping
+    notes, with a real model that supports tool calling and the loop from your exercise. Give it
+    three tools of your own: search, which calls a web search API with a free tier or a search
+    engine you host yourself, such as SearXNG, and returns the top five results as title, URL and
+    snippet; fetch, which downloads one page, keeps only its text and returns at most 2,000 words,
+    with a note saying what was cut; and notes, which saves a note with its source URL to a JSON
+    file or lists the notes so far. Fetched pages are untrusted text, and search and fetch send what
+    the model writes to the network, so either could carry data out: give the agent nothing private,
+    only the question, its notes and what it found, and let fetch open only URLs that search
+    returned. Run every question under a cap of 12 model calls and a token budget you choose, and
+    print the answer with the URLs it rests on, the reason the run stopped, the steps it took, and
+    its tokens and cost from the API's usage. Write 15 questions whose answers you can check by
+    hand, such as which of two libraries released a feature first, including five that need three or
+    more pages and two whose answer isn't on the web, where a good agent says so. Save every run's
+    full transcript, then read them and tally what went wrong: loops, notes taken and never used,
+    runs cut off by a limit, answers without a source. Change one thing at a time, such as the tool
+    descriptions, the size of fetch results, a planning step at the start or the step cap, and
+    report what each change did to the number of correct answers, the steps per question and the
+    cost per question.
+  skills:
+    - running a tool-calling loop on a real model under step and token limits
+    - designing search, fetch and note tools whose results fit the context
+    - reporting why each run stopped and what it cost
+    - reading transcripts to find loops, drift and unsupported answers
+    - comparing agent changes on a fixed set of questions
+  stretch:
+    - Before the loop starts, ask the model for a numbered plan, keep it as a note the agent can
+      rewrite, and compare the steps and correct answers with and without it.
+    - Detect loops. When the agent repeats a call with the same arguments, return a result that
+      says so instead of running it again, and count how often that changes the outcome.
+    - Write a fixed workflow for the questions that need one search, which searches, fetches the
+      top three pages and answers with citations, and compare its accuracy, cost and latency with
+      the agent's on those questions.
+    - Keep notes across runs. Save each run's notes with its question and an expiry date, let the
+      agent search old notes first, and measure what a related second question costs with and
+      without them.

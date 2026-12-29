@@ -1,0 +1,6 @@
+id: sd-99-cache
+title: Cache hit rate
+track: system-design
+pattern: caching
+level: easy
+est_minutes: 5

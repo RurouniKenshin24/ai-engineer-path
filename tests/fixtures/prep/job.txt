@@ -1,0 +1,13 @@
+Lumenwick Freight is hiring a Senior Backend Engineer (Remote, US).
+
+Lumenwick Freight builds the software regional shipping carriers use to plan their routes.
+You will design and run the services behind route planning and live tracking.
+
+Requirements
+- 4+ years building backend services in Python
+- Strong SQL and PostgreSQL
+- Experience with Kafka or another event streaming platform
+
+Nice to have
+- Kubernetes in production
+- Experience mentoring engineers

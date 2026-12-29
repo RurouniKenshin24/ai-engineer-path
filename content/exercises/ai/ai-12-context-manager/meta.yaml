@@ -1,0 +1,10 @@
+id: ai-12-context-manager
+title: Context manager
+track: ai
+pattern: fitting a conversation to a token budget by stubbing and summarising
+level: hard
+est_minutes: 30
+language: python
+tags: [agents, context-window, tokens, tool-calls, summarisation]
+resources:
+  [twelve-factor-agents, anthropic-context-engineering, openai-compaction, openhands-condenser]

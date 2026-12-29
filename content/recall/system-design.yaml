@@ -1,0 +1,3539 @@
+questions:
+  - id: sd-r001
+    track: system-design
+    level: easy
+    type: short
+    question: >-
+      A service records 5 million events on an ordinary day, spread evenly over the day. About
+      how many events a second is that on average, to the nearest whole number?
+    answer: "58"
+    accept:
+      - about 58
+      - ~58
+      - 58 a second
+      - 58 per second
+      - 58/s
+      - 58 events a second
+      - 58 events per second
+      - 58 qps
+      - "57.9"
+      - "57.87"
+    explanation: >-
+      5,000,000 / 86,400 seconds = 57.9 a second. A quick check: one million a day is about 12 a
+      second, so five million is about 60. Rounding a day up to 100,000 seconds gives 50, about
+      14% low: fine for a first pass if you say which way you rounded. Size servers for the peak,
+      which is this average times a peak factor.
+    resources: [system-design-primer]
+    topic: s01-estimates-and-scaling
+    course: true
+
+  - id: sd-r002
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      Traffic averages 600 requests a second and peaks at 3 times that. Each server handles 400
+      requests a second at its target load, and you want one spare server, so that the peak
+      still fits when a server fails. How many servers do you run?
+    answer: "6"
+    accept:
+      - six
+      - 6 servers
+      - six servers
+      - 6 instances
+      - six instances
+    explanation: >-
+      Size for the peak: 600 x 3 = 1,800 requests a second. 1,800 / 400 = 4.5, rounded up to 5
+      servers, and one spare makes 6 (often called N+1). Sizing for the average would give 2,
+      which falls over every evening. The target load is set below a server's maximum on
+      purpose, to leave room for bursts within the peak.
+    resources: [system-design-primer]
+    topic: s01-estimates-and-scaling
+    course: true
+
+  - id: sd-r003
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A page handler in Europe makes 25 database queries, one after another. The database is in
+      a US region about 80 ms away by round trip, and each query runs in 1 ms. Which change
+      speeds the page up most?
+    choices:
+      - A database server twice as fast, halving each query's run time
+      - Fewer round trips, by batching the queries or keeping the data in Europe
+      - Three more copies of the page handler behind the load balancer
+      - A CDN in front of the handler, caching each user's page at the edge
+    answer: Fewer round trips, by batching the queries or keeping the data in Europe
+    explanation: >-
+      The page waits about 25 x 80 = 2,000 ms on the network and only 25 ms running queries. A
+      faster database saves about 12 ms. More handler copies add capacity, not speed. A page
+      built for one user is a poor fit for a CDN, and every miss still pays the 2 seconds.
+      Batching the queries, running them in parallel, or reading from a copy of the data in
+      Europe attacks the 2 seconds itself.
+    resources: [azure-network-latency, dean-numbers-talk]
+    topic: s01-estimates-and-scaling
+    course: true
+
+  - id: sd-r004
+    track: system-design
+    level: hard
+    type: short
+    question: >-
+      A search request fans out to 50 index servers and waits for every reply. On 1% of
+      requests, independently, each server is slower than its usual 99th-percentile time. To
+      the nearest 10%, what share of search requests wait on at least one slow server?
+    answer: 40%
+    accept:
+      - "40"
+      - about 40%
+      - about 40
+      - ~40%
+      - 40 percent
+      - 40 per cent
+      - roughly 40%
+      - 39.5%
+      - "39.5"
+    explanation: >-
+      A request is fast only if all 50 servers are fast: 0.99^50 = 0.605, so 1 - 0.605 = 39.5%
+      of requests hit at least one slow server. Adding up 50 x 1% = 50% overcounts, and "1%,
+      like each server" ignores the fan-out. This is why a fan-out service sets targets on its
+      servers' 99th percentile and tolerates stragglers, with timeouts or a second copy of a slow
+      request.
+    resources: [tail-at-scale]
+    topic: s01-estimates-and-scaling
+    course: true
+
+  - id: sd-r005
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A growing product runs web servers that render pages, API servers that check tokens,
+      image-resizing workers fed by a queue, and one relational database. Which part is usually
+      grown on bigger machines first, and scaled out last?
+    choices:
+      - The web servers that render pages from templates
+      - The API servers that check tokens and call other services
+      - The relational database primary that takes every write
+      - The workers that resize uploaded images from the queue
+    answer: The relational database primary that takes every write
+    explanation: >-
+      The web and API servers keep nothing between requests, so they scale out by adding copies
+      behind a load balancer, and the workers by adding consumers on the queue. The primary holds
+      state and takes every write, so scaling it out means partitioning the data, with queries
+      and transactions that cross partitions. Teams usually scale it up first, then add read
+      replicas and caches, and partition only when one machine can no longer keep up.
+    resources: [book-ddia]
+    topic: s01-estimates-and-scaling
+    course: true
+
+  - id: sd-r006
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      A team keeps each user's login session in the memory of the app server that created it,
+      and puts three app servers behind a round-robin load balancer. What do users see?
+    choices:
+      - They seem to be logged out whenever a request lands on another server
+      - Each login takes three times as long while servers copy the session
+      - Nothing at all, until more users log in than one server's memory holds
+      - The balancer reads each session and sends requests to its server
+    answer: They seem to be logged out whenever a request lands on another server
+    explanation: >-
+      Round robin sends each request to the next server, which knows nothing of a session held
+      in another server's memory. Servers don't copy sessions to each other on their own, and a
+      plain round-robin balancer doesn't look inside them. Keep sessions in a shared store, or in
+      a signed token the client sends; sticky sessions would hide the problem until a server
+      restarts.
+    resources: [twelve-factor-processes]
+    topic: s01-estimates-and-scaling
+    course: true
+
+  - id: sd-r007
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A web app must send requests for /video/... to one pool of servers and everything else to
+      another, and spread the many requests on each long-lived HTTP/2 connection across servers.
+      What does it need?
+    choices:
+      - An L4 load balancer that hashes each connection's addresses and ports
+      - DNS that hands out the addresses of both pools in turn
+      - An L7 load balancer that reads each request's path before choosing
+      - Sticky sessions that keep each client on the server it first reached
+    answer: An L7 load balancer that reads each request's path before choosing
+    explanation: >-
+      An L7 balancer ends the client's connection and reads every request, so it can route by
+      path and pick a server for each request. An L4 balancer sees only addresses and ports: it
+      can't see the path, and every request on a connection stays on one server. DNS picks an
+      address per lookup, not per request, and sticky sessions do the opposite of spreading.
+    resources: [system-design-primer]
+    topic: s01-estimates-and-scaling
+    course: true
+
+  - id: sd-r008
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A reporting service's requests take anything from 10 ms to 20 seconds, so you move its load
+      balancer from round robin to least outstanding requests. Which failure does the change make
+      worse?
+    choices:
+      - A server that crashes and stops accepting any connections
+      - A server that answers every request at once with an error code
+      - A burst of short requests that arrive at the same moment
+      - A client that sends many requests over one open connection
+    answer: A server that answers every request at once with an error code
+    explanation: >-
+      A server that fails fast always has few requests in flight, so least outstanding requests
+      keeps choosing it and sends it more and more traffic: Google's SRE book calls this
+      sinkholing. Count recent errors as load, and let health checks take it out. A crashed
+      server refuses connections and fails its health checks, a burst is spread by the live
+      counts, and an L7 balancer picks a server per request even on one connection.
+    resources: [sre-load-balancing-datacenter]
+    topic: s01-estimates-and-scaling
+    course: true
+
+  - id: sd-r009
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: For which of these would a CDN in front of the origin help least?
+    choices:
+      - Product photos for a shop whose buyers live in many countries
+      - An app installer that millions download in the week of a release
+      - Video segments of a popular series watched around the world
+      - Account pages built per request from each user's own data
+    answer: Account pages built per request from each user's own data
+    explanation: >-
+      A CDN pays off when many users near the same edge ask for the same bytes. A page built for
+      one user must be marked private, so every request still goes to the origin; at most the
+      edge shortens connection set-up. Shared, repeated content such as photos, installers and
+      popular video is what CDNs are for, and an installer known in advance can even be pushed
+      to the CDN before the release.
+    resources: [mdn-http-caching]
+    topic: s01-estimates-and-scaling
+    course: true
+
+  - id: sd-r010
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      Twenty minutes into a 45-minute design interview, you are still refining estimates and have
+      drawn nothing. What is the best move?
+    choices:
+      - State the conclusions you have so far and draw a first design
+      - Finish every estimate first; the design rests on every one of them
+      - Ask the interviewer to supply the remaining numbers before going on
+      - Skip the first design and go straight to the hardest deep dive
+    answer: State the conclusions you have so far and draw a first design
+    explanation: >-
+      Estimates matter only for the decisions they drive, and with 25 minutes left a design that
+      isn't drawn can't be discussed or tested. Say the conclusions you already have, draw, and
+      come back to a number when a decision needs it. Asking for numbers is right at the start,
+      not as a way to stall, and a deep dive needs a design to dive into.
+    resources: [book-sdi, system-design-primer]
+    topic: s01-estimates-and-scaling
+    course: true
+
+  - id: sd-r011
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      Which of these access patterns most favours a document store over a relational database?
+    choices:
+      - Finance writes new monthly reports that join orders, refunds and the customers
+      - Stock counts change in the same transaction as the order lines that use them
+      - Each recipe is read and saved whole by its id, and recipes differ in fields
+      - Users follow each other, and both follower lists show on each profile page
+    answer: Each recipe is read and saved whole by its id, and recipes differ in fields
+    explanation: >-
+      A document store suits records read and written whole by one key, whose shape varies from
+      record to record: one fetch returns the recipe with everything in it, and no join is
+      needed. Reports that join several entities in new ways are a relational strength. A rule
+      that ties stock to order lines wants a transaction across rows, which relational databases
+      are built around. Many-to-many links read in both directions suit a join table, or a graph
+      database when the queries follow many hops.
+    resources: [mongodb-data-modeling, book-ddia]
+    topic: s02-storing-data
+    course: true
+
+  - id: sd-r012
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A parcels table has an index on (customer_id, created_at), and there are millions of
+      customers. Which query gets the least help from that index?
+    choices:
+      - Customer 81's twenty newest parcels, with the newest first
+      - Parcels of customers 81, 82 and 83 created in March
+      - How many parcels customer 81 has ever received
+      - Every parcel created yesterday, for all customers
+    answer: Every parcel created yesterday, for all customers
+    explanation: >-
+      The index is sorted by customer, then by date within each customer. A query that fixes
+      customer_id, or a few of them, reads one run of entries per customer: the newest twenty
+      from the end of customer 81's run, March from the middle of each of three runs, and the
+      count from one whole run. Yesterday's parcels are scattered under every customer, so the
+      index can't narrow the search. Some databases can skip through a leading column with few
+      distinct values, but not millions of customers. That query needs an index that starts with
+      created_at.
+    resources: [postgres-indexes]
+    topic: s02-storing-data
+    course: true
+
+  - id: sd-r013
+    track: system-design
+    level: easy
+    type: short
+    question: >-
+      A leaderless store keeps N = 5 replicas of each key and confirms a write once W = 3 of them
+      have stored it. What is the smallest R, the number of replicas a read waits for, that makes
+      every read overlap every confirmed write?
+    answer: "3"
+    accept:
+      - R = 3
+      - R=3
+      - r = 3
+      - three
+      - 3 replicas
+      - three replicas
+    explanation: >-
+      Overlap needs W + R > N: 3 + R > 5, so R is at least 3. With R = 2, the two replicas a read
+      asks could be exactly the two the write missed. With R = 3, any three of the five include
+      at least one of the three that stored the write. Overlap means a read reaches the latest
+      confirmed write. It doesn't make reads linearizable: while a write is still reaching
+      replicas, one read can return it and a later read the old value, which linearizability
+      forbids.
+    resources: [dynamo-paper, cassandra-dynamo-architecture]
+    topic: s02-storing-data
+    course: true
+
+  - id: sd-r014
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A leaderless store runs with N = 3, W = 2 and R = 2, and uses strict quorums: reads and
+      writes go only to the key's own three replicas. Which of these can still happen?
+    choices:
+      - A read that starts after a write is confirmed returns the value from before it
+      - While a write is still reaching replicas, one read sees it and the next doesn't
+      - A write is confirmed to the client when only one of its replicas has stored it
+      - A read succeeds while two of the key's three replicas are down and unreachable
+    answer: While a write is still reaching replicas, one read sees it and the next doesn't
+    explanation: >-
+      W + R = 4 > 3, so the two replicas a read reaches include one of the two that confirmed
+      the write, and the read keeps the newest version: a read that starts after the write is
+      confirmed can't return the old value. A write is confirmed only once two replicas store
+      it, and a read needs two replies, so it fails while two replicas are down. But quorums
+      don't make reads linearizable. Linearizability also requires that once any read has
+      returned a value, every read that starts later sees it or something newer. While a write
+      sits on one replica, a read that reaches it sees the new value, and a later read of the
+      other two sees the old one. Preventing that takes more, such as a read that writes the
+      newest value back to a quorum before it returns.
+    resources: [dynamo-paper, book-ddia]
+    topic: s02-storing-data
+    course: true
+
+  - id: sd-r015
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      Customer accounts are read from asynchronous followers. After changing their delivery
+      address, customers sometimes reload the page and see the old one. Which fix makes this rare
+      without slowing down every write?
+    choices:
+      - After a user writes, serve their reads from the leader for longer than the usual lag
+      - Make every follower synchronous, and confirm each write once every follower has applied it
+      - Add more followers and spread the account reads evenly across all of the extra machines
+      - Move the accounts table to its own partition, on a database node that holds nothing else
+    answer: After a user writes, serve their reads from the leader for longer than the usual lag
+    explanation: >-
+      The reload reaches a follower that hasn't applied the write yet: replication lag. Reading
+      a user's own data from the leader for a few seconds longer than the usual lag after they
+      write gives read-your-writes as long as lag stays within that window, and leaves every
+      other write alone. Noting the write's log position and reading only from a follower that
+      has reached it guarantees it even when lag spikes. Followers that confirm only after
+      applying each write would also fix it, but every write would wait for the slowest follower
+      and stall when any is down. More followers can lag just the same, and a partition of its
+      own changes nothing about lag.
+    resources: [postgres-replication]
+    topic: s02-storing-data
+    course: true
+
+  - id: sd-r016
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      Keys are placed on servers by hash(key) mod N, where N is the number of servers. When the
+      tier grows from 9 servers to 10, what share of the keys end up on a different server?
+      Answer as a percentage.
+    answer: 90%
+    accept:
+      - "90"
+      - 90 percent
+      - 90 per cent
+      - about 90%
+      - ~90%
+      - "0.9"
+      - 9/10
+    explanation: >-
+      A key stays only if hash mod 9 equals hash mod 10. Across any 90 hash values in a row (90
+      is the smallest number both 9 and 10 divide), that holds for just 9 of them: those whose
+      remainder mod 90 is 0 to 8. So 10% stay and 90% move. In general, going from N to N + 1
+      servers moves N in N + 1 keys. A consistent hash ring moves only the new server's share,
+      about 1 key in 10 here.
+    resources: [consistent-hashing-paper]
+    topic: s02-storing-data
+    course: true
+
+  - id: sd-r017
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      An events table is range-partitioned by event time across 12 nodes. What goes wrong at
+      peak traffic?
+    choices:
+      - Reading one hour of events has to visit every one of the twelve nodes
+      - Dropping last year's events means rewriting data on every node
+      - Each new event is copied to all twelve nodes before it counts as stored
+      - All new events land in the newest range, on the one node holding it
+    answer: All new events land in the newest range, on the one node holding it
+    explanation: >-
+      Time only moves forward, so every new event falls in the latest range, held by one node,
+      while the other eleven take no writes. Range partitioning by time is good at the other
+      two things listed: an hour of events sits in one or two partitions, and old data goes a
+      whole partition at a time. Copying events to several nodes is replication, not
+      partitioning. The usual fix puts a well-spread prefix, such as the source's id, before the
+      time in the key, at the price of asking every partition for a time range.
+    resources: [bigtable-paper, dynamodb-write-sharding]
+    topic: s02-storing-data
+    course: true
+
+  - id: sd-r018
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      Why give each node about 100 points on a consistent hash ring rather than just one?
+    choices:
+      - Each lookup needs fewer hash computations to find the node that owns a key
+      - Shares even out, and a leaving node's keys go to many nodes rather than one
+      - Every key is stored on 100 nodes, which protects its data against failures
+      - Nodes can join and leave the ring without any keys moving between nodes
+    answer: Shares even out, and a leaving node's keys go to many nodes rather than one
+    explanation: >-
+      With one random point each, the arcs between nodes differ widely, so some nodes own
+      several times their share, and a leaving node hands all of its keys to one neighbour.
+      Many points average the arcs out and spread a leaving node's keys over all the others.
+      A lookup still takes one hash and a binary search, over more points. Points are not
+      copies: replicas are the next few distinct nodes clockwise. And a joining node still takes
+      some keys, only far fewer than with modulo hashing.
+    resources: [dynamo-paper, cassandra-dynamo-architecture]
+    topic: s02-storing-data
+    course: true
+
+  - id: sd-r019
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A talent show's live vote counter takes 20,000 increments a second at its peak. Each
+      partition handles about 3,000 writes a second, and the store places keys with consistent
+      hashing and virtual nodes. What fixes the overload?
+    choices:
+      - Give the counter's node many more virtual nodes on the hash ring
+      - Add read replicas to the partition that holds the counter key
+      - Split it into 16 sub-keys, add to one at random, sum on read
+      - Switch from hash partitioning to range partitioning by post id
+    answer: Split it into 16 sub-keys, add to one at random, sum on read
+    explanation: >-
+      One key always lives in one partition, whatever the scheme, so more virtual nodes and
+      range partitioning both move whole keys and leave this one where it is. Read replicas add
+      read capacity, but every increment is still a write. Splitting the key spreads the writes:
+      20,000 / 3,000 is about 6.7, so at least 7 sub-keys. With 16, each takes 1,250 a second,
+      so even two sharing a partition stay under 3,000. Each read now adds up 16 values, a fair
+      price for one hot key but not for every key. Adding up votes in the app and writing a
+      total each second is another fix.
+    resources: [dynamodb-write-sharding]
+    topic: s02-storing-data
+    course: true
+
+  - id: sd-r020
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      A cache-aside cache serves 30,000 reads a second, and its hit ratio rises from 95% to 99%.
+      By what factor does the read load on the database fall?
+    answer: "5"
+    accept:
+      - five
+      - 5x
+      - x5
+      - 5 times
+      - five times
+      - fivefold
+      - 5-fold
+      - a factor of 5
+      - a factor of five
+      - by 5
+      - by a factor of 5
+      - by a factor of five
+      - by five
+      - 5×
+      - ×5
+      - 1/5
+      - a fifth
+      - to a fifth
+    explanation: >-
+      Only misses reach the database: 30,000 x 5% = 1,500 reads a second before, and 30,000 x 1%
+      = 300 after, a fivefold drop from a rise of only four points in the hit ratio. The miss
+      ratio, not the hit ratio, sizes the database behind a cache. It is also why an empty cache
+      is dangerous: all 30,000 reads a second would land on a database sized for 300.
+    resources: [aws-caching-challenges]
+    topic: s03-caching-and-queues
+    course: true
+
+  - id: sd-r021
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      With cache-aside and delete on write, a reader misses on a product's price and reads 10 from
+      the database. Before it stores that value, a writer changes the price to 12 and deletes the
+      key. Then the reader stores its value. What does the cache hold now?
+    choices:
+      - No entry, until the next reader misses and loads the price of 12
+      - The price of 12, which the writer's delete made the cache fetch afresh
+      - The price of 10, until its TTL runs out or another write deletes it
+      - The price of 12, stored by the writer along with its delete
+    answer: The price of 10, until its TTL runs out or another write deletes it
+    explanation: >-
+      The reader's set lands after the writer's delete, so it puts the old 10 back, and it stays
+      until the entry expires or the next write deletes it. A delete only empties the slot:
+      nothing loads 12 until a later miss, and a writer using cache-aside doesn't store values.
+      This race is why every entry keeps a TTL, and why some caches refuse a set that arrives
+      after a delete, as the lease tokens in Facebook's memcache paper do.
+    resources: [memcache-at-facebook, aws-caching-challenges]
+    topic: s03-caching-and-queues
+    course: true
+
+  - id: sd-r022
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A delivery firm's vans each report their position every second, about 50,000 updates a
+      second in all, and readers want only each van's latest position. Losing the last few
+      seconds of positions when a cache node dies is acceptable. Which write strategy fits best?
+    choices:
+      - Write-back, keeping positions in the cache, flushing the latest in batches
+      - Write-through, writing each position to the database before acknowledging
+      - Cache-aside, updating the database and deleting the cached position each time
+      - Read-through, loading each position from the database when the cache misses
+    answer: Write-back, keeping positions in the cache, flushing the latest in batches
+    explanation: >-
+      Write-back absorbs the write rate: a van's updates between flushes collapse into one, so
+      the database sees each van's latest position once a flush instead of 50,000 writes a
+      second. Its risk, losing what hasn't been flushed when a node dies, is exactly what the
+      brief allows. Write-through and cache-aside both send every update to the database, and
+      read-through only changes how misses are loaded.
+    resources: [aws-caching-challenges]
+    topic: s03-caching-and-queues
+    course: true
+
+  - id: sd-r023
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A dashboard's summary is read 800 times a second and takes 2 seconds to rebuild from the
+      warehouse. A value up to a minute old is acceptable. Which change prevents a stampede when
+      it expires, without making any reader wait for a rebuild?
+    choices:
+      - A per-key lock, with one reader rebuilding while the other readers wait
+      - A shorter TTL of ten seconds, with the same rebuild on each miss
+      - Random early refresh, with a reader rebuilding at odds that rise near expiry
+      - Stale reads, serving the old value during a background refresh
+    answer: Stale reads, serving the old value during a background refresh
+    explanation: >-
+      Without protection, about 800 x 2 = 1,600 requests miss during each rebuild. A lock cuts
+      that to one rebuild, but the other readers wait up to 2 seconds, which the brief excludes.
+      Random early refresh, as in XFetch, rebuilds before expiry so that almost no one misses,
+      but the reader that draws a rebuild does it before answering and waits 2 seconds, and a
+      few readers may rebuild at once. Serving the stale value while one caller refreshes it in
+      the background keeps every read fast, that caller's included, and a minute of allowed
+      staleness easily covers a 2-second rebuild. A shorter TTL only brings the stampede more
+      often.
+    resources: [xfetch-paper, mdn-http-caching]
+    topic: s03-caching-and-queues
+    course: true
+
+  - id: sd-r024
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      A shop's product cache evicts the least recently used entry when full, and the catalogue
+      is ten times larger than the cache. Each night a reporting job reads every product once
+      through the same cache. What do shoppers' requests see the next morning?
+    choices:
+      - Many misses at first, with the hot products pushed out by the job
+      - No change, with LRU keeping the products read the most times
+      - Fewer misses, with the job's reads warming the cache for shoppers
+      - Refused writes, with a full LRU cache taking no new entries
+    answer: Many misses at first, with the hot products pushed out by the job
+    explanation: >-
+      LRU keeps whatever was used most recently. The job reads ten times as many products as the
+      cache holds, so by morning the cache holds the last products the job read, not the ones
+      shoppers want, and the hot set comes back one miss at a time. LFU, which counts uses, keeps
+      steadily popular keys through a scan; another fix is to keep bulk jobs out of the shared
+      cache. A full LRU cache evicts an entry to make room rather than refusing a write.
+    resources: [redis-eviction]
+    topic: s03-caching-and-queues
+    course: true
+
+  - id: sd-r025
+    track: system-design
+    level: easy
+    type: short
+    question: >-
+      A consumer acknowledges each message as soon as it receives it, and only then processes it.
+      Which delivery guarantee does that give?
+    answer: at-most-once
+    accept:
+      - at most once
+      - at-most once
+      - at most-once
+      - at-most-once delivery
+      - at most once delivery
+    explanation: >-
+      Acknowledging first means the broker forgets the message before the work is done: a crash
+      after the acknowledgement loses it, but nothing is processed twice. Acknowledging after the
+      work gives at-least-once instead: nothing is lost, but a crash between the work and the
+      acknowledgement brings a redelivery. Neither alone is exactly-once; that takes
+      at-least-once delivery plus idempotent processing.
+    resources: [kafka-design, sqs-visibility-timeout]
+    topic: s03-caching-and-queues
+    course: true
+
+  - id: sd-r026
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A service reads payment requests from a Kafka topic and calls a card processor's HTTP API
+      for each one, using Kafka transactions and read_committed consumers. What stops a customer
+      being charged twice when the service crashes and restarts?
+    choices:
+      - Nothing more, with Kafka transactions making the whole flow exactly-once
+      - An idempotency key from the request's ID, sent with each card charge
+      - The idempotent producer, dropping any duplicate the consumer reads
+      - More partitions, giving each request to one consumer at a time
+    answer: An idempotency key from the request's ID, sent with each card charge
+    explanation: >-
+      Kafka's transactions make reads and writes between Kafka topics exactly-once, with the
+      consumer's offsets committed in the same transaction; a card processor is outside that
+      scope. After a crash the service can read again a request it has already charged. A key
+      derived from the request's ID, sent to a processor that honours idempotency keys, makes
+      the repeat harmless. The idempotent producer stops a producer's retries from duplicating
+      log entries, not repeated processing, and a partition already goes to one consumer in a
+      group at a time.
+    resources: [kafka-design, stripe-idempotency]
+    topic: s03-caching-and-queues
+    course: true
+
+  - id: sd-r027
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      An order service writes each order and an outbox row in one transaction, and a relay
+      publishes the outbox rows to a broker. What must the consumers of those events handle?
+    choices:
+      - Events for orders whose transaction was later rolled back
+      - Events that vanish when the relay crashes before publishing
+      - Events that arrive before their order has been committed
+      - Events that arrive more than once after the relay restarts
+    answer: Events that arrive more than once after the relay restarts
+    explanation: >-
+      The outbox row commits with the order or not at all, so there are no events for
+      rolled-back orders and none before the commit. Unsent rows stay in the table, so a relay
+      crash delays events but loses none. The gap is between publishing an event and marking its
+      row sent: a relay that crashes there publishes it again, so delivery is at-least-once and
+      consumers deduplicate on the event ID.
+    resources: [aws-transactional-outbox]
+    topic: s03-caching-and-queues
+    course: true
+
+  - id: sd-r028
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A client sends a payment request with the same idempotency key as an earlier request that
+      completed, but with a different amount. What should the server do?
+    choices:
+      - Return the earlier request's saved response unchanged
+      - Charge the new amount and store it under the same key
+      - Reject the request with an error and charge nothing
+      - Treat it as a new payment and give it a fresh key
+    answer: Reject the request with an error and charge nothing
+    explanation: >-
+      A key names one operation, so a different request under the same key is a client bug, not
+      a retry. Returning the old response would tell the client the new amount was charged when
+      it wasn't, and charging again defeats the key. Stripe, for example, compares the
+      parameters with the original request's and returns an error when they differ, and the
+      IETF draft for the Idempotency-Key header suggests status 422.
+    resources: [stripe-idempotency, idempotency-key-draft]
+    topic: s03-caching-and-queues
+    course: true
+
+  - id: sd-r029
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      Two sessions run the same code at the level named REPEATABLE READ. Each reads an item's
+      stock with a plain SELECT, subtracts its own sale in the application, and writes the
+      result with an UPDATE. Both read before either writes, and session A commits first. What
+      happens to session B's UPDATE in PostgreSQL, and in MySQL's InnoDB, as of December 2026?
+    choices:
+      - Both databases reject it with a serialization error for B to retry
+      - Both databases apply it, and in each one A's sale is overwritten
+      - PostgreSQL rejects it with a serialization error; InnoDB overwrites A's sale
+      - InnoDB waits for A, then applies B's subtraction to the stock A left behind
+    answer: PostgreSQL rejects it with a serialization error; InnoDB overwrites A's sale
+    explanation: >-
+      PostgreSQL's repeatable read is snapshot isolation: B's snapshot was taken at its first
+      read, before A committed, so updating a row changed since then fails with "could not
+      serialize access due to concurrent update" (SQLSTATE 40001), and B retries. InnoDB's
+      repeatable read reads plain SELECTs from a snapshot but runs UPDATE on the latest
+      committed row, with no conflict check: B writes the value it computed from the old stock,
+      and A's sale is lost without an error. InnoDB does recompute when the arithmetic is in
+      the statement itself (SET stock = stock - 4), not when the application did it. Never trust
+      a level's name; at PostgreSQL's default, read committed, this sequence loses the sale too.
+    resources: [postgres-transaction-isolation, mysql-innodb-isolation, hermitage]
+    topic: s04-consistency-and-reliability
+    course: true
+
+  - id: sd-r030
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      Editors open a product description in the browser, work on it for several minutes, then
+      save. Two editors sometimes open the same product, and neither should silently undo the
+      other's changes. Which approach fits best?
+    choices:
+      - A version number checked when saving, refusing the save if it has changed
+      - SELECT ... FOR UPDATE when the page opens, with the lock released on save
+      - Serializable isolation for the transaction that writes the new description
+      - One UPDATE that writes the new description without reading the row first
+    answer: A version number checked when saving, refusing the save if it has changed
+    explanation: >-
+      This is optimistic locking: the save succeeds only if the version is still the one the
+      editor loaded, and otherwise the editor reloads and merges. Conflicts are rare and the
+      read and write are minutes apart, so no lock should be held in between: a row lock lives
+      in one database transaction, and an abandoned tab would hold it. Serializable isolation
+      can't help because the read and the save are separate transactions, and a blind UPDATE is
+      exactly the silent overwrite to avoid. Over HTTP, an ETag sent back in If-Match does the
+      same job, with 412 Precondition Failed for a stale save.
+    resources: [mdn-conditional-requests]
+    topic: s04-consistency-and-reliability
+    course: true
+
+  - id: sd-r031
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: Which statement of the CAP theorem is accurate?
+    choices:
+      - A distributed system can have just two of consistency, availability and partition tolerance
+      - In a partition, a cut-off replica must refuse requests or risk answering with stale data
+      - Systems that replicate data give up consistency at all times to keep their latency low
+      - Partition tolerance is a choice a system inside one cloud region can safely decline
+    answer: In a partition, a cut-off replica must refuse requests or risk answering with stale data
+    explanation: >-
+      CAP describes one situation: replicas that can't reach each other. Each request then
+      either waits or is refused, giving up availability, or is answered from a copy that may be
+      stale, giving up linearizable consistency. "Two of three" misleads: networks partition even
+      inside one region, so partition tolerance isn't optional, and with no partition a system
+      can be consistent and available. Trading consistency for latency all the time is PACELC's
+      "else" case, a design choice rather than something CAP forces.
+    resources: [brewer-cap-twelve-years, abadi-pacelc]
+    topic: s04-consistency-and-reliability
+    course: true
+
+  - id: sd-r032
+    track: system-design
+    level: easy
+    type: short
+    question: >-
+      An API allows 100 requests a minute per key, counted in fixed windows that reset at the
+      start of each minute. What is the largest number of requests one key can get through in
+      a span of 60 seconds?
+    answer: "200"
+    accept:
+      - 200 requests
+      - two hundred
+      - twice the limit
+      - double the limit
+      - 2x the limit
+      - 2x
+      - about 200
+    explanation: >-
+      The key sends 100 requests in the last moments of one window and 100 more as the next
+      begins: each window stays within its limit, yet 200 arrive within seconds of each other.
+      A sliding window log never allows more than 100 in any 60 seconds; a sliding window
+      counter comes close by weighting the previous window's count; a token bucket bounds the
+      burst by its capacity.
+    resources: [cloudflare-rate-limiting]
+    topic: s04-consistency-and-reliability
+    course: true
+
+  - id: sd-r033
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      A token bucket refills at 5 tokens a second and holds at most 20. A client that has been
+      idle for a minute sends requests as fast as it can, each costing one token, for 4 seconds.
+      About how many of its requests are allowed?
+    answer: "40"
+    accept:
+      - 40 requests
+      - forty
+      - about 40
+      - ~40
+    explanation: >-
+      After a minute idle the bucket is full, but only to its capacity of 20, not 300. The first
+      20 requests pass at once, then tokens come back at 5 a second: 5 x 4 = 20 more in 4
+      seconds, so 20 + 20 = 40. Capacity sets the burst and rate the long-run average, which is
+      why a token bucket has two settings.
+    resources: [api-gateway-throttling]
+    topic: s04-consistency-and-reliability
+    course: true
+
+  - id: sd-r034
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A dependency restarts after a crash and refuses every connection for its first few
+      seconds. Its clients retry with exponential backoff. Why might the team choose equal
+      jitter over full jitter here?
+    choices:
+      - It spreads the retries over a wider range of times than full jitter does
+      - It made fewer calls in total than full jitter did in AWS's simulation
+      - Every client waits the same time, and the restart sees one wave
+      - Each wait keeps half its backoff or more, and no retry comes at once
+    answer: Each wait keeps half its backoff or more, and no retry comes at once
+    explanation: >-
+      Full jitter waits a random time between 0 and the backoff ceiling; equal jitter waits half
+      the ceiling plus a random time up to the other half. Full jitter spreads retries more
+      widely, and in AWS's simulation it did slightly less work and finished much sooner, so it
+      is the usual default. Equal jitter's floor helps when a near-instant retry is sure to
+      fail, as here. Identical waits are no jitter at all: clients that failed together retry
+      together.
+    resources: [aws-backoff-jitter, builders-timeouts-retries]
+    topic: s04-consistency-and-reliability
+    course: true
+
+  - id: sd-r035
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      Each of 40 app servers answers its load balancer's health check by running a query on the
+      shared database. The balancer checks every 5 seconds, removes a server after three failed
+      checks in a row, and has no fail-open setting. The database stalls for 30 seconds. What
+      happens?
+    choices:
+      - Only the servers whose queries happened to run slowest drop out of the pool
+      - All 40 fail together, and the balancer takes every one of them out
+      - The servers keep passing their checks, and only users' requests see it
+      - The balancer sends all traffic to the last server that answered
+    answer: All 40 fail together, and the balancer takes every one of them out
+    explanation: >-
+      Every server depends on the same database, so every check fails at once, and 30 seconds
+      is enough for three failures in a row: a 30-second stall in one dependency becomes a full
+      outage, lasting until the servers pass enough checks to come back. Keep load-balancer
+      checks shallow, testing the server's own resources, and leave dependency trouble to
+      metrics and circuit breakers. Some balancers fail open: as of December 2026, AWS's
+      Application Load Balancer, for example, sends traffic to every target when all of them
+      fail.
+    resources: [builders-health-checks, k8s-probes]
+    topic: s04-consistency-and-reliability
+    course: true
+
+  - id: sd-r036
+    track: system-design
+    level: hard
+    type: short
+    question: >-
+      A service's SLO is 99.9% of requests successful over 30 days, and none of this window's
+      error budget is spent yet. A bad release makes 2% of requests fail. If nothing changes,
+      how many hours until the whole budget is gone?
+    answer: "36"
+    accept:
+      - 36 hours
+      - 36 h
+      - 36h
+      - about 36 hours
+      - 1.5 days
+      - a day and a half
+      - thirty-six hours
+    explanation: >-
+      The budget is 1 - 0.999 = 0.1% of requests. Failing 2% burns it 0.02 / 0.001 = 20 times
+      faster than the pace that would use it up exactly at the end of 30 days, so it lasts 30
+      days / 20 = 1.5 days, or 36 hours. That ratio is the burn rate; alerting on it over a long
+      and a short window catches a fast burn like this within minutes.
+    resources: [sre-alerting-on-slos, sre-slos]
+    topic: s04-consistency-and-reliability
+    course: true
+
+  - id: sd-r037
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: Which of these is a service level objective (SLO)?
+    choices:
+      - The share of requests that succeed in under 300 ms, measured each minute
+      - A credit of 10% of the monthly bill if availability falls below 99.5%
+      - 99.9% of requests succeeding in under 300 ms, over a rolling 28 days
+      - The 0.1% of requests that may fail in 28 days before the target is missed
+    answer: 99.9% of requests succeeding in under 300 ms, over a rolling 28 days
+    explanation: >-
+      An SLO is a target for an indicator over a window. The share of fast, successful requests
+      is the indicator (SLI) it is measured by; the credit is a consequence written into an
+      agreement (SLA), usually set looser than the SLO; and the 0.1% that may fail is the error
+      budget, 1 minus the SLO.
+    resources: [sre-slos]
+    topic: s04-consistency-and-reliability
+    course: true
+
+  - id: sd-r038
+    track: system-design
+    level: easy
+    type: short
+    question: >-
+      People will type a service's short codes from printed flyers, so it uses a case-insensitive
+      base32 alphabet. Over its life it must give a distinct code to each of 20 billion links.
+      How many characters long must a code be, at the least?
+    answer: "7"
+    accept:
+      - seven
+      - 7 characters
+      - seven characters
+      - 7 chars
+      - 7 symbols
+    explanation: >-
+      Each base32 character carries one of 32 values, so n characters give 32^n codes: 32^6 is
+      about 1.07 billion, too few, and 32^7 is about 34.4 billion, enough for 20 billion. Base62
+      would fit 20 billion links in 6 characters (62^6 is about 56.8 billion), which is the
+      price of case-insensitivity: about one character more for the same space. If the codes
+      come from random draws rather than a counter, leave head room too, since a fuller space
+      means more clashes and easier guessing.
+    resources: [system-design-primer]
+    topic: s05-url-shortener
+    course: true
+
+  - id: sd-r039
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      A service holds 35 billion links under random 7-character base62 codes, out of 62^7, about
+      3.52 trillion, possible. To the nearest whole percent, what is the chance that a freshly
+      drawn code is already taken?
+    answer: 1%
+    accept:
+      - "1"
+      - about 1%
+      - about 1
+      - ~1%
+      - 1 percent
+      - 1 per cent
+      - roughly 1%
+      - 0.99%
+      - "0.99"
+    explanation: >-
+      A fresh random code hits an existing one with probability n / N: 35 billion / 3.52
+      trillion = 0.99%, about 1%. So roughly one creation in a hundred needs a second draw, and
+      one in ten thousand a third: cheap, as long as every insert is conditional and fails on a
+      clash instead of overwriting. The birthday bound answers a different question, how soon
+      the first clash of all appears: after only about 2.2 million codes in this space.
+    resources: [python-secrets]
+    topic: s05-url-shortener
+    course: true
+
+  - id: sd-r040
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A marketing team's short links answer every click with a 301 (Moved Permanently) and no
+      caching headers. What happens to the clicks they see in their reports?
+    choices:
+      - Clicks from phones vanish while clicks from desktop browsers still count
+      - Repeat clicks from a browser that has cached the redirect go uncounted
+      - First clicks go uncounted until the browser has cached the redirect
+      - Each click is counted twice, once at the redirect and once at the target
+    answer: Repeat clicks from a browser that has cached the redirect go uncounted
+    explanation: >-
+      RFC 9110 makes a 301 heuristically cacheable: with no caching headers, any cache, the
+      browser's included, may keep it, and the next click can go straight to the target without
+      reaching the short-link server. The first click always arrives; only repeats are lost, so
+      the damage depends on how often people reopen the same link. Phones and desktops behave
+      alike here, and the shortener never sees the target's own requests. A 302, or explicit
+      headers such as Cache-Control: private, max-age=60, put the server back in control.
+    resources: [rfc9110-http-semantics, mdn-redirections]
+    topic: s05-url-shortener
+    course: true
+
+  - id: sd-r041
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A link confirmed as phishing must stop redirecting within 5 minutes of the block. Every
+      redirect server fetches new blocks from the home region every 30 seconds and checks them
+      before answering from any of the service's own caches, and every region can reach the
+      home region. Which response setting can't guarantee the 5 minutes?
+    choices:
+      - A 302 with Cache-Control private, max-age=60
+      - A 301 with Cache-Control no-store
+      - A 302 with max-age=0, s-maxage=120, and an edge purged on every block
+      - A 301 with Cache-Control max-age=86400
+    answer: A 301 with Cache-Control max-age=86400
+    explanation: >-
+      The fetched list covers every cache the service runs, so the bound depends on the copies
+      others hold. max-age=86400 lets every browser, and any proxy or CDN on the way, reuse the
+      redirect for a day, and nothing the service does reaches those copies. The other settings
+      stay bounded: 30 seconds for the fetch plus a minute in browsers; 30 seconds when nothing
+      is stored, which no-store ensures even for a 301; or 30 seconds plus at most 2 minutes at
+      the edge if a purge is lost. It is the header that sets the bound: a 302 with the same
+      day-long max-age would fail too, while a bare 301 adds risk, since browsers may cache it
+      heuristically.
+    resources: [rfc9111-http-caching, mdn-http-caching]
+    topic: s05-url-shortener
+    course: true
+
+  - id: sd-r042
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A shop sends 500,000 customers a personal short link to the same offer page, so that it can
+      see who clicked. Why do codes made by hashing the target URL fit this badly?
+    choices:
+      - Every recipient's link gets the same code and the same counts
+      - Hashing is too slow to keep up with a burst of 3,000 creations a second
+      - A hash of the URL needs characters that must be escaped in a URL path
+      - A hash cut down to 7 characters can no longer be written out in base62
+    answer: Every recipient's link gets the same code and the same counts
+    explanation: >-
+      A hash maps the same input to the same output, so 500,000 links to one URL collapse into
+      one code, and the shop can't tell recipients apart. Mixing a recipient ID or a nonce into
+      the input fixes that, but then the code is effectively random, with the same clashes to
+      handle. Hashing is fast, the result is encoded in base62, whose characters never need
+      escaping, and a hash reduced modulo 62^7 fits 7 characters. Hashing suits a public
+      shortener that wants one link per URL.
+    resources: [book-sdi, system-design-primer]
+    topic: s05-url-shortener
+    course: true
+
+  - id: sd-r043
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      API servers take ranges of 10,000 numbers from a coordinator and turn each number into a
+      code. The coordinator's database is restored from a backup taken an hour earlier. What goes
+      wrong, and what stops it doing harm?
+    choices:
+      - Numbers left in servers' ranges are lost, and the gaps waste code space
+      - Codes turn predictable, and a keyed permutation hides their order again
+      - Ranges are handed out twice, and the conditional insert rejects the repeats
+      - Creation stops until the coordinator catches up, and the servers queue requests
+    answer: Ranges are handed out twice, and the conditional insert rejects the repeats
+    explanation: >-
+      The restored coordinator has forgotten the last hour of ranges, so it hands them out
+      again and servers start issuing codes that already belong to links. An insert that fails
+      when the code exists, such as INSERT ... ON CONFLICT DO NOTHING or a conditional put,
+      stops any link being overwritten; alert on it, since counter codes should never clash,
+      and move the coordinator past the reused ranges. Lost leftovers are harmless gaps, the
+      restore changes nothing about predictability, and creation carries on.
+    resources: [book-ddia, system-design-primer]
+    topic: s05-url-shortener
+    course: true
+
+  - id: sd-r044
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      An email campaign's short links record hundreds of clicks within seconds of sending, before
+      most recipients could have opened the email. What is the most likely cause?
+    choices:
+      - The 302 response makes each browser request the redirect several times
+      - At-least-once delivery from the click log doubles every click event
+      - Email security services open the links to check them before delivery
+      - The HyperLogLog sketch overestimates the clicks while its counts are small
+    answer: Email security services open the links to check them before delivery
+    explanation: >-
+      Some mail security services scan or open the links in a message before or after it is
+      delivered (Microsoft's Safe Links, for example), and chat apps fetch links to draw
+      previews. Report clicks and likely human clicks side by side, classifying by user agent
+      and known scanner networks. A 302 is followed once per click; duplicates from at-least-once
+      delivery are rare, are dropped by click ID, and can't come before anyone could click; and
+      a HyperLogLog estimates unique visitors, not raw clicks.
+    resources: [redis-hyperloglog, google-web-risk]
+    topic: s05-url-shortener
+    course: true
+
+  - id: sd-r045
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      A short-link service lets owners disable a link or change its expiry, but never change its
+      target. Which risk does that rule remove?
+    choices:
+      - A link passes the threat check, then is switched to a phishing page
+      - Two links end up sharing one code after an owner edits a target
+      - A customer's report shows clicks on links that other customers own
+      - The code space fills faster when each edited link takes a new code
+    answer: A link passes the threat check, then is switched to a phishing page
+    explanation: >-
+      Checks run when a link is created and on later scans; an editable target would let anyone
+      create a link to a clean page, pass every check, and then point it at phishing. It also
+      keeps a promise to recipients: a sent message's link always leads where it led when
+      sent. Editing a target touches no other link's code and no other customer's report, and
+      it would reuse the same code rather than take a new one.
+    resources: [google-web-risk]
+    topic: s05-url-shortener
+    course: true
+
+  - id: sd-r046
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      Two gateways share a token bucket kept in a counter store. Each one reads the bucket,
+      decides in its own code whether a token is left, and writes the new count back. The bucket
+      holds one token when both get a request at the same moment. What happens?
+    choices:
+      - Both read one token, both write zero, and both requests are allowed
+      - The store rejects the second write as stale, and one request is refused
+      - The store runs the two reads one after the other, and only one passes
+      - Both requests are refused until one gateway's write reaches the store
+    answer: Both read one token, both write zero, and both requests are allowed
+    explanation: >-
+      The store carries out each read and each write on its own, but it doesn't know that a
+      read and the write after it belong together, so the two gateways' steps interleave: a lost
+      update, and two requests pass on one token. Spread over dozens of gateways, a busy key runs
+      far past its limit. The fix is to make read, decide and write one step: a server-side
+      script for a token bucket, an atomic increment for a window counter, or compare-and-set
+      with a retry when the store has neither.
+    resources: [redis-lua-scripting]
+    topic: s06-rate-limiter-service
+    course: true
+
+  - id: sd-r047
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      Gateways pass their own clock reading to a token-bucket script, which refills each bucket
+      from the time stored with it. One gateway's clock runs 2 seconds fast. What does that do?
+    choices:
+      - The script turns down that gateway's calls whenever its timestamps arrive out of order
+      - Keys it serves refill up to 2 seconds early, and others then find a future timestamp
+      - "Nothing changes: each script call runs atomically on its own shard of the store"
+      - Its requests are refused until the other gateways' clocks have caught up with its own
+    answer: Keys it serves refill up to 2 seconds early, and others then find a future timestamp
+    explanation: >-
+      The fast gateway works out 2 seconds more elapsed time than really passed, so it credits up
+      to 2 seconds of tokens early, capped at the bucket's capacity, and stores its own time.
+      Gateways with correct clocks then see a stored time in the future; unless the script treats
+      a negative elapsed time as zero, it takes tokens away. Atomicity stops two calls from
+      interleaving, but it can't fix a wrong input. Read the time inside the script from the
+      store's own clock, or keep clocks synchronised and clamp negative gaps to zero.
+    resources: [redis-lua-scripting]
+    topic: s06-rate-limiter-service
+    course: true
+
+  - id: sd-r048
+    track: system-design
+    level: hard
+    type: short
+    question: >-
+      Gateways count requests locally and sync each key's total with a shared store every 250
+      ms, so in the worst case a gateway's view of a key's total lags by two intervals. A key's
+      limit is 12,000 requests a minute, and a script sends it 4,000 requests a second, spread
+      over every gateway. In the worst case, about how many requests over the limit can the fleet
+      admit in one window?
+    answer: "2000"
+    accept:
+      - "2,000"
+      - about 2,000
+      - about 2000
+      - ~2000
+      - ~2,000
+      - 2000 requests
+      - 2,000 requests
+      - two thousand
+      - roughly 2,000
+    explanation: >-
+      The lag is two intervals, 2 x 250 ms = 0.5 s, and in half a second the script sends 4,000 x
+      0.5 = 2,000 requests that some gateways can't yet see: up to 2,000 over a 12,000 limit,
+      about 17%. The worst case is about 2 x R x T, with R the arrival rate and T the sync
+      interval; with the gateways' syncs spread out, it is nearer R x T. Halving T halves the
+      overshoot but doubles the store calls. Against a limit of 100
+      a second, the same lag would be many times the limit, which is why per-second limits on
+      single keys keep a store call per request.
+    resources: [kong-rate-limiting]
+    topic: s06-rate-limiter-service
+    course: true
+
+  - id: sd-r049
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      A region's gateways make 300,000 limit checks a second at the peak, each one script call
+      on one shard of the counter store. You plan to load each primary to at most 50,000 calls a
+      second, and each primary has one replica that takes no checks. How many nodes does the
+      store need in that region?
+    answer: "12"
+    accept:
+      - twelve
+      - 12 nodes
+      - twelve nodes
+      - 6 primaries and 6 replicas
+      - six primaries and six replicas
+      - 6 + 6
+      - 6 primaries + 6 replicas
+    explanation: >-
+      Every check writes, so every check goes to a primary: 300,000 / 50,000 = 6 primaries. A
+      replica adds a copy for failover, not capacity for writes, so the 6 replicas make 12 nodes.
+      Memory doesn't decide this: millions of small counters fit in a few gigabytes. The load
+      target well below a primary's maximum leaves room for a failover and for an attack's burst
+      of checks.
+    resources: [redis-cluster-spec]
+    topic: s06-rate-limiter-service
+    course: true
+
+  - id: sd-r050
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      During an incident an API's backends shed load, and they refuse a request from a client
+      that is well within its own rate limit. Which response fits best?
+    choices:
+      - 429 Too Many Requests, with RateLimit fields showing quota left
+      - 403 Forbidden, with a message that names the client's plan
+      - 503 Service Unavailable, with a Retry-After header in seconds
+      - 400 Bad Request, with the limit that was broken in the body
+    answer: 503 Service Unavailable, with a Retry-After header in seconds
+    explanation: >-
+      A 429 tells a client that it has sent too many requests (RFC 6585); this client hasn't, and
+      a 429 would send its backoff logic and its owner's dashboards the wrong way. A 503 means the
+      server can't handle the request for now, because of overload or maintenance, and
+      Retry-After says when to try again. 403 is about permission and 400 about a malformed
+      request. Some APIs do answer their own rate limits with 403, but a refusal that has nothing
+      to do with the client is a 503.
+    resources: [rfc6585, mdn-http-overview]
+    topic: s06-rate-limiter-service
+    course: true
+
+  - id: sd-r051
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      About 30 internal services, written in Go, Java and Python, must enforce per-tenant limits
+      on the calls they receive. The platform team wants to change how limiting works without
+      every team redeploying. Where should the check run?
+    choices:
+      - In a library inside each service, built once for each of the three languages
+      - At the public API gateway, which already checks every request's key
+      - In each calling service, which limits itself before it sends any requests
+      - In a sidecar proxy beside each service, calling a shared limiter service
+    answer: In a sidecar proxy beside each service, calling a shared limiter service
+    explanation: >-
+      A sidecar works the same whatever the service's language, and it is configured centrally,
+      so limiting can change without redeploying the services; the limiter service shares the
+      counters. A library avoids the extra hop and knows each request's business cost, but needs
+      three implementations and a redeploy of every service for each fix. The public gateway
+      never sees calls between services. Callers limiting themselves is a useful courtesy, but
+      nothing enforces it.
+    resources: [envoy-global-rate-limiting, sre-handling-overload]
+    topic: s06-rate-limiter-service
+    course: true
+
+  - id: sd-r052
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      The counter store is down, and the gateways fall back to local token buckets. A key's limit
+      is 100 requests a second, and its traffic reaches 60 gateways. Why give each gateway the
+      full 100 a second rather than 100 / 60?
+    choices:
+      - A busy key spread unevenly over the gateways would be refused below its limit
+      - Each gateway's local bucket refills more slowly than the shared bucket did
+      - Dividing by 60 would let an abuser get 60 times its limit during the outage
+      - Every gateway receives a copy of the store's last counts when the store fails
+    answer: A busy key spread unevenly over the gateways would be refused below its limit
+    explanation: >-
+      A share of 100 / 60, about 1.7 a second per gateway, works only if the key's requests
+      spread evenly over all 60 gateways, and they seldom do: behind a balancer that spreads
+      connections, a client's few long-lived connections land on one or two gateways, and an
+      honest customer is refused far below its limit. The full limit on every gateway never
+      refuses an honest client; the cost is that an abuser spread over all 60 could get up to 60
+      times its limit until the store returns, which the backends' load shedding must contain.
+      Dividing is the stricter choice, not the looser one.
+    resources: [sre-handling-overload]
+    topic: s06-rate-limiter-service
+    course: true
+
+  - id: sd-r053
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A coordinator leases shares of a 1,425-a-second cap to label-service instances. The
+      autoscaler may run up to 60 instances, and 48 are running when the coordinator becomes
+      unreachable. Once their leases expire, what should each instance do?
+    choices:
+      - Keep printing at its last share until the coordinator starts answering again
+      - Print at 1,425 / 48, 29 a second rounded down, the share for each instance now
+      - Print at 1,425 / 60, 23 a second rounded down, however many instances run
+      - Stop printing labels altogether until the coordinator is reachable once more
+    answer: Print at 1,425 / 60, 23 a second rounded down, however many instances run
+    explanation: >-
+      An expired lease means the coordinator may already have given that capacity to someone
+      else, so the last share can't be kept. A share of 1,425 / 48 breaks the cap if the
+      autoscaler adds instances during the outage: 60 x 29 = 1,740. Dividing by the most
+      instances that can run keeps the total within 1,425 however the fleet changes, and 48 x 23
+      = 1,104 labels a second still flow. Stopping altogether is safe but refuses labels that the
+      cap allows. The floor is safe only because the coordinator never grants an instance less
+      than 23 and keeps counting the floor of any instance that goes silent; otherwise a quiet
+      instance rising to 23 would use capacity already lent to others.
+    resources: [envoy-global-rate-limiting]
+    topic: s06-rate-limiter-service
+    course: true
+
+  - id: sd-r054
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      A tenant's limit is 900 requests a minute. To avoid calls between regions, each of three
+      regions keeps its own counters and allows a third of the limit, 300 a minute. What goes
+      wrong?
+    choices:
+      - A tenant spreading its traffic over all three regions gets 2,700 a minute
+      - A tenant whose traffic all comes through one region is refused at 300 a minute
+      - The regions' counters drift apart until they disagree about the tenant's plan
+      - Every check waits on a round trip to the other two regions before deciding
+    answer: A tenant whose traffic all comes through one region is refused at 300 a minute
+    explanation: >-
+      Splitting the limit three ways caps every region at 300, so a tenant that uses one region,
+      as most do, gets a third of what it pays for. The opposite split, the full 900 in every
+      region, lets a tenant spread over three regions get up to 2,700. Common answers are to count
+      per region with the full limit and charge each region for the others' use when totals are
+      exchanged, accepting a brief overshoot and, after a burst in another region, a brief
+      refusal of up to the refill earned before its totals arrive; or to give each tenant a home
+      region and pay a cross-region round trip for requests from elsewhere.
+    resources: [cloudflare-global-rate-limiting]
+    topic: s06-rate-limiter-service
+    course: true
+
+  - id: sd-r055
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      A chat app sends photos, voice notes and videos through an object store and a CDN rather
+      than over each device's open connection to its gateway. What is the main reason?
+    choices:
+      - The WebSocket protocol carries only text frames and never binary data
+      - A large file sent on the connection holds up small frames behind it
+      - TLS on the gateway connection protects text frames but not binary ones
+      - Only a CDN edge, not a gateway, wakes a sleeping phone to fetch a file
+    answer: A large file sent on the connection holds up small frames behind it
+    explanation: >-
+      A file sent as one WebSocket message can't be split around other messages (RFC 6455
+      forbids interleaving two messages' fragments without an extension), so a 100 MB video
+      would delay every message, receipt and typing frame queued after it; gateways are also
+      sized to hold connections, not to move tens of gigabits a second. WebSocket has binary
+      frames, TLS encrypts every byte on the connection whatever the frame type, and only a push
+      through APNs or FCM wakes a sleeping phone.
+    resources: [rfc6455-websocket, whatsapp-encryption-overview]
+    topic: s07-chat-app
+    course: true
+
+  - id: sd-r056
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A laptop's network drops. Before gateway A notices, the laptop reconnects through gateway
+      B, which writes the new session into the registry. Gateway A then deletes the laptop's
+      registry entry without checking which session it names. What follows?
+    choices:
+      - Every new message reaches the laptop twice, once through each gateway
+      - Messages sent meanwhile are lost for good, with no gateway to hold them
+      - New messages wait in the inbox, not sent live, until B rewrites the entry
+      - Gateway B's connection is closed, and the laptop must sign in again
+    answer: New messages wait in the inbox, not sent live, until B rewrites the entry
+    explanation: >-
+      Fan-out finds no entry for the laptop, so it treats it as offline: the copies are still
+      written to its inbox and a push is sent, but nothing goes down the open connection through
+      B until the laptop reconnects or B writes the entry again. Nothing is lost or doubled, but
+      delivery slows. A delete that runs only if the entry still names A's session leaves B's
+      entry alone.
+    resources: [redis-distributed-locks]
+    topic: s07-chat-app
+    course: true
+
+  - id: sd-r057
+    track: system-design
+    level: hard
+    type: short
+    question: >-
+      A chat service expects 30 million connections at its peak. Each gateway holds 200,000,
+      gateways are spread evenly over 3 zones, and the tier must still hold every connection
+      after losing a whole zone. How many gateways does it run?
+    answer: "225"
+    accept:
+      - 225 gateways
+      - 225 servers
+      - 225 in total
+      - 75 per zone, 225 in total
+      - about 225
+    explanation: >-
+      With one zone gone, the other two carry all 30 million: 15 million each, so each zone
+      needs 15,000,000 / 200,000 = 75 gateways, and three zones need 225. Without the zone rule,
+      30,000,000 / 200,000 = 150 would do; the extra 75 are the price of surviving a zone. Fewer
+      connections per gateway also means fewer clients reconnecting when one crashes.
+    resources: [sre-cascading-failures]
+    topic: s07-chat-app
+    course: true
+
+  - id: sd-r058
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A chat service numbers each conversation's messages 1, 2, 3 and so on as it commits them,
+      instead of ordering them by the servers' timestamps. What does that give devices?
+    choices:
+      - A device that gets 4403 after 4401 knows 4402 exists and fetches it
+      - Numbering needs no coordination between servers and never makes sends wait
+      - One number orders messages across all of a user's conversations
+      - Numbers make delivery receipts unnecessary in one-to-one chats
+    answer: A device that gets 4403 after 4401 knows 4402 exists and fetches it
+    explanation: >-
+      Numbers with no gaps let a device spot a missing message; timestamps can't, and clocks on
+      different servers drift and can tie. The price is coordination: each conversation's
+      counter is one row that sends update in turn. The numbers are per conversation, not
+      global, and receipts still report how far each recipient has got.
+    resources: [book-ddia]
+    topic: s07-chat-app
+    course: true
+
+  - id: sd-r059
+    track: system-design
+    level: easy
+    type: short
+    question: >-
+      A recipient's delivered_seq for a conversation is 30. Its device acknowledges "delivered
+      through 40", and then a delayed acknowledgement "through 35" arrives. Each runs
+      UPDATE receipts SET delivered_seq = GREATEST(delivered_seq, :s). What is delivered_seq
+      now?
+    answer: "40"
+    accept:
+      - forty
+      - delivered_seq = 40
+      - "40, unchanged by the late ack"
+    explanation: >-
+      GREATEST keeps the larger value, so the first acknowledgement moves the watermark from 30
+      to 40 and the late one leaves it there. Because a watermark only moves forward, repeated
+      and out-of-order acknowledgements are harmless, and one frame covers messages 31 to 40
+      instead of ten separate receipts.
+    resources: [book-ddia]
+    topic: s07-chat-app
+    course: true
+
+  - id: sd-r060
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      In a chat app, groups of over 50 members send 3% of messages but cause 72% of the copies
+      written to device inboxes. Which change removes most of those writes, keeps a reconnect
+      cheap for a user with hundreds of chats, and still gets every message to every member
+      device?
+    choices:
+      - Write inbox entries only for devices offline when the message is sent
+      - Write one inbox entry per member, shared by that member's devices
+      - Fan out on read for every conversation, one-to-one chats included
+      - Store each big-group message once, and devices read past a cursor
+    answer: Store each big-group message once, and devices read past a cursor
+    explanation: >-
+      Storing the message once in the group's log turns about 1,400 inbox writes for a
+      1,000-member group into one; connected devices get it through their gateways, and the
+      others fetch what follows their cursor when they reconnect. Skipping devices that are
+      online at send time loses the message for one that drops before it arrives. One entry per
+      member still writes about 1,000 for each message, and one device's ack would delete it
+      for the others. Fan-out on read everywhere also removes the writes, but every reconnect
+      must then check every conversation, hundreds for some users, instead of reading one inbox
+      partition.
+    resources: [whatsapp-encryption-overview, slack-real-time-messaging]
+    topic: s07-chat-app
+    course: true
+
+  - id: sd-r061
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A chat app has 120 million daily users with about 200 contacts each, and each user goes
+      online or offline about 20 times a day. Which presence design fits best?
+    choices:
+      - Send a change only to apps that have that contact's chat on screen
+      - Push every change to all of a user's contacts the moment it happens
+      - Have every app ask for each contact's status once a minute
+      - Write each change into the contacts' inboxes for their next sync
+    answer: Send a change only to apps that have that contact's chat on screen
+    explanation: >-
+      Pushing every change to every contact is 120 million x 20 x 200 = 480 billion events a
+      day, about 5.6 million a second, more than all the messages. Polling every contact each
+      minute is worse, and inbox writes turn a passing status into stored data. Subscribing only
+      for open chats, with a short wait before showing "offline", sends a small fraction.
+    resources: [book-sdi]
+    topic: s07-chat-app
+    course: true
+
+  - id: sd-r062
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      Every chat in an app is end-to-end encrypted, so its servers hold only ciphertext and
+      routing data. Which of these can the servers still do just as they could without it?
+    choices:
+      - Search a user's message history for any word typed into the app
+      - Filter spam by scanning the text of messages before delivery
+      - Keep one stored copy of a photo that two people send separately
+      - Order each conversation's messages by its own sequence numbers
+    answer: Order each conversation's messages by its own sequence numbers
+    explanation: >-
+      Sequence numbers are routing data, assigned without reading the content. Search and
+      content scanning need the text, so search moves onto the device and abuse controls rest on
+      rate limits, metadata and user reports. Each sender encrypts a file with a fresh key, so
+      two uploads of the same photo are different ciphertexts.
+    resources: [whatsapp-encryption-overview, signal-specifications]
+    topic: s07-chat-app
+    course: true
+
+  - id: sd-r063
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A team moves each conversation's counter to Redis: the chat service runs INCR, then
+      writes the message to its database. It crashes after INCR returns 813 and before the
+      write, and the sender's app retries. What do recipients' devices see?
+    choices:
+      - Message 813 twice, once from the crash and once from the retry
+      - A gap at 813 that never fills; the retry takes a later number
+      - The retried message as 813, reusing the number left unused
+      - "No gap at all: Redis undoes the INCR when the write fails"
+    answer: A gap at 813 that never fills; the retry takes a later number
+    explanation: >-
+      INCR handed out 813 and nothing undoes it, so the retry gets a later number, 814 if no
+      other send came between, and 813 stays empty. Devices that wait for 813 need a rule for
+      gaps that never fill, such as asking the server and skipping a number it reports missing.
+      Taking the number in the same transaction as the message, as the design does, rolls both
+      back together and leaves no gap.
+    resources: [book-ddia]
+    topic: s07-chat-app
+    course: true
+
+  - id: sd-r064
+    track: system-design
+    level: easy
+    type: short
+    question: >-
+      A waiting room lets fans into a booking flow that can serve 12,000 shoppers at once. A
+      shopper stays 4 minutes on average, from being let in to ordering or leaving. Once the
+      flow is full, about how many fans a minute can the waiting room let in?
+    answer: "3,000"
+    accept:
+      - "3000"
+      - about 3,000
+      - about 3000
+      - 3,000 a minute
+      - 3000 a minute
+      - 3,000 per minute
+      - 3000 per minute
+      - 3,000 fans a minute
+      - three thousand
+    explanation: >-
+      People inside equal the rate they arrive times how long each stays (Little's law), so the
+      rate is 12,000 / 4 = 3,000 a minute. Letting people in faster grows the crowd inside past
+      what the booking flow was tested for; letting them in slower wastes capacity while the
+      queue waits. A good admission controller treats this as a starting point and lowers it
+      when the booking side's latency or errors rise.
+    resources: [cloudflare-waiting-room]
+    topic: s08-ticket-sale
+    course: true
+
+  - id: sd-r065
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      A sale has 30,000 numbered seats. An order averages 3 seats, and half of the fans let in
+      buy before the seats run out; the rest leave without buying. About how many fans must be
+      let in for every seat to be sold?
+    answer: "20,000"
+    accept:
+      - "20000"
+      - about 20,000
+      - about 20000
+      - 20,000 fans
+      - 20000 fans
+      - twenty thousand
+    explanation: >-
+      Each fan let in buys 0.5 x 3 = 1.5 seats on average, so selling 30,000 seats takes 30,000 /
+      1.5 = 20,000 admissions. Fans placed well beyond that in the queue can be told on their
+      first status check that tickets will probably be gone, instead of waiting for nothing,
+      and the admission controller can stop letting people in once the free seats can serve
+      only the fans already inside.
+    resources: [cloudflare-waiting-room]
+    topic: s08-ticket-sale
+    course: true
+
+  - id: sd-r066
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A fan asks to hold seats 22-C-7 and 22-C-8 together. Inside one transaction, the hold runs
+      a single UPDATE that marks both seats held where each is free or its old hold has lapsed,
+      and the database reports that 1 row was updated. What should the service do?
+    choices:
+      - Commit the seat it got, and offer another seat beside it
+      - Roll back, and answer 409 naming the seat that was taken
+      - Repeat the same UPDATE in a loop until it updates both rows
+      - Lock the whole section, then repeat the UPDATE for the pair
+    answer: Roll back, and answer 409 naming the seat that was taken
+    explanation: >-
+      One row updated means the other seat was already held or sold. The fan asked for a pair,
+      so the hold is all or nothing: roll back and say which seat went, ideally with nearby
+      pairs. Committing leaves a single seat the fan didn't ask for, hidden from everyone else
+      for the length of a hold. Repeating the UPDATE can't succeed while the other hold stands,
+      and only ties up a connection. Locking a section makes every fan in it wait for this one.
+    resources: [postgres-transaction-isolation]
+    topic: s08-ticket-sale
+    course: true
+
+  - id: sd-r067
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      Seat holds last 6 minutes and lapse by the database's clock. A fan presses Pay in the
+      fifth minute, and their bank's check can take anything from seconds to several minutes.
+      Which design stops another fan from holding those seats meanwhile, without hiding more
+      seats behind fans who walk away and without leaving seats stuck forever?
+    choices:
+      - Lengthen every hold to 15 minutes, enough for even a slow bank check
+      - Check the hold's expiry only once, when the fan opens the checkout page
+      - On Pay, move the seats to paying, which ends when the payment settles
+      - Let both orders through, and refund whichever one is confirmed second
+    answer: On Pay, move the seats to paying, which ends when the payment settles
+    explanation: >-
+      A paying state that no hold can take covers the bank's check without lengthening
+      holds. Approval sells the seats and a decline returns them to the fan's hold. A
+      payment still unsettled after a set time is looked up; unless it was approved, the
+      order moves from pending to cancelling by a conditional update, which a late approval
+      can't then pass, and the payment is cancelled before the seats are released. A
+      reconciler finishes any order left in cancelling, so nothing waits forever.
+      Longer holds hide more seats behind fans who walk away, and a slow check can still
+      outlast them. Checking once at the checkout page leaves the seats free for others
+      while the bank works. Refunding the second buyer means a seat was sold twice.
+    resources: [stripe-place-hold]
+    topic: s08-ticket-sale
+    course: true
+
+  - id: sd-r068
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A fan presses Pay, their bank asks them to confirm in its app, and they close the app.
+      Ten minutes later the card provider still reports the payment as waiting for the fan,
+      and the seats are in paying. Which next step frees the seats without risking a charge
+      for seats the fan doesn't get?
+    choices:
+      - Release the seats now, and capture the payment if the fan confirms later
+      - Keep the seats in paying until the fan confirms, however long that takes
+      - Authorize again under a new key, and let the bank ask the fan once more
+      - Cancel the payment at the provider, then release the seats once it confirms
+    answer: Cancel the payment at the provider, then release the seats once it confirms
+    explanation: >-
+      Before the cancel, the order moves to cancelling by a conditional update that succeeds
+      only while it is pending, so an approval arriving at that moment can't also sell the
+      seats; it is cancelled instead. A cancelled payment can't be approved or charged
+      later, so once the provider confirms the cancel, the seats can go back on sale with no
+      risk to the fan. Releasing first and capturing a late approval can charge the fan for
+      seats someone else has bought. Waiting however long it takes leaves seats stuck behind
+      a fan who has gone. A new authorization while the first is still open can approve two
+      payments for one order, and doesn't free the seats either.
+    resources: [stripe-place-hold]
+    topic: s08-ticket-sale
+    course: true
+
+  - id: sd-r069
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      Seat holds are kept in Redis with SET NX and a 6-minute expiry, and orders are written to
+      PostgreSQL at payment without checking the seat there. Redis runs with its default
+      replication. The primary fails and a replica is promoted. What can go wrong?
+    choices:
+      - Every hold is lost, and the sale must start again from the beginning
+      - Promoted replicas never expire keys, and held seats stay hidden for good
+      - A hold made just before the failover is gone, and two fans buy one seat
+      - The promoted replica stays read-only, and every new hold fails until fixed
+    answer: A hold made just before the failover is gone, and two fans buy one seat
+    explanation: >-
+      Redis replicates asynchronously by default, so a hold the old primary acknowledged may not
+      have reached the replica; its documentation adds that even WAIT doesn't make it strongly
+      consistent. A second fan's SET NX then succeeds, and with no check in the database both
+      pay for the seat. Only the last writes are at risk, not every hold. A promoted replica
+      takes writes at once and starts expiring keys itself. If Redis holds are used at all,
+      the database's conditional update must still decide.
+    resources: [redis-replication]
+    topic: s08-ticket-sale
+    course: true
+
+  - id: sd-r070
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      During the sale, the service that swaps queue tokens for admission tokens goes down. The
+      waiting page is static and served from the edge, which checks queue tokens itself. What
+      should fans in the queue see?
+    choices:
+      - They keep waiting, and no one new is let in until the service is back
+      - They are let straight into booking until the service is back up
+      - Their queue tokens are cancelled, and they must join the queue once more
+      - They see an error page and are asked to come back later in the day
+    answer: They keep waiting, and no one new is let in until the service is back
+    explanation: >-
+      The waiting room fails closed: people wait longer, and fans already inside carry on.
+      Letting everyone in would send up to 2 million people at a booking side sized for 10,000.
+      Cancelling tokens throws away places that were fairly won, and an error page loses the
+      honest status the brief asks for. A static page and token checks at the edge are what let
+      the queue survive the service's outage.
+    resources: [cloudflare-waiting-room, sre-handling-overload]
+    topic: s08-ticket-sale
+    course: true
+
+  - id: sd-r071
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      Fans may join the queue from 09:30, and the sale opens at 10:00. Why give everyone who
+      joins before 10:00 a random place rather than a place in arrival order?
+    choices:
+      - Any time before 10:00 gives the same chance, and hammering gains nothing
+      - The waiting room no longer needs to store an entry for each account
+      - Fans who joined first still go in first, only in smaller groups
+      - The edge no longer has to check each queue token's signature on status checks
+    answer: Any time before 10:00 gives the same chance, and hammering gains nothing
+    explanation: >-
+      In arrival order, a place depends on milliseconds at the opening, so network distance,
+      device speed and scripts decide it, and everyone hammers at 09:59:59. A random place for
+      everyone who joined early makes every join before 10:00 equal; later arrivals still queue
+      in order behind them. The store still keeps one entry per account, since that is what
+      limits each account to one place, and the edge still checks every token's signature, or
+      anyone could forge a low number.
+    resources: [cloudflare-waiting-room-events]
+    topic: s08-ticket-sale
+    course: true
+
+  - id: sd-r072
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      A feed keeps a timeline for each user. Why should the timelines hold post IDs rather than
+      full copies of each post?
+    choices:
+      - Fan-out then writes once per post rather than once for each follower who will read it
+      - A post that is edited or deleted changes in one place, and every page reads it fresh
+      - Caches can store only small fixed-size values, and a whole post won't fit in one
+      - IDs sort by time on their own, so a timeline needs no score or order of its own
+    answer: A post that is edited or deleted changes in one place, and every page reads it fresh
+    explanation: >-
+      With IDs, each post has one stored copy: an edit, a deletion or a change to "only me" is
+      made once, and every page that fills in its posts reads the current state, so nothing has
+      to find the post in millions of timelines. Entries also stay small, 16 bytes of data
+      rather than a kilobyte. Fan-out still writes once per follower either way, caches hold
+      values of many sizes, and time-ordered IDs alone don't give the arrival order a timeline
+      needs.
+    resources: [linkedin-followfeed, redis-zadd]
+    topic: s09-news-feed
+    course: true
+
+  - id: sd-r073
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      An account with 6 million followers posts. Fan-out on write calls an insert for each
+      follower, and the insert adds the post only if that follower has a timeline, as the 60%
+      active in the last week do. The fan-out tier can make 500,000 insert calls a second beyond
+      its normal load. About how many seconds until every one of those timelines has the post?
+    answer: "12"
+    accept:
+      - 12 seconds
+      - 12 s
+      - 12s
+      - about 12
+      - about 12 seconds
+      - ~12
+      - twelve
+      - twelve seconds
+    explanation: >-
+      The tier pays for a call per follower, timeline or not: 6,000,000 / 500,000 = 12 seconds.
+      Counting only the 3.6 million entries added gives 7.2 seconds, which is too low. Twelve
+      seconds misses a 10-second freshness target with nothing else to do, and several big
+      accounts posting at once make it worse. So designs stop fanning out accounts above a
+      follower threshold and merge their recent posts in when a feed is read.
+    resources: [book-ddia, linkedin-followfeed]
+    topic: s09-news-feed
+    course: true
+
+  - id: sd-r074
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      Accounts with 100,000 followers or more are no longer fanned out: every feed server keeps
+      their recent posts in memory and adds them when a feed is read. One account passes
+      100,000 followers, and its posts from before the change are still in many followers'
+      timelines. If nothing else changes, what do those followers see?
+    choices:
+      - Its earlier posts again at the top of the feed, marked as new arrivals
+      - Its new posts only after each follower's timeline is next rebuilt
+      - Its posts placed below every other account's, whatever their scores
+      - Some of its recent posts twice, one copy from each of the two sources
+    answer: Some of its recent posts twice, one copy from each of the two sources
+    explanation: >-
+      Its last few days of posts are now in two places: the entries fanned out before the
+      change, and the feed servers' memory. Unless the read drops post IDs it already has, those
+      posts show twice. Dropping repeats is enough, since the old entries age out of the capped
+      timeline. The earlier posts keep their old times rather than reappearing as new, new posts
+      reach feeds from memory without any rebuild, and the source of a post doesn't change its
+      score. Different thresholds for each direction, such as 100,000 and 80,000, stop an
+      account near the line from switching every day.
+    resources: [book-ddia, linkedin-followfeed]
+    topic: s09-news-feed
+    course: true
+
+  - id: sd-r075
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      A newest-first feed pages with offsets: page 2 is posts 21 to 40. While a user reads page
+      1, 3 new posts arrive at the top. What does page 2 show?
+    choices:
+      - Posts 18 to 20 of the first page again, then the 17 posts that followed them
+      - The 3 new posts first, then the 17 posts that came straight after page 1
+      - The 20 posts that came after page 1, exactly as if nothing had arrived
+      - The posts after page 1 minus 3 of them, skipped when the window moved down
+    answer: Posts 18 to 20 of the first page again, then the 17 posts that followed them
+    explanation: >-
+      An offset counts positions, not posts. The 3 new posts push everything down by 3, so offset
+      20 now lands on what was post 18, and the user sees posts 18 to 20 twice. A deletion above
+      the reader does the opposite and skips a post. A keyset cursor, which asks for posts older
+      than the last one shown, is unaffected by both.
+    resources: [slack-api-pagination, postgres-limit-offset]
+    topic: s09-news-feed
+    course: true
+
+  - id: sd-r076
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A ranked feed shows 20 posts a page, ordered by a model's score. The cursor holds the
+      last post's score and ID, and page 2 asks for the posts that sort below that pair. What
+      goes wrong, and what fixes it?
+    choices:
+      - The cursor reveals each post's score to the app; encrypt it as well as signing it
+      - Each page rescans every post scored above the cursor; add an index on the score field
+      - Scores move between requests, so posts repeat or vanish; keep one order a session
+      - New posts that arrive meanwhile push page 2 down; count them and skip that many
+    answer: Scores move between requests, so posts repeat or vanish; keep one order a session
+    explanation: >-
+      A ranked post's score changes as kudos arrive and the post ages. One whose score rose
+      since page 1 now sorts above the cursor and is never shown; one whose score fell drops
+      below it and appears again. Ranking the candidates once, saving the ordered IDs as a
+      snapshot for the session, and paging through that list keeps the order fixed. New posts
+      that score high sort above the cursor, so they can't shift page 2 as they would with
+      offsets; an index makes the query cheaper without changing which posts qualify; and
+      encrypting the cursor hides its contents but leaves the drift.
+    resources: [slack-api-pagination, meta-feed-ranking]
+    topic: s09-news-feed
+    course: true
+
+  - id: sd-r077
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      Timelines are kept in memory for 12 million weekly users, 500 entries each, at about 100
+      bytes an entry including the store's overhead. Every timeline has one replica. About how
+      many gigabytes of memory is that in all?
+    answer: "1200"
+    accept:
+      - "1,200"
+      - 1200 GB
+      - 1,200 GB
+      - about 1,200
+      - about 1200
+      - ~1200
+      - ~1,200
+      - 1.2 TB
+      - 1.2 terabytes
+    explanation: >-
+      12,000,000 x 500 x 100 bytes = 600 GB, and a replica doubles it to 1,200 GB, about 1.2 TB.
+      At a few thousand inserts a second, memory, not load, sizes such a tier. Fewer entries,
+      timelines only for recently active users, or a store on SSD all shrink the bill.
+    resources: [redis-zadd]
+    topic: s09-news-feed
+    course: true
+
+  - id: sd-r078
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      Feed servers fill in posts from a post cache whose entries expire after 20 seconds. A
+      refill reads the viewer's region's copy of the post store; changes by authors in the
+      other region reach that copy asynchronously. Every deletion also deletes the cached
+      post. What else does a promise that deleted posts vanish within 60 seconds need?
+    choices:
+      - A second delete of the cached post 5 seconds later, in case the first is lost
+      - Stop refilling, and hide those authors' posts, while heartbeats lag by over 30 s
+      - A shorter expiry of 5 seconds, which keeps a stale entry from outliving a lost delete
+      - A version number stored with each refill, which lets feed servers tell old copies apart
+    answer: Stop refilling, and hide those authors' posts, while heartbeats lag by over 30 s
+    explanation: >-
+      The expiry bounds how long an entry outlives its source, but a refill reads the regional
+      copy, and while that copy lags, it still holds the deleted post: each refill brings it
+      back. Only a limit on the lag closes the bound. Heartbeat rows written each second show
+      how far behind the copy is; past 30 seconds, stop refilling from it and hide the other
+      region's authors' posts, so 30 + 20 seconds, plus a little for the heartbeats and any
+      copy a server keeps in its own memory, stays under 60. This needs a copy that applies
+      changes in order, so a fresh heartbeat proves older changes have arrived. A second delete
+      narrows the window without closing it, a shorter expiry still refills from the stale
+      copy, and a version can't show that a newer one exists elsewhere.
+    resources: [memcache-at-facebook, book-ddia]
+    topic: s09-news-feed
+    course: true
+
+  - id: sd-r079
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A fan-out worker adds a post to 3,000 of 5,000 timelines, then crashes before committing
+      its offset, and the post event is delivered again. Each timeline is a sorted set of post
+      IDs scored by arrival time. What should the redelivery do?
+    choices:
+      - Add the member with the new arrival time, moving those 3,000 entries to the top again
+      - Skip the post this time, leaving the other 2,000 timelines to their next rebuild
+      - Add the member only if absent, so those 3,000 keep their entry and its first time
+      - Check a list of finished followers that the worker keeps in memory before each add
+    answer: Add the member only if absent, so those 3,000 keep their entry and its first time
+    explanation: >-
+      At-least-once delivery means the event can be processed twice, so the insert must be
+      idempotent. Adding only absent members (in Redis, ZADD with NX) leaves the 3,000 entries as
+      they were and adds the other 2,000. Re-adding with a new score moves the 3,000 up and shows
+      them as new again; skipping leaves 2,000 followers without the post until a rebuild that
+      may not come for weeks; and a list of finished followers held in memory dies with the
+      worker.
+    resources: [redis-zadd, kafka-design]
+    topic: s09-news-feed
+    course: true
+
+  - id: sd-r080
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A disruption alert goes to both of a customer's iPhones. APNs answers 410 Unregistered for
+      one device token and 200 for the other. What should the sender do about the first token?
+    choices:
+      - Retries it with backoff and jitter until the critical lane gives up at 60 seconds
+      - Sends the alert to that phone through FCM instead, using the phone's FCM token
+      - Deletes the token, and the delivery to the other phone stands as it was recorded
+      - Dead-letters the alert and pages the team on call, like any failed critical delivery
+    answer: Deletes the token, and the delivery to the other phone stands as it was recorded
+    explanation: >-
+      A 410 means the token is no longer active for the app, and as of December 2026 Apple's
+      documentation says not to retry Unregistered, BadDeviceToken or ExpiredToken answers. It
+      is not a fault to page about: tokens go stale, for example when the app is deleted, so
+      the sender cleans up and moves on. With a delivery row per device, the other phone's
+      success stands. Nor is resending through FCM a fix: the token went stale, not the
+      provider.
+    resources: [apns-handling-responses, fcm-manage-tokens]
+    topic: s10-notification-system
+    course: true
+
+  - id: sd-r081
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A travel company's notification service must hand sign-in codes to a provider within 10
+      seconds. A missing code locks a traveller out, and a duplicate costs 3 cents; a missing
+      price alert costs little, and a duplicate annoys. The service sends texts through
+      providers A and B. A sender's call to A times out after 1.5 seconds with no answer, and A
+      accepts no idempotency key. What should happen if the message is a sign-in code, and what
+      if it is a price alert?
+    choices:
+      - Both are resent through provider B at once, the moment provider A's timeout fires
+      - The code is resent on provider B, and the price alert is marked unknown and left
+      - Both are marked unknown and left alone, and support resends either one by hand
+      - Both wait for provider A's delivery receipts, and any without one after 2 minutes is resent
+    answer: The code is resent on provider B, and the price alert is marked unknown and left
+    explanation: >-
+      A timeout says nothing about whether A sent the text, and without an idempotency key
+      nothing on the sender's side can find out in time. So the category decides: a second
+      copy of a code costs 3 cents, while a missing one locks a traveller out, so codes are
+      resent; a duplicate price alert only annoys, so it is left. Waiting minutes for receipts
+      would blow the 10-second target, and receipts can be lost too.
+    resources: [aws-idempotent-apis, resend-idempotency-keys]
+    topic: s10-notification-system
+    course: true
+
+  - id: sd-r082
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      No customer may receive more than 2 offers in any 24 hours, counted with a sliding-window
+      log. On a busy campaign day, offers can wait an hour in a backlog between planning and
+      sending. When should an offer's slot under the cap be recorded?
+    choices:
+      - When the planner picks the offer's channel, an hour or more before it goes out
+      - When the provider's delivery receipt for the offer arrives, minutes after the hand-off
+      - In a nightly batch that counts every customer's sends over the day just ended
+      - Just before the sender calls the provider, with a write that checks a version number
+    answer: Just before the sender calls the provider, with a write that checks a version number
+    explanation: >-
+      The cap is about what the customer receives, so it must count send times. Counting
+      planning times fails: two offers planned at 10:00 and sent at 11:00 drop out of the
+      window at 10:00 the next day, so a third can go at 10:30, three sends inside 24 hours.
+      Receipts come late or never (a push has none), and a nightly count can't stop a send.
+      The version check is the usual guard against two senders racing (topic 6 covers that
+      race); what this question adds is which moment to count.
+    resources: [cloudflare-rate-limiting]
+    topic: s10-notification-system
+    course: true
+
+  - id: sd-r083
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      A service sends 900,000 texts on an ordinary day, and its busiest hour runs at 3 times
+      the day's average rate. During that hour a storm means 30,000 extra texts must go out
+      within 5 minutes. About how many texts a second must the SMS providers take together
+      while the storm's texts go out?
+    answer: "130"
+    accept:
+      - about 130
+      - "131"
+      - about 131
+      - 130 a second
+      - 130 texts a second
+      - ~130
+    explanation: >-
+      900,000 / 86,400 is about 10.4 texts a second on average, so the busiest hour runs at
+      about 31. The storm adds 30,000 / 300 = 100 a second, for about 131. Since either of two
+      providers can fail, each must be able to carry all of it alone, and the senders' numbers
+      must be registered for that throughput before the storm, not during it.
+    resources: [twilio-a2p-10dlc]
+    topic: s10-notification-system
+    course: true
+
+  - id: sd-r084
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      Offers must never reach a provider between 21:00 and 08:00 in the customer's local time,
+      nor more than 2 in any 24 hours. A campaign's offer push for a customer in Chicago, whose
+      phone is in Chicago too, reaches the notification service at 22:15 Chicago time. What
+      should the service do with it?
+    choices:
+      - Holds it until exactly 08:00 in Chicago, then sends it without checking it again
+      - Holds it until a random moment from 08:00 to 09:00 in Chicago, then checks it again
+      - Drops it as expired, so the team that sent it must send the offer again in the morning
+      - Takes its slot under the cap at once, then holds the push until 08:00 in Chicago
+    answer: Holds it until a random moment from 08:00 to 09:00 in Chicago, then checks it again
+    explanation: >-
+      Offers never go to a provider between 21:00 and 08:00 local time, so the push is held,
+      not dropped: its next attempt is set for the morning. The moment is random within the
+      first hour so a held campaign doesn't land in one burst at 08:00. When it comes due, the
+      sender checks preferences, quiet hours and the cap again, as before any attempt, and
+      takes the cap's slot only then, since a slot taken the night before would count the
+      wrong moment.
+    resources: [iana-time-zones]
+    topic: s10-notification-system
+    course: true
+
+  - id: sd-r085
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      A notification service sends texts and email, each through two providers, A and B. Why
+      should it keep its own opt-out and suppression lists, instead of relying on each
+      provider's?
+    choices:
+      - Each provider's list covers only its own account or sender, so B never hears of A's opt-outs
+      - Providers clear their lists every 30 days, so opt-outs would quietly lapse after a month
+      - Providers keep one list per channel, so an opt-out from push would never reach email
+      - Providers charge for every address on their lists, which grows costly at 30 million
+    answer: Each provider's list covers only its own account or sender, so B never hears of A's opt-outs
+    explanation: >-
+      As of December 2026, Twilio blocks texts to someone who replied STOP only from the number,
+      sender or messaging service they replied to, and Amazon SES's suppression list covers one
+      account in one region. Provider B never hears of a STOP sent to A, so the service records
+      every opt-out and bounce from both providers' webhooks in its own lists and checks them
+      before each send.
+    resources: [twilio-error-21610, ses-suppression-list]
+    topic: s10-notification-system
+    course: true
+
+  - id: sd-r086
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      Why might a notification service send half of all email through provider B every day,
+      campaigns included, rather than keep B idle until provider A fails?
+    choices:
+      - Mailbox providers judge a sender by its history, and throttle sudden jumps in volume
+      - An idle account's DKIM keys expire, and B then fails to sign mail on the day it is needed
+      - B's price per message falls with volume, and an idle B would cost more per message than A
+      - Each provider holds its own consent records, and both must mail every customer
+    answer: Mailbox providers judge a sender by its history, and throttle sudden jumps in volume
+    explanation: >-
+      As of December 2026, Amazon SES's guidance says mailbox providers weigh an IP address's
+      sending history, and may block or throttle a large, sudden increase in its mail. A cold
+      standby taking a whole day's email overnight would see its mail deferred just when it
+      matters. Keeping B at half means a failover only doubles its transactional volume, and
+      campaigns wait for A. DKIM keys are DNS records that don't expire through disuse, and
+      consent belongs to the company, not to a provider.
+    resources: [ses-ip-warming]
+    topic: s10-notification-system
+    course: true
+
+  - id: sd-r087
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      Before each bulk send, the sender rechecks the customer's preferences in a cache that
+      refreshes an entry once it is 30 seconds old, from a database replica that lags at most 5
+      seconds. At most how many seconds after a customer opts out can a queued offer still be
+      handed to a provider?
+    answer: "35"
+    accept:
+      - 35 seconds
+      - 35 s
+      - 35s
+      - about 35 seconds
+      - thirty-five
+      - thirty-five seconds
+    explanation: >-
+      A cached entry can be up to 30 seconds old, and when it was filled the replica could
+      already have been 5 seconds behind, so the newest change it reflects can be 35 seconds
+      old. Any opt-out older than that is seen. The bound rests on the entries' age, not
+      on invalidation messages arriving: those only make it faster, and when one is lost the
+      bound still holds.
+    resources: [aws-caching-challenges]
+    topic: s10-notification-system
+    course: true
+
+  - id: sd-r088
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      Every alert about one trip carries the same APNs collapse ID and the same FCM tag. What
+      does that give the customer?
+    choices:
+      - APNs and FCM both refuse any second request carrying an ID they have already delivered
+      - The providers deliver a trip's alerts to each of its devices in the order they were sent
+      - The latest to arrive, alert or resend, replaces the one on screen, not adding a second
+      - Both services store every alert for the trip until an offline device comes back online
+    answer: The latest to arrive, alert or resend, replaces the one on screen, not adding a second
+    explanation: >-
+      As of December 2026, Apple's documentation says notifications with the same collapse ID
+      are shown as one, and FCM's tag replaces a notification already in the drawer. Neither
+      deduplicates requests or promises order: Apple says APNs may reorder notifications to a
+      device, so the latest to arrive may be an older alert, and APNs stores only one
+      notification per app for a device that is offline. A resend after an unknown outcome is
+      nearly harmless for push.
+    resources: [apns-sending-notifications, fcm-message-fields]
+    topic: s10-notification-system
+    course: true
+
+  - id: sd-r089
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      Two riders request at the same moment. Rider 1 is 4 minutes from driver A and 5 from
+      driver B; rider 2 is 3 minutes from A and 10 from B. A greedy matcher gives rider 1 the
+      quicker driver, then gives rider 2 the other one. How many minutes of total waiting
+      would assigning both riders together save?
+    answer: "6"
+    accept:
+      - 6 minutes
+      - 6 min
+      - six
+      - six minutes
+      - 6 rider-minutes
+    explanation: >-
+      Greedy: rider 1 takes A (4 minutes), so rider 2 gets B (10): 14 minutes in all. Together:
+      rider 1 takes B (5) and rider 2 takes A (3): 8 minutes, 6 fewer. Greedy gives each
+      request its own best driver, which can leave a later rider with a poor one. Batching a
+      second or two of a city's requests and solving them as one assignment fixes that, at the
+      cost of the wait and of one decision-maker per city; it pays most in dense, busy cities
+      where riders compete for the same drivers.
+    resources: [scipy-linear-sum-assignment, book-sdi]
+    topic: s11-ride-hailing
+    course: true
+
+  - id: sd-r090
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A matcher in London looks for drivers near a pickup by reading the geohash cell that
+      holds it, widening the search by shortening the geohash until it finds drivers. A free
+      driver 30 m away, just across the prime meridian, is never found. Why?
+    choices:
+      - Geohash cells overlap, and the driver was filed under the neighbouring cell
+      - The driver's position was stored at a shorter geohash length than the search's
+      - Points either side of the meridian share no geohash prefix at all
+      - Geohash cells east of the prime meridian are narrower than the ones west of it
+    answer: Points either side of the meridian share no geohash prefix at all
+    explanation: >-
+      A geohash interleaves the bits of longitude and latitude, starting with longitude: east
+      or west of the prime meridian. Two points a few metres apart on either side differ in the
+      very first bit, so no shortened prefix of the pickup's geohash ever covers the driver.
+      Every cell edge splits close points to some degree, which is why geohash searches read
+      the cell and its 8 neighbours, as Redis's radius searches do. Geohash cells don't
+      overlap, the length stored can't help when the first character already differs, and
+      cell width depends on latitude, not on the side of the meridian.
+    resources: [elastic-geohash-grid, redis-geoadd]
+    topic: s11-ride-hailing
+    course: true
+
+  - id: sd-r091
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      Drivers are filed under S2 cell IDs in a store sorted by key, and a search scans the
+      ranges of IDs that cover a disc round the pickup. Which statement about S2 cell IDs is
+      true?
+    choices:
+      - Neighbouring cells at the same level always have IDs next to each other
+      - Cells with close IDs are close on the ground, but not always the reverse
+      - Every cell at one level covers exactly the same area of the Earth's surface
+      - The highest bits of an ID encode how far the cell lies from the equator
+    answer: Cells with close IDs are close on the ground, but not always the reverse
+    explanation: >-
+      S2 projects the sphere onto the six faces of a cube and numbers cells along a Hilbert
+      curve. The curve keeps close IDs close on the ground, which is why a covering becomes a
+      few ID ranges, but it folds, so two cells side by side can lie far apart along it; S2's
+      documentation says the converse doesn't hold. Areas vary within a level, from 0.76 to
+      1.59 km² at level 13, and the top 3 bits of an ID name the cube face, not a latitude.
+    resources: [s2-cell-hierarchy, s2-cell-statistics]
+    topic: s11-ride-hailing
+    course: true
+
+  - id: sd-r092
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A queue delivers the same waiting trip to two matchers at once, and each picks a
+      different available driver for it. Which condition in the offer transaction stops both
+      offers going out?
+    choices:
+      - The driver's row must still say available when the offer is written
+      - The offer's row must expire 12 seconds after the offer is written
+      - A partial unique index lets each driver hold one active trip
+      - The trip's row must have no offer out at the moment the offer is written
+    answer: The trip's row must have no offer out at the moment the offer is written
+    explanation: >-
+      Each matcher's transaction sets the trip's offer_id only WHERE status = 'matching' AND
+      offer_id IS NULL. The second waits for the first to commit, re-checks, finds an offer
+      out, matches 0 rows and rolls back, so its driver is never touched. The driver's
+      condition keeps one driver from two trips, not one trip from two drivers, and here the
+      drivers differ. Expiry ends an offer nobody answers, and the unique index applies to
+      accepted trips, after the offers have gone out.
+    resources: [postgres-transaction-isolation, postgres-partial-indexes]
+    topic: s11-ride-hailing
+    course: true
+
+  - id: sd-r093
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      Why is a PostgreSQL table with a PostGIS GiST index a poor home for the live positions of
+      800,000 drivers, each moving every 4 seconds?
+    choices:
+      - Each move changes an indexed column, so it writes new index entries
+      - A GiST index can't return rows in order of their distance from a point
+      - PostGIS stores coordinates too coarsely to tell two nearby cars apart
+      - The table needs far more memory than a single database server can hold
+    answer: Each move changes an indexed column, so it writes new index entries
+    explanation: >-
+      PostgreSQL avoids index work only on a HOT update, which requires that no indexed column
+      changes (summarizing indexes such as BRIN aside). Moving a point changes the indexed
+      geometry, so each of 200,000 updates a second writes a new row version and new index
+      entries, and vacuum must clean up after them. PostGIS does order by distance, with <->
+      on a GiST index; its coordinates are double precision; and 800,000 rows of about 100
+      bytes are tens of megabytes. For places, zones or a fleet of a few thousand vans it is
+      the simplest tool.
+    resources: [postgres-hot, postgis-knn]
+    topic: s11-ride-hailing
+    course: true
+
+  - id: sd-r094
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A city's trip database in region A has four standbys: a2 in another zone of A, b1 and
+      b2 in two zones of the paired region B, and c1 in a region C that serves no cities. Each
+      commit returns once any two of them hold it. Why is only one of the four in region A?
+    choices:
+      - Any two confirmations then include a copy outside region A
+      - Commits then never wait for a round trip between regions
+      - Region C then takes over region A's cities without a failover
+      - The primary then keeps committing with its zone standby alone
+    answer: Any two confirmations then include a copy outside region A
+    explanation: >-
+      Any two of a2, b1, b2 and c1 include one outside region A, so a change is held outside
+      A before the app hears it committed, and survives losing A. Losing a zone, region B or
+      region C still leaves two standbys to answer. Losing A promotes b1 once it has caught up
+      from both b2 and c1; its commits then need one of them until another standby is built in
+      C. Every commit waits for a round trip to another region, under 40 ms when a continent's
+      regions are close. C serves no cities, and committing with the zone standby alone is the
+      drop to asynchronous copies that would lose trips with the region.
+    resources: [postgres-replication, cockroach-survival-goals]
+    topic: s11-ride-hailing
+    course: true
+
+  - id: sd-r095
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      A rider gets a quote with surge 1.3 at 18:00:00, valid for 2 minutes. At 18:01:00 the
+      surge map for that area moves to 1.6, and at 18:01:30 the rider requests with the quote.
+      Which multiplier does the trip use?
+    choices:
+      - 1.6, the multiplier on the surge map when the request arrives
+      - 1.3, the multiplier signed into the quote that the rider accepted
+      - 1.45, the average of the quoted and the current multipliers
+      - 1.6, unless the rider confirms the old price again in the app
+    answer: 1.3, the multiplier signed into the quote that the rider accepted
+    explanation: >-
+      The quote is the contract: the trip service signs its fare and multiplier, a request
+      must carry an unexpired quote of the same rider, and the trip keeps them whatever the
+      map does. That lets the surge map be eventually consistent: a rider's price never
+      depends on which copy of the map a server read. After the 2 minutes the rider needs a
+      new quote, at the new multiplier.
+    resources: [uber-h3-blog, h3-aggregation]
+    topic: s11-ride-hailing
+    course: true
+
+  - id: sd-r096
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      An offer shows a 10-second countdown on the driver's phone and expires 12 seconds after
+      it was written, by the database's clock. The driver taps Accept as the countdown ends,
+      but a weak signal delays the request, which reaches the trip service 13 seconds after
+      the offer was written. What happens?
+    choices:
+      - "The accept succeeds: the driver tapped within the countdown it was shown"
+      - The accept succeeds if no other driver has been offered the trip
+      - The accept fails, and the driver's app shows that the offer has gone
+      - The trip service asks the rider whether to keep waiting for this driver
+    answer: The accept fails, and the driver's app shows that the offer has gone
+    explanation: >-
+      The accept commits only WHERE status = 'pending' AND expires_at > now(), by the
+      database's clock, so at 13 seconds it matches no row and the service answers 409. The app
+      must not start navigating before it gets a 200. The 2 seconds between the countdown and
+      the expiry allow for the round trip; anything later loses, which is what keeps an accept
+      and the expiry sweeper from both winning. By then the sweeper may already have freed the
+      driver and moved the trip to the next candidate.
+    resources: [postgres-transaction-isolation]
+    topic: s11-ride-hailing
+    course: true
+
+  - id: sd-r097
+    track: system-design
+    level: easy
+    type: short
+    question: >-
+      A region's matchers make 240 searches a second at the peak, each needing one table of
+      driving times from the routing servers. During a failover the region also takes its
+      paired region's 160 searches a second. A routing server answers 80 tables a second. How
+      many routing servers must be busy during a failover, at the least?
+    answer: "5"
+    accept:
+      - five
+      - 5 servers
+      - five servers
+      - 5 routing servers
+    explanation: >-
+      (240 + 160) / 80 = 5. Routing is a dependency every match shares, so size it for the
+      failover peak, not the normal one, then add spares for a lost zone and slow tables. If
+      it still fails, rank candidates by straight-line distance rather than stop matching:
+      worse matches beat none.
+    resources: [osrm-api]
+    topic: s11-ride-hailing
+    course: true
+
+  - id: sd-r098
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      A file-sync service caches members' roles for at most 30 seconds, signs download URLs
+      that expire after 3 minutes, and its object store checks a URL's expiry only when a
+      request starts. Chunks are at most 8 MiB, and a member downloads at 20 Mbit/s. Once an
+      admin removes the member, at most how many seconds pass before their last download
+      ends, to the nearest whole second?
+    answer: "213"
+    accept:
+      - 213 seconds
+      - 213 s
+      - about 213
+      - "213.4"
+      - 213.4 seconds
+    explanation: >-
+      The member's role can survive in a cache for 30 seconds, so a URL can still be issued at
+      30 seconds; it stays valid for 180 seconds more, and a download started just before it
+      expires carries on, taking 8 MiB x 8 bits / 20 Mbit/s = 8,388,608 x 8 / 20,000,000 =
+      3.4 seconds. 30 + 180 + 3.4 = 213.4 seconds, about 3.6 minutes: inside a 5-minute
+      promise, with each term saying what the bound rests on. Shorter URLs or an explicit
+      cache purge on removal tighten it; larger chunks or slower links loosen it.
+    resources: [s3-presigned-urls]
+    topic: s12-file-sync
+    course: true
+
+  - id: sd-r099
+    track: system-design
+    level: easy
+    type: short
+    question: >-
+      A service stores 300 PB of file contents in chunks. If every chunk were 64 KiB (65,536
+      bytes), how many chunks would it hold, in trillions, to one decimal place?
+    answer: "4.6"
+    accept:
+      - 4.6 trillion
+      - about 4.6
+      - about 4.6 trillion
+      - ~4.6
+      - "4.58"
+      - 4.58 trillion
+    explanation: >-
+      300 PB is 3 x 10^17 bytes, and 3 x 10^17 / 65,536 is about 4.58 x 10^12, so 4.6 trillion
+      chunks. At 100 bytes per chunk record that is about 460 TB of index, and a 2 GB file
+      becomes 30,500 requests to the object store. Chunks averaging about 4 MiB need 64 times
+      fewer records and requests, at the price of finding fewer repeats: the chunk size is a
+      trade between deduplication and the cost of records and requests.
+    resources: [lbfs-paper, s3-performance]
+    topic: s12-file-sync
+    course: true
+
+  - id: sd-r100
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A sync client splits every file into fixed 4 MiB blocks and uploads only blocks the
+      server lacks. A designer inserts one paragraph near the start of a 1 GB file. Roughly
+      how much does the client upload?
+    choices:
+      - About 4 MiB, the one block that holds the new paragraph
+      - About 8 MiB, the paragraph's block and the block after it
+      - Close to 1 GB, every block after the insertion point
+      - Only the paragraph itself, sent as a diff of its block
+    answer: Close to 1 GB, every block after the insertion point
+    explanation: >-
+      An insertion shifts every later byte, so every later 4 MiB block holds different bytes
+      and a different hash, and the server lacks them all. Edits in place, such as a database
+      page or a disk image, change only their own block, which is where fixed blocks work.
+      Content-defined chunking fixes the insertion case: cuts fall where the content matches
+      a pattern, so they move with the bytes, and usually only the chunk around the paragraph
+      changes. This client uploads whole blocks, not diffs inside them.
+    resources: [lbfs-paper, fastcdc-paper]
+    topic: s12-file-sync
+    course: true
+
+  - id: sd-r101
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      To save bandwidth, a storage service skips the upload of any chunk that any customer
+      already stores, and the client shows when an upload was skipped. What can an attacker
+      with a free account learn from that?
+    choices:
+      - Whether another customer stores a given file, by uploading guesses
+      - The keys protecting other customers' chunks, from the hashes alone
+      - Which customers share folders with each other, from chunk counts
+      - The names of other customers' files, from the hashes of their chunks
+    answer: Whether another customer stores a given file, by uploading guesses
+    explanation: >-
+      A skipped upload says that someone already holds those bytes. Harnik, Pinkas and
+      Shulman-Peleg showed the attack: upload every likely version of a document with one
+      guessable field, and the skipped one reveals the field's value. Hashes carry no names or
+      keys, and chunk counts say nothing about folders. Worse, if presenting a hash grants the
+      chunk, anyone who learns a file's hashes can download it, which is why proofs of
+      ownership exist. Keeping deduplication within one customer's namespace closes both.
+    resources: [dedup-side-channels, proofs-of-ownership]
+    topic: s12-file-sync
+    course: true
+
+  - id: sd-r102
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A laptop commits a file on base revision 6. The server commits it as revision 7, but the
+      reply is lost, and the laptop sends the same commit again. If commits carry no ID, what
+      happens?
+    choices:
+      - The server applies the edit a second time, and the file holds it twice
+      - The server finds revision 7, not 6, and makes a conflicted copy
+      - The server refuses the retry, and the laptop's edit is lost
+      - The laptop waits for revision 7 to reach it first, and nothing breaks
+    answer: The server finds revision 7, not 6, and makes a conflicted copy
+    explanation: >-
+      The conditional update needs revision 6, and the first attempt already made it 7, so
+      the retry looks like a concurrent edit and the laptop's own change comes back as a
+      conflicted copy of itself. Nothing is applied twice, since the commit replaces a chunk
+      list, and nothing is lost. A commit ID stored under a unique index fixes it: the retry
+      finds the first attempt's row and gets its answer, revision 7, back.
+    resources: [aws-idempotent-apis]
+    topic: s12-file-sync
+    course: true
+
+  - id: sd-r103
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A collector deletes chunks that no version lists and nobody has used for 7 days. At the
+      same moment, a commit reuses one of those chunks. Which design guarantees that no
+      committed file lists a deleted chunk?
+    choices:
+      - The collector runs at night and pauses while any commit is under way
+      - The commit sends a HEAD request first to check the object exists
+      - The collector reads the last hour of the journal before deleting
+      - Both change the chunk's row only if it is in the state they expect
+    answer: Both change the chunk's row only if it is in the state they expect
+    explanation: >-
+      The decision has to happen in one place: the chunk's row. The commit locks the row and
+      needs state live, then adds a reference; the collector marks the row deleting only if
+      it is still live with no references, and whichever comes second matches no row and
+      backs off. A HEAD request or a journal scan only looks, and the other side can act right
+      after looking; pausing for commits under way misses one that starts a moment later.
+    resources: [postgres-transaction-isolation, book-ddia]
+    topic: s12-file-sync
+    course: true
+
+  - id: sd-r104
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      On a building site, an architect's offline laptop edits a drawing. In the office, a
+      colleague deletes the same drawing. When the laptop reconnects, what should the service
+      do?
+    choices:
+      - Keep the deletion, as it was the first change to reach the server
+      - Bring the drawing back with the edit, as lost work costs most
+      - Keep the change with the later device clock, as it is newer
+      - Hold both changes for the admin, as only a person knows which to keep
+    answer: Bring the drawing back with the edit, as lost work costs most
+    explanation: >-
+      Losing hours of drawing is far worse than a deleted file returning, which the colleague
+      can delete again. Order of arrival says nothing about intent, device clocks drift and
+      can be set wrong, and an admin queue would stall sync for everyone. The same reasoning
+      keeps both versions when two devices edit one file: the second becomes a conflicted
+      copy, never a silent overwrite.
+    resources: [dropbox-conflicted-copies, book-ddia]
+    topic: s12-file-sync
+    course: true
+
+  - id: sd-r105
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      A sync service peaks at about 187 Gbit/s of file downloads. Why do devices fetch chunks
+      straight from the object store with signed URLs, not through the API servers?
+    choices:
+      - Signed URLs encrypt chunk bytes on the way to the store
+      - The object store then merges chunks sent by two devices
+      - Devices then skip the permission check on each chunk
+      - The API servers then handle metadata only, not the bytes
+    answer: The API servers then handle metadata only, not the bytes
+    explanation: >-
+      The API checks the caller's role and signs a short-lived URL for each chunk; the bytes
+      then flow between the device and the store, which is built for that bandwidth, and the
+      API tier stays small. The permission check still happens, when the URL is signed, and
+      its expiry bounds how long a removed member keeps access. Encryption in transit is TLS's
+      job, and an object store never merges objects.
+    resources: [s3-presigned-urls]
+    topic: s12-file-sync
+    course: true
+
+  - id: sd-r106
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A sync service keeps each folder's journal of changes for 30 days. A laptop comes back
+      after 40 days offline, with edits of its own. What should happen?
+    choices:
+      - It replays the journal from its cursor, kept in an archive
+      - It uploads every file it holds, replacing the server's copies of them
+      - It hears its cursor expired, lists the tree and compares it
+      - It downloads the server's tree, dropping its offline edits
+    answer: It hears its cursor expired, lists the tree and compares it
+    explanation: >-
+      Past the journal's window the server can't say what changed, so it answers with a
+      reset, as Dropbox's API does for expired cursors (as of December 2026). The laptop
+      lists the current tree and compares each file with its last synced state. Its own
+      edits are committed on the revision it last synced, so where others changed the file
+      too, the commit fails its check and becomes a conflicted copy. Replacing the server's
+      copies loses others' work, and dropping the laptop's loses its owner's.
+    resources: [dropbox-detecting-changes]
+    topic: s12-file-sync
+    course: true
+
+  - id: sd-r107
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      A 90-minute match is encoded into a ladder whose rungs and audio track add up to 12
+      Mbit/s. About how many gigabytes do its encoded copies take, using 1 GB = 1,000 MB?
+    answer: "8.1"
+    accept:
+      - 8.1 GB
+      - 8.1GB
+      - about 8.1 GB
+      - ~8.1 GB
+      - 8.1 gigabytes
+      - about 8.1
+    explanation: >-
+      90 minutes is 5,400 seconds. Every second stores 12 Mbit across the rungs, so 5,400 x 12 =
+      64,800 Mbit, and 64,800 / 8 = 8,100 MB, about 8.1 GB. Add the source, if you keep it, at
+      its own bitrate: a 10 Mbit/s source adds 6.75 GB more. Storage grows with the sum of the
+      rungs, so the top rungs, which carry most of the bytes, are the ones worth dropping for
+      videos nobody watches.
+    resources: [apple-hls-authoring]
+    topic: s13-video-streaming
+    course: true
+
+  - id: sd-r108
+    track: system-design
+    level: hard
+    type: short
+    question: >-
+      On a Saturday, work for the full ladder arrives at 30,000 vCPU-seconds a second from
+      16:00 to 22:00, and its queue is empty at 16:00. The ladder's fleet has 20,000 vCPUs,
+      always busy, and takes work in arrival order. How many hours does the last match to
+      arrive wait at 22:00?
+    answer: "3"
+    accept:
+      - 3 hours
+      - 3 h
+      - 3h
+      - three hours
+      - about 3 hours
+      - about 3
+    explanation: >-
+      The queue grows by 30,000 - 20,000 = 10,000 vCPU-seconds every second for 6 hours, or
+      21,600 seconds: 216 million vCPU-seconds. The fleet clears 20,000 a second, so the last
+      match waits 216,000,000 / 20,000 = 10,800 seconds, 3 hours. Put another way, work arrives
+      1.5 times as fast as it is done, so 6 hours of arrivals take 9 hours to finish. Accepting
+      that wait is what lets the ladder run on a fleet a third smaller than its peak, on spot
+      machines, while a separate fast lane sized for the peak keeps the first quality on time.
+    resources: [ec2-spot-interruptions]
+    topic: s13-video-streaming
+    course: true
+
+  - id: sd-r109
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A team encodes each rung of its ladder separately and lets the encoder put keyframes
+      wherever it likes. Segments are still cut about every 4 seconds and numbered the same in
+      every rung. What does a switch between rungs cost a standard HLS player?
+    choices:
+      - The CDN keys every rung's segment 37 alike and serves the wrong rung after a switch
+      - The player must fetch the whole ladder's playlists again before each switch
+      - Segment boundaries differ between rungs, so a switch fetches seconds twice
+      - Each switch restarts playback on the lowest rung while the decoder resets
+    answer: Segment boundaries differ between rungs, so a switch fetches seconds twice
+    explanation: >-
+      A segment can only start on a keyframe. With keyframes placed freely, segment 37 of one
+      rung covers a slightly different stretch of time from segment 37 of another. RFC 8216
+      tells players not to match segments by number but by their position on the timeline, so
+      a standard player doesn't skip or repeat video: it fetches the new rung's segment that
+      overlaps the current time and drops the part already played. That wastes bytes and time,
+      and some players glitch at the join. Apple's authoring rules ask for segment boundaries
+      at the same points in time in every rung, and require it on Apple TV; keyframes at the
+      same timestamps in every rung, every 2 seconds for example, give that. Cache keys include
+      the rung's path, playlists are fetched once per rung, and a switch doesn't restart
+      playback.
+    resources: [apple-hls-authoring, rfc8216-hls]
+    topic: s13-video-streaming
+    course: true
+
+  - id: sd-r110
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A platform puts a keyframe every 2 seconds in every rung. What does moving from 6-second
+      to 4-second segments cost it?
+    choices:
+      - 1.5 times as many requests, and no loss in compression
+      - About a third more bits a second for the added keyframes
+      - A slower start, with more segments to buffer before playing
+      - Playlists that change every 4 seconds and can't be cached for long
+    answer: 1.5 times as many requests, and no loss in compression
+    explanation: >-
+      With keyframes every 2 seconds either way, both lengths start each segment on a keyframe
+      the encoder already placed, so the video bits don't change. What changes is the count:
+      6 / 4 = 1.5 times as many files to request, store and cache. The start gets faster, not
+      slower, since the player can begin once it holds one smaller segment. A video-on-demand
+      playlist never changes, whatever the segment length.
+    resources: [apple-hls-authoring]
+    topic: s13-video-streaming
+    course: true
+
+  - id: sd-r111
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A player estimates its bandwidth from recent downloads. It stays on a rung while that
+      rung needs under 95% of the estimate, but moves up only when the next rung needs under
+      70%. What does the gap between the two thresholds buy?
+    choices:
+      - A faster start, with the player beginning on a rung above the link's speed
+      - Lower CDN bills, with fewer segments fetched while the player waits to climb
+      - Smaller playlists, with the rungs out of reach left out
+      - Fewer stalls and switch-backs when the estimate is briefly too high
+    answer: Fewer stalls and switch-backs when the estimate is briefly too high
+    explanation: >-
+      Throughput estimates swing, above all on mobile links. If the player climbed as soon as
+      the next rung fitted under its estimate, a short burst would push it up, the next
+      segment would download too slowly, and it would drain its buffer and fall back. Climbing
+      only with plenty of room, and stepping down quickly, avoids that. hls.js uses factors of
+      0.95 and 0.7 by default. The player fetches the same number of segments either way, and
+      the playlist lists every rung.
+    resources: [hlsjs-api, buffer-based-abr]
+    topic: s13-video-streaming
+    course: true
+
+  - id: sd-r112
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      Viewers pull 200 Gbit/s, 120 through CDN A and 80 through CDN B. Each CDN's edges serve
+      80% of bytes from cache, and each CDN's shield catches half of what its edges miss. CDN A
+      fails and its viewers move to B. B's edges still serve 80% of the moved bytes, but B's
+      shield has never seen A's long tail, so assume none of those misses hit there. How much
+      reaches the store?
+    choices:
+      - 20 Gbit/s, unchanged, with viewers only moved between CDNs
+      - 24 Gbit/s, the moved viewers' misses and nothing else
+      - 32 Gbit/s, the moved misses plus half of B's own misses
+      - 40 Gbit/s, every byte the edges of both CDNs miss
+    answer: 32 Gbit/s, the moved misses plus half of B's own misses
+    explanation: >-
+      Before the failure the store serves 200 x 0.2 x 0.5 = 20 Gbit/s. After it, B's own
+      viewers still send 80 x 0.2 x 0.5 = 8, and the moved viewers miss B's edges for 120 x 0.2
+      = 24, all of which passes B's cold shield: 32 Gbit/s, 1.6 times normal. Size the store's
+      egress and request rates for that before a CDN fails, not after, and spread its keys so
+      the extra requests don't land on one partition.
+    resources: [fastly-shielding]
+    topic: s13-video-streaming
+    course: true
+
+  - id: sd-r113
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A video first goes live with one rung. When the other rungs are ready, the packager could
+      rewrite the published playlist in place to add them. Why does the design write a second
+      playlist at a new path and hand that out instead?
+    choices:
+      - Players reload the published playlist only when a session starts, so an edit reaches no one
+      - Every file stays immutable and cacheable for a year
+      - Writing a new object in an object store is faster than overwriting an old one
+      - The new rungs need a different segment length from the first one
+    answer: Every file stays immutable and cacheable for a year
+    explanation: >-
+      If the playlist changed in place, every CDN would need a purge or a short cache lifetime,
+      and browsers that had cached the old copy would keep it. A new path for each version keeps
+      every file immutable: it can be cached for a year with the immutable directive, and the
+      API simply hands out the newer path. Players do read the top-level playlist when a session
+      starts, which is why an edit would reach new sessions, not no one; players already
+      watching finish on the version they have either way. Segment lengths are the same in
+      every rung, and writes cost the same either way.
+    resources: [rfc8216-hls, rfc8246-immutable]
+    topic: s13-video-streaming
+    course: true
+
+  - id: sd-r114
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      Why does this platform count a view only after 10 seconds of playback, not when
+      playback starts?
+    choices:
+      - Starts include autoplay, scroll-pasts, accidental taps and bots
+      - Players can't send events until their buffer holds 10 seconds of video
+      - Counting every start would double the load on the view counter and its log
+      - Sponsorship law in Europe defines a view as 10 seconds watched
+    answer: Starts include autoplay, scroll-pasts, accidental taps and bots
+    explanation: >-
+      Many starts are not someone choosing to watch: previews that play as a feed scrolls,
+      taps by mistake, and simple bots. Waiting a few seconds filters most of them, which
+      matters when sponsors pay per view. The threshold is a product rule each platform sets,
+      not a law. Advertising has a similar rule: the Media Rating Council's guidelines (2015)
+      count a video ad as viewable only once 2 continuous seconds play with half its pixels on
+      screen. A counter that handles 83 events a second would hardly notice twice as many.
+    resources: [mrc-viewable-impressions]
+    topic: s13-video-streaming
+    course: true
+
+  - id: sd-r115
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      When an upload finishes, the API's complete handler and the object store's "object
+      created" event can both try to start processing the same video. What keeps the video
+      from being processed twice?
+    choices:
+      - The event handler waits a minute, then starts the probe only if nothing else has
+      - A conditional update from uploading to processing; only its winner queues the probe
+      - Only the complete handler starts work; the app always calls it, so events are dropped
+      - The probe first looks for tasks the video already has, and stops if it finds any
+    answer: A conditional update from uploading to processing; only its winner queues the probe
+    explanation: >-
+      The database decides: UPDATE videos SET state = 'processing' WHERE video_id = :v AND
+      state = 'uploading' matches one row for whichever arrives first and none for the other,
+      and the winner writes the probe's outbox entry in the same transaction. Waiting a minute
+      only narrows the race, since the complete handler can be slower than that. Dropping events
+      loses videos whose complete call never arrived. Checking for tasks first is a
+      check-then-act race: two probes can both see none.
+    resources: [aws-transactional-outbox]
+    topic: s13-video-streaming
+    course: true
+
+  - id: sd-r116
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      A suggestion index is a radix tree that stores the best 12 entries at every node. Below
+      the node for `lauf`, one edge is labelled `schuhe `. A shopper has typed `laufsc`, which
+      ends partway along that edge. Where does the service read the list from?
+    choices:
+      - The `lauf` node's list, keeping only the entries that start with `laufsc`
+      - The node at the end of the `schuhe ` edge, whose list is already complete
+      - A scan of every suggestion below `lauf`, ranked by score on each request
+      - A node split from the edge at `laufsc`, made and filled when the request arrives
+    answer: The node at the end of the `schuhe ` edge, whose list is already complete
+    explanation: >-
+      Nothing branches partway along an edge, so every suggestion that starts with `laufsc`
+      also starts with `laufschuhe `, and all of them lie below the node the edge leads to. That
+      node's stored list is exactly the best entries for `laufsc`. Filtering the `lauf` list
+      fails when fewer than 8 of its 12 entries start with `laufsc`; scanning or splitting at
+      request time costs far more than reading a stored list.
+    resources: [lucene-wfst-suggester]
+    topic: s14-search-autocomplete
+    course: true
+
+  - id: sd-r117
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      A country has 3 million suggestions in a radix tree, where every node is a suggestion's
+      end or a branch, so the tree has fewer than 2 x 3 million nodes. Each node stores the IDs
+      of its best 10 suggestions, at 4 bytes an ID. At most how many megabytes do those stored
+      lists take?
+    answer: "240"
+    accept:
+      - 240 MB
+      - 240MB
+      - 240 megabytes
+      - about 240
+      - about 240 MB
+      - 0.24 GB
+      - "240,000,000 bytes"
+    explanation: >-
+      2 x 3,000,000 nodes x 10 IDs x 4 bytes = 240,000,000 bytes, about 240 MB. The node count
+      bound is what makes this cheap: a plain trie with one character per node would have a
+      node for every character of every suggestion that isn't shared, several times as many.
+      The suggestions' own text and scores come on top.
+    resources: [lucene-fst]
+    topic: s14-search-autocomplete
+    course: true
+
+  - id: sd-r118
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A suggestion endpoint is served through a CDN, and its lists are the same for every
+      shopper who types the same letters in a country. What should the CDN's cache key hold?
+    choices:
+      - Host, path, country, typed text and the shopper's session cookie
+      - Host, path, country, typed text and the Accept-Language header
+      - Host, path, country and the typed text in normal form
+      - Host, path and the typed text exactly as the shopper entered it
+    answer: Host, path, country and the typed text in normal form
+    explanation: >-
+      Every extra part of the key multiplies the number of keys and divides the hits. A cookie
+      makes every shopper's list a separate entry and invites personal data into a shared
+      cache; Accept-Language splits entries by browser settings the list doesn't depend on;
+      leaving out the country mixes countries; and raw text stores `Lauf`, `lauf` and `LAUF`
+      three times. Normalising on the client before sending keeps one entry per prefix.
+    resources: [cloudfront-custom-origin-behaviour, rfc9111-http-caching]
+    topic: s14-search-autocomplete
+    course: true
+
+  - id: sd-r119
+    track: system-design
+    level: hard
+    type: short
+    question: >-
+      Suggest servers poll the control store for blocks every 20 seconds, and a server that
+      can't reach it for 60 seconds fails its health checks and leaves service about 10
+      seconds later. Lists carry `Cache-Control: public, max-age=30, s-maxage=240`, and the
+      CDN, whose tiers count the age a copy already has, serves a stale copy for up to 60
+      seconds more while the origin fails. If the edge purge for a blocked suggestion is
+      missed, within how many seconds is it gone from every screen?
+    answer: "400"
+    accept:
+      - 400 s
+      - 400 seconds
+      - about 400
+      - 6 min 40 s
+      - 6 minutes 40 seconds
+      - "6:40"
+    explanation: >-
+      Every server serving requests stops including the block's text within 70 seconds: one
+      poll, 20, if it reaches the control store, or 60 + 10 if it can't and leaves service. A
+      list fetched by the edge just before then can be served fresh for 240 seconds and, while
+      the origin errors, stale for 60 more. A browser that fetched it at the last moment reuses
+      it for 30. 70 + 240 + 60 + 30 = 400 seconds. The `Age` header shortens the browser's
+      share in practice, but the bound shouldn't rely on it.
+    resources: [rfc9111-http-caching, rfc5861-stale-content]
+    topic: s14-search-autocomplete
+    course: true
+
+  - id: sd-r120
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A late rerun of yesterday's index build sometimes finished after today's and replaced it.
+      A colleague proposes that publishing always makes the highest version number ever built
+      live, with no other condition. What does that rule break?
+    choices:
+      - A rollback to the previous version, undone when the newer one is published again
+      - Two builds of the same day, which both go live on half of the servers at once
+      - The late rerun of yesterday, which still replaces today's index on every server
+      - The servers' loading, which starts before the new file reaches the index store
+    answer: A rollback to the previous version, undone when the newer one is published again
+    explanation: >-
+      Highest-version-wins does stop an older rerun from replacing a newer index, but it also
+      overrides every operator who rolls back a bad version: the next publish or retry sees a
+      higher version and puts it straight back. Updates that each name the state they expect,
+      with the rejected state final and the rollback recording the newest version it
+      rejected, let the rollback stand, while a fixed rerun with a higher run number can still
+      go out. Servers that load only finished, checked files make the last choice a non-issue
+      either way.
+    resources: [book-ddia]
+    topic: s14-search-autocomplete
+    course: true
+
+  - id: sd-r121
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A latency budget gives the phone-to-edge round trip 50 ms, met by 95% of requests, and
+      four other steps with budgets met by 99% each. The budgets add up to 92 ms. Without
+      knowing whether the steps are independent, what share of requests is sure to finish
+      within 92 ms?
+    choices:
+      - At least 95%, the share met by the step with the loosest budget
+      - About 91.3%, from 0.95 multiplied by 0.99 four times over
+      - None at all can be promised without the steps' correlations
+      - At least 91%, with at most 5% + 4 x 1% overrunning any budget
+    answer: At least 91%, with at most 5% + 4 x 1% overrunning any budget
+    explanation: >-
+      A request slower than the sum overran at least one step's budget, and the chance that at
+      least one of several events happens is at most the sum of their chances, whatever their
+      correlation: 5% + 4 x 1% = 9%. So at least 91% finish in time. Multiplying the shares
+      assumes independence; the loosest step's share ignores the others' overruns.
+    resources: [nngroup-response-times]
+    topic: s14-search-autocomplete
+    course: true
+
+  - id: sd-r122
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      A shopper types `lau` and then `lauf`, and the app sends a request for each. The reply
+      for `lauf` arrives first and the reply for `lau` 40 ms later. What should the app do with
+      the late reply?
+    choices:
+      - Show it in place of the `lauf` list, as it is the newest to arrive
+      - Merge both lists and show the best 8 of the two lists by score
+      - Drop it, as it answers a prefix the shopper has typed past
+      - Send `lau` again and show whichever reply comes back last
+    answer: Drop it, as it answers a prefix the shopper has typed past
+    explanation: >-
+      Replies can arrive out of order, so the app keeps the prefix it last asked about and
+      shows only replies for that prefix. Showing the `lau` list would replace the right list
+      with a stale one; merging adds entries that don't start with `lauf`; sending again only
+      adds load.
+    resources: [nngroup-response-times]
+    topic: s14-search-autocomplete
+    course: true
+
+  - id: sd-r123
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A seller's script searches for its own brand name 50,000 times a day from one account.
+      The daily build counts different shoppers per query per day, using a keyed hash of each
+      shopper's ID. How much does the script add to that query's count for a day?
+    choices:
+      - As much as 50,000 different shoppers searching it once each
+      - As much as one shopper, however many searches it makes
+      - Nothing, as searches from seller accounts are dropped
+      - About 2,500, from a 5% cap on what any one account contributes
+    answer: As much as one shopper, however many searches it makes
+    explanation: >-
+      Counting different shoppers, not searches, is what blunts a single script. The 20-shopper
+      floor then keeps one account from creating a suggestion at all. Many accounts, or many
+      devices, are the harder case: cap what one network or new account adds, and demand that
+      a trend come from many networks.
+    resources: [google-autocomplete-predictions]
+    topic: s14-search-autocomplete
+    course: true
+
+  - id: sd-r124
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      The worked crawler treats a 429 answer to its robots.txt request as it treats a 500:
+      it fetches nothing else from the host and tries robots.txt again later. Why not treat
+      the 429 like other 4xx answers?
+    choices:
+      - RFC 9309 lists 429 with the server errors, and requires a crawler to treat it as one
+      - A 429 always carries a Retry-After header, and the robots.txt copy expires at that time
+      - A 4xx lets a crawler fetch anything, which ignores a host that asked for fewer requests
+      - A 4xx answer deletes the cached copy, and the crawler would forget the rules it had before
+    answer: A 4xx lets a crawler fetch anything, which ignores a host that asked for fewer requests
+    explanation: >-
+      RFC 9309 calls a 4xx answer to a robots.txt request "unavailable" and lets the crawler
+      access any resource, as if there were no robots.txt; 5xx and network errors make it
+      "unreachable", and the crawler must assume complete disallow. A 429 is a 4xx, so read
+      literally it would turn a request to slow down into permission to crawl everything. As
+      of December 2026, Google documents the same choice: it treats 429 on robots.txt like a
+      server error. The RFC doesn't single out 429, and Retry-After is optional on a 429.
+    resources: [rfc9309-robots-exclusion, google-robots-txt]
+    topic: s15-web-crawler
+    course: true
+
+  - id: sd-r125
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      A standalone Bloom filter is to hold 30 billion URLs with 1% false positives. With the
+      optimal number of hash functions it needs m/n = -ln p / (ln 2)^2 bits per URL. About how
+      many gigabytes is that? Give a whole number.
+    answer: "36"
+    accept:
+      - 36 GB
+      - 36GB
+      - about 36
+      - about 36 GB
+      - 36 gigabytes
+      - "35.9"
+      - 35.9 GB
+    explanation: >-
+      -ln 0.01 is 4.605 and (ln 2)^2 is 0.4805, so each URL costs about 9.6 bits, and the best
+      number of hash functions is 9.6 x ln 2, about 7. 30 billion x 9.6 bits is about 288
+      billion bits, 36 GB. Exact 8-byte keys would take 240 GB, but the filter's 1% has a
+      price a crawler feels: a false positive is a new URL judged seen and never fetched, a
+      million of every 100 million new URLs. The worked design keeps exact rows, which it
+      needs for the schedule anyway.
+    resources: [bloom-filter-survey]
+    topic: s15-web-crawler
+    course: true
+
+  - id: sd-r126
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A Bloom filter was sized for n URLs at 1% false positives, with 9.6 bits per URL and 7
+      hash functions. The crawl has now put 2n URLs into it. About what share of new URLs does
+      it wrongly report as seen?
+    choices:
+      - About 2%, as the rate doubles when the load doubles
+      - About 4%, as the false-positive rate grows with the square of the load
+      - About 50%, as half of all the bits in the filter are now set
+      - About 16%, as a lookup needs 7 set bits and 77% are set
+    answer: About 16%, as a lookup needs 7 set bits and 77% are set
+    explanation: >-
+      The false-positive rate is about (1 - e^(-kn/m))^k. At the design load kn/m is 7 / 9.6,
+      and the rate is about 1%. At twice the load kn/m doubles to about 1.46, e^-1.46 is about
+      0.23, and 0.77^7 is about 0.16. The rate grows much faster than the load, because each
+      lookup needs all 7 bits set. A Bloom filter has to be sized for its final count, or
+      rebuilt larger; it can't grow in place, and a plain one can't forget dead URLs.
+    resources: [bloom-filter-survey]
+    topic: s15-web-crawler
+    course: true
+
+  - id: sd-r127
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      In the worked frontier, a fetcher's report and the reaper can both try to end the same
+      lease, and whichever ends it lowers the host's count of requests in flight. What stops
+      the count from being lowered twice?
+    choices:
+      - The reaper runs only on the shard's leader, and fetchers send reports to its followers
+      - Both updates require the lease's ID and clear it, so only the first to commit matches
+      - The fetcher always reports before the lease ends, and the reaper skips those leases
+      - The dispatcher recounts in-flight requests from the URL rows every 10 seconds
+    answer: Both updates require the lease's ID and clear it, so only the first to commit matches
+    explanation: >-
+      Each statement is a conditional update: WHERE lease_id = 'L-9041', and SET lease_id =
+      NULL. The first to commit matches the row, clears the ID and lowers the count in the
+      same transaction; the second matches 0 rows and leaves the count alone. (A late report
+      still records its host's 429 or Retry-After, with greatest(), which can only slow the
+      host.) The decision is made in the database, not by timing: a fetcher can report late
+      after a pause, and a recount running beside leases would race them.
+    resources: [book-ddia]
+    topic: s15-web-crawler
+    course: true
+
+  - id: sd-r128
+    track: system-design
+    level: easy
+    type: short
+    question: >-
+      Normalise HTTP://News.Example:80/a/../b/%7Ezoe#top as a crawler does: lower-case the
+      scheme and host, drop the default port, remove dot segments, decode percent-encoded
+      unreserved characters and drop the fragment. What URL results?
+    answer: http://news.example/b/~zoe
+    accept:
+      - "http://news.example/b/~zoe"
+    explanation: >-
+      RFC 3986 section 6 makes scheme and host case-insensitive, lets 80 be dropped as the
+      http default, removes /a/.. by its remove_dot_segments algorithm, and says %7E, the
+      unreserved tilde, should be decoded. A fragment is never sent to the server, so the
+      RFC says to leave it out when comparing URLs to decide what to fetch. The path's case
+      stays: /B and /b may be different pages.
+    resources: [rfc3986-uri-syntax]
+    topic: s15-web-crawler
+    course: true
+
+  - id: sd-r129
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      To find simhash fingerprints within 3 bits of a new page's among about 2^32 others, the
+      worked design keeps 16 tables keyed by 28 bits rather than 4 tables keyed by 16 bits.
+      What does it gain, and at what cost?
+    choices:
+      - About 256 candidates to check per page instead of 262,144, for 4 times the memory
+      - Exact answers instead of approximate ones, for 4 times as many writes per page
+      - Neighbours within 4 bits as well as 3, for twice the memory of the 4 tables
+      - Faster inserts of new fingerprints, for lookups that each read 16 tables, not 4
+    answer: About 256 candidates to check per page instead of 262,144, for 4 times the memory
+    explanation: >-
+      By the pigeonhole principle, two 64-bit fingerprints that differ in at most 3 bits
+      agree exactly on one of 4 blocks of 16 bits, and then on one of 4 blocks of 12 among the
+      other 48. Keyed by 16 bits, each of 4 tables returns about 2^32 / 2^16 = 65,536
+      candidates; keyed by 28, each of 16 returns about 16. Every fingerprint is stored once
+      per table, so 16 tables hold 4 times as much. Both designs find every neighbour within 3
+      bits; Manku, Jain and Das Sarma's paper gives this and other designs.
+    resources: [manku-simhash-paper]
+    topic: s15-web-crawler
+    course: true
+
+  - id: sd-r130
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      A marketplace host has 40 million indexed pages, and its pace has reached the worked
+      design's top step, 10 requests a second. If every request went to refreshing those
+      pages, about how many days would one full pass take? Give a whole number.
+    answer: "46"
+    accept:
+      - 46 days
+      - about 46
+      - about 46 days
+      - "46.3"
+    explanation: >-
+      10 requests a second is 864,000 a day, and 40,000,000 / 864,000 is about 46.3 days, so
+      the 30-day freshness target can't hold for this host without breaking its pace. The
+      worked design relaxes the target rather than the pace: it fetches the host's due pages
+      in priority order, takes sitemaps' lastmod dates as hints, and lets the rest grow older.
+      Conditional requests save bytes, not requests.
+    resources: [google-reduce-crawl-rate, sitemaps-protocol]
+    topic: s15-web-crawler
+    course: true
+
+  - id: sd-r131
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A crawler has a fixed number of fetches a day for pages whose changes arrive as Poisson
+      processes, at very different rates. By Cho and Garcia-Molina's analysis, which of these
+      plans keeps its copies freshest on average?
+    choices:
+      - Fetching each page in proportion to its rate of change
+      - Fetching every page at the same rate, whatever its changes
+      - Fetching first the pages that changed the most last month
+      - Fetching each page soon after the date in its sitemap changes
+    answer: Fetching every page at the same rate, whatever its changes
+    explanation: >-
+      Cho and Garcia-Molina proved that for freshness, the share of pages whose copy is up to
+      date, the uniform plan beats the proportional one under any spread of change rates. A
+      page that changes every few minutes is stale soon after any fetch, so fetches spent on
+      it buy little; their optimal plan gives such pages fewer fetches still. The worked design
+      follows that optimum within its 1 to 30 day limits: with its page mix, daily changers are
+      fetched only every 30 days, the least the limit allows, and average freshness rises from
+      0.63 under the proportional plan to 0.73.
+    resources: [cho-freshness-paper]
+    topic: s15-web-crawler
+    course: true
+
+  - id: sd-r132
+    track: system-design
+    level: easy
+    type: multiple_choice
+    question: >-
+      The worked design grows a site's daily allowance for new URLs with the number of other
+      registrable domains that link to it, not with the number of pages that link to it. Why
+      count domains?
+    choices:
+      - Domains are fewer than pages, and their counts fit in each fetcher's memory
+      - RFC 9309 asks crawlers to rank sites by the domains that link to them
+      - Links from one domain's pages are removed early by the duplicate checks
+      - Pages cost a spammer nothing to make, while every domain must be paid for
+    answer: Pages cost a spammer nothing to make, while every domain must be paid for
+    explanation: >-
+      A link farm generates millions of pages, and their links, for free, so a page count
+      would hand spam the biggest budgets. Registering domains costs money, which limits how
+      far a spammer can inflate a domain count. IRLbot's authors budgeted each pay-level
+      domain by its in-links from other domains for this reason. RFC 9309 covers only
+      robots.txt and says nothing about ranking.
+    resources: [irlbot-paper]
+    topic: s15-web-crawler
+    course: true
+
+  - id: sd-r133
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A marketplace keeps 10% of each sale. A buyer's €50.00 payment, all for shop 7's items,
+      is captured. In euro cents, which ledger entry records the capture correctly?
+    choices:
+      - Debit receivable 5000; credit shop 7's pending 4500 and commission 500
+      - Credit receivable 5000; debit shop 7's pending 4500 and debit commission 500
+      - Debit receivable 5000 and commission 500; credit shop 7's pending 5000
+      - Debit receivable 4500, commission 500; credit shop 7's pending 5000
+    answer: Debit receivable 5000; credit shop 7's pending 4500 and commission 500
+    explanation: >-
+      The provider now owes the whole 5000: an asset, which a debit increases. The marketplace
+      owes the shop 4500, a liability, and has earned 500 of commission, revenue; credits
+      increase both. Debits and credits are 5000 each. The second choice swaps every side, the
+      third doesn't balance, and the fourth books commission as if it were an expense and
+      records the provider as owing only 4500.
+    resources: [openstax-journal-entries, square-books]
+    topic: s16-payment-ledger
+    course: true
+
+  - id: sd-r134
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      An item sells for €5.99. The commission is 12%, rounded half up to the cent once, and the
+      shop is credited the rest. How many cents does the shop's line credit?
+    answer: "527"
+    accept:
+      - 527 cents
+      - "€5.27"
+      - "5.27"
+      - 527c
+    explanation: >-
+      12% of 599 cents is 71.88, which rounds to 72; the shop gets 599 - 72 = 527. Working out
+      one part by rounding and the other by subtraction keeps the entry balanced to the cent.
+      Rounding every part on its own can lose or invent a cent: three equal thirds of 100
+      cents round to 33 each, which adds up to 99.
+    resources: [openstax-journal-entries, python-floating-point]
+    topic: s16-payment-ledger
+    course: true
+
+  - id: sd-r135
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A payment is authorized. The capture worker runs UPDATE payments SET status = 'capturing'
+      WHERE id = 'P-9' AND status = 'authorized' and commits. A moment later the buyer cancels,
+      but a capturing payment can no longer move to cancelling, and the provider may already
+      have captured it. What should the cancel do?
+    choices:
+      - Retry the cancel every few seconds until the payment is authorized again
+      - Send the cancel to the provider anyway, with the payment's cancel key
+      - Store the cancel request, then refund in full once the capture lands
+      - Overwrite the status with cancelling, without a condition this time
+    answer: Store the cancel request, then refund in full once the capture lands
+    explanation: >-
+      The capture won the race in the database, and no move leads back to authorized. A cancel
+      sent to the provider now would race the capture there too, and overwriting the status
+      would hide a capture that may already have happened.
+      The cancel must still be stored, for example as a flag that one update sets whatever the
+      state, so that the commit to captured, or a sweeper, turns it into full refunds even if
+      this handler crashes; the refunds undo the capture and leave both in the ledger.
+    resources: [stripe-paymentintent-lifecycle, stripe-refunds, postgres-transaction-isolation]
+    topic: s16-payment-ledger
+    course: true
+
+  - id: sd-r136
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      A €34.00 payment covers €26.00 of shop A's items and €8.00 of shop B's. By mistake,
+      support asks for two separate €8.00 refunds of shop B's item. The provider allows refunds
+      up to the captured total. What should stop the second refund?
+    choices:
+      - The provider, which refuses refunds over the captured total
+      - "A conditional update: refunded + 800 <= shop B's amount"
+      - The idempotency key, which makes the provider replay the first refund
+      - A unique source key on the refund's ledger entry, set per payment
+    answer: "A conditional update: refunded + 800 <= shop B's amount"
+    explanation: >-
+      The two refunds add up to €16.00, well under the provider's €34.00 bound, so the provider
+      accepts both. They are two requests with two keys, and two refunds with two IDs, so
+      neither key stops the second. Only a bound per shop's part, checked and raised in one
+      conditional update, refuses it: the update changes 0 rows and support gets a 409.
+    resources: [stripe-refunds, adyen-refund]
+    topic: s16-payment-ledger
+    course: true
+
+  - id: sd-r137
+    track: system-design
+    level: medium
+    type: short
+    question: >-
+      Every capture updates one balance row, and each commit waits about 20 ms for a standby
+      in another region. Updates to the row take turns, each waiting for the one before to
+      commit. At most about how many captures a second can that row take?
+    answer: "50"
+    accept:
+      - 50 a second
+      - 50 per second
+      - 50/s
+      - about 50
+      - fifty
+    explanation: >-
+      One update at a time, each holding the row for at least 20 ms, gives 1000 / 20 = 50 a
+      second. Spreading the work over more servers doesn't help, because they all queue on the
+      same row. Fixes: keep no balance row for busy house accounts and sum their lines into
+      daily totals, or split the account into sub-accounts that are added up on read.
+    resources: [postgres-replication, postgres-transaction-isolation]
+    topic: s16-payment-ledger
+    course: true
+
+  - id: sd-r138
+    track: system-design
+    level: easy
+    type: short
+    question: >-
+      Money is stored as an integer number of the currency's minor unit. ISO 4217 gives the
+      Bahraini dinar 3 decimal places. What integer stores 2.5 dinars?
+    answer: "2500"
+    accept:
+      - 2,500
+      - 2500 fils
+      - 2,500 fils
+    explanation: >-
+      Three decimal places means 1,000 minor units to the dinar, so 2.5 dinars is 2,500. Read
+      the exponent from a currency table rather than assuming 100: the euro has 2 decimal
+      places and the yen none.
+    resources: [iso-4217-six, stripe-currencies]
+    topic: s16-payment-ledger
+    course: true
+
+  - id: sd-r139
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      Stripe reports one capture twice, as two webhook events with different event IDs, which
+      its docs say can happen. The receiver stores events in an inbox table that is unique on
+      event ID. What stops the capture being posted to the ledger twice?
+    choices:
+      - Nothing; the second event has a new ID, so it posts a second entry
+      - Answering the first event with 2xx, which ends the provider's retries
+      - Checking each event's signature before it is stored in the inbox
+      - The update from capturing to captured, and the entry's unique source key
+    answer: The update from capturing to captured, and the entry's unique source key
+    explanation: >-
+      The inbox only drops repeats of the same event ID, and these are two events. The first to
+      be applied moves the payment from capturing to captured and posts the entry with source
+      key capture:<payment>; the second changes 0 rows, and even a second posting would break
+      the unique source key. A 2xx stops retries of one event, not a second event, and a valid
+      signature only proves who sent it.
+    resources: [stripe-webhooks]
+    topic: s16-payment-ledger
+    course: true
+
+  - id: sd-r140
+    track: system-design
+    level: hard
+    type: multiple_choice
+    question: >-
+      A payment service sends each provider call with an idempotency key, stores webhooks in an
+      inbox that drops repeats, and posts each ledger entry with a unique source key. Which
+      claim about it is accurate?
+    choices:
+      - Each request reaches the provider exactly once, with every retry reusing its key
+      - Each capture takes effect once, while the provider still keeps its key
+      - Each buyer gets exactly one receipt email for each payment captured
+      - Each effect happens once only if every event arrives in order
+    answer: Each capture takes effect once, while the provider still keeps its key
+    explanation: >-
+      Delivery can't be made exactly-once: a call whose reply is lost is retried, so the
+      provider can see it twice. What the keys give is an effect applied once, and only as long
+      as each side remembers them: for good in our database, and at the provider for at least
+      24 hours at Stripe or 7 to 14 days at Adyen, as of December 2026. After that, learn the
+      outcome another way before retrying: a lookup at Stripe, webhooks and reports at Adyen.
+      A receipt email has no such key, and conditional updates on the state each event leaves,
+      with an early event held until its turn, don't need events to arrive in order.
+    resources: [stripe-idempotency, adyen-idempotency, stripe-webhooks]
+    topic: s16-payment-ledger
+    course: true
+
+  - id: sd-r141
+    track: system-design
+    level: medium
+    type: multiple_choice
+    question: >-
+      The provider's daily settlement report lists a €12.00 refund on payment pay-K4. Neither
+      the refunds table nor the ledger has any refund for pay-K4. What should the daily
+      reconciliation do?
+    choices:
+      - Drop the report's line and keep the ledger as the record of truth
+      - Lower the ledger's capture for pay-K4 by €12.00 to make the totals match
+      - Post the refund from the report line with its own key, and flag it
+      - Wait three days for the missing refund to appear in the ledger by itself
+    answer: Post the refund from the report line with its own key, and flag it
+    explanation: >-
+      Money really left: the provider made the refund, perhaps from its dashboard, or its
+      webhook was lost. So record it as what it is, a refund, with a source key such as the
+      report line's provider ID so a rerun posts nothing twice, and flag it for a person to
+      find out why. Editing the capture would hide the movement, and waiting suits a ledger line
+      missing from a report after the cut-off, not the reverse.
+    resources: [stripe-payout-reconciliation, adyen-settlement-details, stripe-ledger-blog]
+    topic: s16-payment-ledger
+    course: true

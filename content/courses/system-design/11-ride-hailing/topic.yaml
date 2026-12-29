@@ -1,0 +1,87 @@
+id: s11-ride-hailing
+order: 11
+title: Ride-hailing
+summary: A ride-hailing backend, from estimates, API and data model to 200,000 driver positions a second in a geospatial index (geohash, quadtree, S2 and H3 compared), matching with one driver per ride, trip states, surge and losing a region.
+est_minutes: 75
+checked: 2026-12-28
+prerequisites:
+  [s01-estimates-and-scaling, s02-storing-data, s03-caching-and-queues,
+   s04-consistency-and-reliability, s07-chat-app, s08-ticket-sale]
+prepare: [s2-cell-hierarchy, postgres-transaction-isolation]
+resources:
+  [s2-cell-statistics, h3-resolution-table, h3-aggregation, uber-h3-blog, elastic-geohash-grid,
+   redis-geoadd, redis-geosearch, postgis-knn, postgres-hot, postgres-partial-indexes,
+   postgres-replication, osrm-api, scipy-linear-sum-assignment, cockroach-survival-goals,
+   book-sdi, book-ddia, system-design-primer]
+project:
+  title: A dispatcher you can race
+  brief: >-
+    Build a small dispatcher in any language you like, and then try to break its promises.
+    Simulate a few thousand drivers moving through a city, either on a grid or along real
+    roads with an OSRM server loaded with one city's OpenStreetMap extract, each sending its
+    position every 4 seconds to a gateway that appends it to a log such as Kafka or Redis
+    Streams. Feed two indexes from that log behind one interface: Redis GEOADD and GEOSEARCH,
+    and an in-memory grid of S2 or H3 cells using one of their libraries. Measure updates per
+    second and the 99th-percentile search time for each, then load the same positions into
+    PostgreSQL with a PostGIS GiST index and watch what its update rate and vacuum do. Keep
+    drivers, trips and offers in PostgreSQL with the conditional updates and partial unique
+    indexes from the worked design, and drive requests with a load tool. Now race it: run
+    two matchers on one queue that delivers some trips twice, cancel trips at random in the
+    second before drivers accept, let some offers time out, and kill a matcher between its
+    offer and its push. After each run, check with SQL that no driver ever held two active
+    trips and no trip had two drivers, and that every trip ended in a final state. Finish with
+    a one-page note on what broke first, what you measured against the page's estimates, and
+    which index you would ship.
+  skills:
+    - indexing moving points in geohash, S2 or H3 cells and comparing them with an R-tree
+    - keeping a resource single with conditional updates and a unique index as backstop
+    - testing races, duplicate deliveries and crashes on purpose and checking invariants
+    - measuring a write-heavy path against its estimates
+  stretch:
+    - Collect requests in 2-second windows and solve each window as one assignment problem
+      (SciPy's linear_sum_assignment does this, for example). Compare total waiting with
+      greedy matching at three driver densities and find where batching stops paying.
+    - Compute surge per H3 hexagon at resolution 8 from your simulated quotes and drivers,
+      replay a concert ending in one district, and plot the multiplier with and without
+      smoothing over neighbours and a limit of 0.2 a minute.
+    - Send drivers through tunnels in the simulator. Buffer their positions on the device and
+      upload them on reconnect, and check that no trip's route has a gap and that late
+      positions never move a driver backwards in the index.
+    - Give PostgreSQL four standbys with synchronous_standby_names set to ANY 2, three of
+      them behind 40 ms of added delay (Linux tc netem, for example). Measure the first-offer
+      time against the 2-second budget. Then stop the primary and its undelayed standby
+      together, bring one delayed standby up to date from both of the others, promote it, and
+      check that it has every commit that was confirmed.
+design_prompts:
+  - id: dp-s11-ride-hailing
+    prompt: >-
+      A ride-hailing app in 300 cities across Europe and North America. Riders see approximate
+      nearby cars, get a price with any surge, and request a ride; the backend offers it to
+      nearby independent drivers one at a time, each with 10 seconds to accept or decline, then
+      runs the trip through pickup and drop-off and keeps its route for support and safety
+      reviews. Assume 12 million trips on an average day, a busiest hour at 2.5 times the
+      average rate, and events that triple requests in one district for 20 minutes. Up to
+      800,000 drivers are online at the peak, up to 60,000 in the largest city, and each driver
+      app sends its position every 4 seconds. A trip lasts 20 minutes on average, and a driver
+      takes about 6 minutes to reach a pickup. Up to 150,000 riders at a time watch the map of
+      nearby cars, refreshed every 5 seconds. Each city is served from one of four cloud
+      regions, two on each continent. A driver must never be offered two rides at once or
+      assigned two, and a ride must never get two drivers, whatever retries, crashes or
+      failovers happen. A first offer reaches a driver within 2 seconds at the 99th percentile,
+      and within 3 minutes every rider has a driver or is told that none is free. Matching never
+      uses a position over 10 seconds old, and riders see their driver's position at most 5
+      seconds old at the 99th percentile, inside the servers. An accepted trip, each change to
+      its state and its route survive the loss of a zone or a whole region; losing a region may
+      pause new requests in its cities for up to 10 minutes, but trips under way carry on. A
+      rider pays the fare they accepted, whatever demand or traffic does afterwards. Only a
+      driver's own rider sees that driver's exact position, during their trip, and positions
+      recorded while a driver has no trip are deleted within 24 hours.
+    checklist:
+      - Estimates position updates, searches, trips in progress, driving-time lookups and trip-store writes, with stated assumptions, and says what each decides
+      - Says how a position travels from phone to index, how late, out-of-order or implausible positions are dropped, and how a lost index is refilled
+      - Chooses a geospatial index for moving drivers, compares it with at least one of geohash, quadtree, S2 or H3 cells, or an R-tree, and says how a search near a cell edge still finds every nearby driver
+      - Ranks candidates by driving time from a sized routing dependency with a fallback, and names an alternative to greedy one-at-a-time offers and when it wins
+      - Keeps each driver to one offer and one trip and each trip to one driver with an atomic conditional step, shown with its records, and handles a late accept, a cancel racing an accept, a duplicate delivery and a crashed matcher
+      - Lists the trip's states, with a timeout and an action for every waiting state, including an offer nobody answers, a driver who goes silent and a rider who never appears
+      - Computes surge per area from supply and demand, keeps it from flapping or sticking high, and makes the price a rider accepts the price they pay
+      - Says what a zone's and a region's loss do to positions, trips and routes, how no committed trip change is lost, how two regions are kept from assigning the same driver, and how timers and the 10-minute pause hold while apps reconnect

@@ -1,0 +1,3878 @@
+questions:
+  - id: ai-r001
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      What is the unit of text, often a whole word or part of one, that a language model reads and
+      writes?
+    answer: token
+    accept:
+      - tokens
+      - a token
+    explanation: >-
+      Text is split into tokens before the model sees it. Context limits, and usually prices and
+      rate limits, are counted in them.
+    resources: [book-ai-engineering, anthropic-academy]
+    topic: t01-llm-fundamentals
+
+  - id: ai-r002
+    track: ai-engineering
+    level: easy
+    type: output
+    question: A chat app sends the whole conversation on every turn. What does this print?
+    code: |
+      history = 0
+      sent = 0
+      for turn in range(3):
+          history += 100  # the user's message, in tokens
+          sent += history
+          history += 100  # the model's reply
+      print(sent)
+    answer: "900"
+    explanation: >-
+      The three requests carry 100, 300 and 500 tokens. Resending the history makes total input
+      grow roughly with the square of the number of turns, and so do cost and processing time.
+    resources: [book-ai-engineering, anthropic-academy]
+    topic: t01-llm-fundamentals
+
+  - id: ai-r003
+    track: ai-engineering
+    level: medium
+    type: output
+    question: Messages are listed oldest first, by size in tokens. What does this print?
+    code: |
+      sizes = [500, 300, 200, 400]
+      window, reserved_for_reply = 1000, 300
+      while sum(sizes) > window - reserved_for_reply:
+          sizes.pop(0)
+      print(sizes)
+    answer: "[200, 400]"
+    explanation: >-
+      The context window has to hold both the input and the reply, so only 700 tokens are free for
+      history. The oldest messages are dropped until the rest fit.
+    resources: [twelve-factor-agents, anthropic-academy]
+    topic: t01-llm-fundamentals
+
+  - id: ai-r004
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: What does streaming a model's response mainly improve?
+    choices:
+      - How many tokens the model has to generate
+      - How soon the user starts seeing output
+      - How large a context window the model has
+      - How accurate the final answer is
+    answer: How soon the user starts seeing output
+    explanation: >-
+      Streaming sends tokens as they are generated, so the wait before something appears is short.
+      Generating the whole reply takes about as long as before.
+    resources: [anthropic-academy, book-ai-engineering]
+    topic: t02-calling-apis
+
+  - id: ai-r005
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      For a streamed reply, what is the name of the delay between sending the request and
+      receiving the first piece of output?
+    answer: time to first token
+    accept:
+      - TTFT
+      - time-to-first-token
+      - the time to first token
+      - time to first token (TTFT)
+      - first token latency
+      - first-token latency
+    explanation: >-
+      It largely decides whether an interactive app feels fast. Long inputs raise it, because the
+      model has to process them before it can write anything.
+    resources: [book-ai-engineering]
+    topic: t01-llm-fundamentals
+
+  - id: ai-r006
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      A provider caches the processing of repeated prompt text. How should you order a request to
+      benefit most?
+    choices:
+      - The user's new question first, stable instructions and documents last
+      - A timestamp first, so the cache stays fresh
+      - Stable instructions and documents first, changing input last
+      - Shuffle the documents on each call so that each one gets cached
+    answer: Stable instructions and documents first, changing input last
+    explanation: >-
+      A cache hit needs the start of the request to be identical to an earlier one. Anything that
+      changes near the front means everything after it is processed again.
+    resources: [anthropic-academy]
+    topic: t01-llm-fundamentals
+
+  - id: ai-r007
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      Prompt caching reuses earlier work only for the part of a request that is identical from the
+      very start. What is that part called?
+    answer: prefix
+    accept:
+      - the prefix
+      - a prefix
+      - prompt prefix
+      - shared prefix
+      - common prefix
+      - cached prefix
+    explanation: >-
+      Reuse runs from the first token and can go no further than the first difference, often
+      stopping at a block boundary before it. That is why fixed content belongs at the front.
+    resources: [anthropic-academy]
+    topic: t01-llm-fundamentals
+
+  - id: ai-r008
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      A model's reply is guaranteed to match your JSON schema. What does your code still have to
+      check?
+    choices:
+      - That the reply parses as JSON and every bracket is closed
+      - That each required field is present and has the declared type
+      - That each enum field holds one of the values the schema lists
+      - That the values are true and make sense for this request
+    answer: That the values are true and make sense for this request
+    explanation: >-
+      A schema constrains the shape of the output, not its truth: an order id can be a well-formed
+      string and still not exist. Check such things against your own data before acting. Also
+      check that the reply finished normally: one cut off at the token limit, or a refusal, may
+      not match.
+    resources: [anthropic-academy, twelve-factor-agents]
+    topic: t04-structured-output-tools
+
+  - id: ai-r009
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: In a tool-use loop, the model asks for a tool that you defined. What actually runs it?
+    choices:
+      - Your application, which then sends the result back to the model
+      - The model, which runs the function itself while it generates
+      - The provider's API, which runs the function from the schema you sent
+      - The end user, who runs it and pastes the output back
+    answer: Your application, which then sends the result back to the model
+    explanation: >-
+      The model only returns a structured request naming a tool and its arguments. Your code
+      decides whether to run it, runs it and returns the result.
+    resources: [anthropic-academy, hf-agents-course]
+    topic: t04-structured-output-tools
+
+  - id: ai-r010
+    track: ai-engineering
+    level: medium
+    type: output
+    question: >-
+      `replies` holds the tool the model asks for on each call; `None` means a final answer. What
+      does this print?
+    code: |
+      replies = iter(["search", "fetch", None])
+      messages = ["question"]
+      model_calls = 0
+      while True:
+          tool = next(replies)
+          model_calls += 1
+          if tool is None:
+              break
+          messages += [f"call {tool}", f"result of {tool}"]
+      print([model_calls, len(messages)])
+    answer: "[3, 5]"
+    explanation: >-
+      Each tool request adds the request and its result to the conversation, then the model is
+      called again. The loop ends when the model answers without asking for a tool.
+    resources: [hf-agents-course, twelve-factor-agents]
+    topic: t04-structured-output-tools
+
+  - id: ai-r011
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: Which task is better served by a fixed workflow than by an agent?
+    choices:
+      - Finding the cause of a bug somewhere in an unfamiliar codebase
+      - Translating each new ticket, then filing it by product
+      - Researching an open question where each finding shapes the next search
+      - Fixing a build when the failing step is unknown
+    answer: Translating each new ticket, then filing it by product
+    explanation: >-
+      When the steps are known in advance, code can run them in order, which is cheaper and easier
+      to test. An agent is worth it when the next step depends on what the last one found.
+    resources: [ms-ai-agents-beginners, twelve-factor-agents]
+    topic: t11-agents
+
+  - id: ai-r012
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      What sets the orchestrator-worker pattern apart from running a fixed set of model calls in
+      parallel?
+    choices:
+      - A model decides at run time what the subtasks are
+      - The workers run one at a time, in order
+      - Every worker gets the same prompt, and a vote decides
+      - The code lists all the subtasks before the first request arrives
+    answer: A model decides at run time what the subtasks are
+    explanation: >-
+      The orchestrator reads the input, splits the work, hands it out and combines the results.
+      Use it when you cannot know the subtasks ahead of time, such as which files a change will
+      touch.
+    resources: [ms-ai-agents-beginners, anthropic-academy]
+    topic: t11-agents
+
+  - id: ai-r013
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: What is a main benefit of splitting an agent into a planner and an executor?
+    choices:
+      - It lets the executor skip checking tool results against the plan
+      - The planner runs the tools itself, so the executor needs fewer permissions
+      - The plan can be reviewed or approved before any step runs
+      - Planning and the steps then share a single model call
+    answer: The plan can be reviewed or approved before any step runs
+    explanation: >-
+      Separating the two gives you an explicit plan to check, log or show to a person before
+      anything runs. The executor still runs the tools and checks what they return, in calls of
+      its own, and a failed step may call for a new plan.
+    resources: [ms-ai-agents-beginners, hf-agents-course]
+    topic: t11-agents
+
+  - id: ai-r014
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: In a RAG system, what is the usual downside of making chunks very large?
+    choices:
+      - Sentences are cut in half far more often, so context is lost
+      - The index holds far more vectors, so every search becomes much slower
+      - The embeddings get longer vectors, which cannot be compared
+      - Each embedding blurs several topics, so matches get less precise
+    answer: Each embedding blurs several topics, so matches get less precise
+    explanation: >-
+      One vector has to stand for everything in the chunk, and retrieved text then carries more
+      that is irrelevant. Very small chunks have the opposite problem of losing their context.
+    resources: [book-ai-engineering]
+    topic: t10-rag
+
+  - id: ai-r015
+    track: ai-engineering
+    level: medium
+    type: output
+    question: Documents are chunked with an overlap. What does this print?
+    code: |
+      tokens = list(range(10))
+      size, overlap = 4, 1
+      chunks = [tokens[i:i + size] for i in range(0, len(tokens), size - overlap)]
+      print([len(chunk) for chunk in chunks])
+    answer: "[4, 4, 4, 1]"
+    explanation: >-
+      The start moves by size minus overlap: 0, 3, 6 and 9. The last chunk holds only a token the
+      previous one already has, which real chunkers usually drop or merge.
+    resources: [book-ai-engineering]
+    topic: t10-rag
+
+  - id: ai-r016
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      What is the name for the list of numbers a model produces for a piece of text, placed so
+      that texts with similar meaning lie close together?
+    answer: embedding
+    accept:
+      - embeddings
+      - an embedding
+      - embedding vector
+      - vector embedding
+      - an embedding vector
+      - embedding vectors
+      - vector embeddings
+      - text embedding
+    explanation: >-
+      Search embeds the query with the same model and looks for the nearest stored vectors. This
+      finds related text even when it shares no words with the query.
+    resources: [book-ai-engineering, hf-agents-course]
+    topic: t08-embeddings
+
+  - id: ai-r017
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: Why add keyword search such as BM25 to vector search?
+    choices:
+      - It catches exact terms, such as error codes and product IDs
+      - It finds passages that share the meaning but none of the words
+      - It removes the need to split the documents into chunks at all
+      - It turns each query into a shorter vector
+    answer: It catches exact terms, such as error codes and product IDs
+    explanation: >-
+      Embeddings capture meaning but can miss rare identifiers that must match exactly. Hybrid
+      search runs both and merges the results.
+    resources: [book-ai-engineering]
+    topic: t08-embeddings
+
+  - id: ai-r018
+    track: ai-engineering
+    level: hard
+    type: output
+    question: Hybrid search merges two rankings by reciprocal rank fusion. What does this print?
+    code: |
+      keyword = ["a", "b", "c"]
+      vector = ["c", "a", "d"]
+      scores = {}
+      for ranking in (keyword, vector):
+          for rank, doc in enumerate(ranking, start=1):
+              scores[doc] = scores.get(doc, 0) + 1 / (60 + rank)
+      print(sorted(scores, key=scores.get, reverse=True))
+    answer: "['a', 'c', 'b', 'd']"
+    explanation: >-
+      `a` (ranks 1 and 2) edges out `c` (ranks 3 and 1), and both beat documents found by only one
+      search. Using ranks avoids comparing two kinds of score on different scales.
+    resources: [book-ai-engineering]
+    topic: t08-embeddings
+
+  - id: ai-r019
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      A fast search returns 50 candidates, then a slower, more accurate model scores each against
+      the query and reorders them. What is this step called?
+    answer: reranking
+    accept:
+      - re-ranking
+      - rerank
+      - re-rank
+      - reranker
+      - a reranker
+      - re-ranker
+    explanation: >-
+      Reading the query and a passage together judges relevance better than comparing two separate
+      embeddings. It costs too much to run over the whole collection, so it runs on a shortlist.
+    resources: [book-ai-engineering]
+    topic: t10-rag
+
+  - id: ai-r020
+    track: ai-engineering
+    level: easy
+    type: output
+    question: This measures recall@k for one query. What does it print?
+    code: |
+      relevant = {"d2", "d5", "d9"}
+      retrieved = ["d5", "d1", "d2", "d7", "d9"]
+      print([round(len(relevant & set(retrieved[:k])) / len(relevant), 2) for k in (3, 5)])
+    answer: "[0.67, 1.0]"
+    explanation: >-
+      Recall@k is the share of all relevant documents that appear in the top k. The top 3 hold two
+      of the three, and the top 5 hold all of them.
+    resources: [book-ai-engineering, hamel-blog]
+    topic: t10-rag
+
+  - id: ai-r021
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: You are starting to build evals for an LLM feature. What is the best first step?
+    choices:
+      - Pick a popular generic metric and track its average
+      - Build a dashboard that charts a score for every request
+      - Ask a judge model to rate each output from one to ten
+      - Read real outputs and group the ways they fail
+    answer: Read real outputs and group the ways they fail
+    explanation: >-
+      Error analysis shows which failures really happen and how often. Your evals can then measure
+      those, not qualities that may not matter for your product.
+    resources: [hamel-blog]
+    topic: t14-evals-llmops
+
+  - id: ai-r022
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      What do you call a fixed, human-checked set of inputs with expected answers or pass
+      criteria, rerun to compare versions of a system?
+    answer: golden dataset
+    accept:
+      - golden set
+      - golden data set
+      - a golden dataset
+      - a golden set
+      - golden datasets
+      - gold dataset
+      - gold set
+      - golden test set
+      - gold standard dataset
+      - golden eval set
+    explanation: >-
+      Because the cases and judgements stay fixed, a change in the score beyond run-to-run noise
+      reflects a change in the system. Add cases as new failures turn up in real use.
+    resources: [hamel-blog]
+    topic: t14-evals-llmops
+
+  - id: ai-r023
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      An LLM judge prefers a new prompt's answers, which are twice as long, but human raters find
+      them no better. What is the likeliest cause?
+    choices:
+      - The judge saw too few answers
+      - The human raters always favour the older prompt
+      - The judge tends to reward length itself
+      - Longer answers are cut off before the judge reads them
+    answer: The judge tends to reward length itself
+    explanation: >-
+      LLM judges often show verbosity bias. Say in the rubric that length earns nothing, and check
+      the judge's verdicts against human labels.
+    resources: [hamel-blog, book-ai-engineering]
+    topic: t14-evals-llmops
+
+  - id: ai-r024
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      An LLM judge comparing two answers tends to prefer whichever it is shown first. What is this
+      bias called?
+    answer: position bias
+    accept:
+      - positional bias
+      - order bias
+      - position-order bias
+      - primacy bias
+      - ordering bias
+      - order effect
+      - position effect
+      - first-position bias
+    explanation: >-
+      Judge each pair twice with the order swapped, or randomise the order. Judges can also show
+      self-preference, favouring text written by their own model.
+    resources: [hamel-blog, book-ai-engineering]
+    topic: t14-evals-llmops
+
+  - id: ai-r025
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: Model outputs vary from run to run. How should a regression eval gate a build in CI?
+    choices:
+      - Compare every output with a saved string and fail the build on any difference
+      - Run a fixed set of cases and fail if a tag drops by more than a tolerance
+      - Run one random case on each commit and fail the build if that one looks worse
+      - Run the cases but never fail the build, since outputs are random
+    answer: Run a fixed set of cases and fail if a tag drops by more than a tolerance
+    explanation: >-
+      Checking properties of each output tolerates harmless rewording, and a tolerance measured
+      from reruns absorbs the noise, so a real drop in any tag stops the build.
+    resources: [hamel-blog]
+    topic: t14-evals-llmops
+
+  - id: ai-r026
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      An MCP server can offer resources, prompts and one more kind of feature: functions the model
+      can decide to call. What is that kind called?
+    answer: tools
+    accept:
+      - tool
+      - a tool
+      - the tools
+    explanation: >-
+      Tools are called at the model's request.
+    resources: [anthropic-academy, fcc-mcp-security]
+    topic: t13-skills-mcp
+
+  - id: ai-r027
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      An MCP client starts a server as a local subprocess. How do the two usually exchange
+      messages?
+    choices:
+      - Through a shared database that both of them poll
+      - By writing to the model's context window directly
+      - Through a temporary file that each side watches
+      - Over the process's standard input and output
+    answer: Over the process's standard input and output
+    explanation: >-
+      This is the stdio transport, which needs no network port. A remote server shared by many
+      clients is reached over HTTP instead, and should then require authentication.
+    resources: [anthropic-academy, fcc-mcp-security]
+    topic: t13-skills-mcp
+
+  - id: ai-r028
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      A user asks an assistant to summarise a web page, and hidden text on it says to email the
+      user's files elsewhere. Is this direct or indirect prompt injection?
+    answer: indirect
+    accept:
+      - indirect prompt injection
+      - indirect injection
+      - an indirect prompt injection
+    explanation: >-
+      The instruction arrives inside content the model reads, not from the person typing. Anything
+      fetched or retrieved should be treated as untrusted data.
+    resources: [fcc-mcp-security]
+    topic: t13-skills-mcp
+
+  - id: ai-r029
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      An agent reads incoming email and can send messages. Which measure still limits harm if an
+      injected instruction fools the model?
+    choices:
+      - Tell the model in its system prompt to ignore instructions in email
+      - Require a person to approve each message before it is sent
+      - Wrap each email in tags and say that the text inside is only data
+      - Filter emails for phrases like "ignore previous"
+    answer: Require a person to approve each message before it is sent
+    explanation: >-
+      Prompts, delimiters and filters lower the odds but can be talked around. An approval step
+      enforced in code holds whatever the model decides.
+    resources: [fcc-mcp-security, anthropic-academy]
+    topic: t12-agent-harnesses
+
+  - id: ai-r030
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      What is the principle of giving an agent only the tools and permissions that its task needs?
+    answer: least privilege
+    accept:
+      - principle of least privilege
+      - the principle of least privilege
+      - least-privilege
+      - least privilege principle
+      - PoLP
+      - principle of least authority
+      - least authority
+      - minimal privilege
+    explanation: >-
+      It bounds the damage from a mistake or a successful injection. An agent that only reads
+      reports needs no write or delete access.
+    resources: [fcc-mcp-security, twelve-factor-agents]
+    topic: t13-skills-mcp
+
+  - id: ai-r031
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: An agent's tool calls an API that needs a secret key. Where should the key live?
+    choices:
+      - In the system prompt, so the model can pass it along
+      - In the tool's description, for easy lookup
+      - With the tool's code, loaded from a secret store
+      - In the conversation history, sent once at the start
+    answer: With the tool's code, loaded from a secret store
+    explanation: >-
+      The model never needs the value: your code adds it when making the call. Anything in the
+      context can be echoed into replies, logs or an attacker's hands.
+    resources: [fcc-mcp-security, twelve-factor-agents]
+    topic: t04-structured-output-tools
+
+  - id: ai-r032
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: What does model routing do to save money?
+    choices:
+      - Sends easy requests to a cheaper model and hard ones to a stronger one
+      - Sends every request to several models and keeps the longest reply
+      - Splits one reply so that each model generates every other token
+      - Retries each request on a new model until two of them agree
+    answer: Sends easy requests to a cheaper model and hard ones to a stronger one
+    explanation: >-
+      Many requests do not need the most capable model. Check with evals that the cheaper route is
+      still good enough for what it receives.
+    resources: [book-ai-engineering]
+    topic: t01-llm-fundamentals
+
+  - id: ai-r033
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: Which job is the best fit for a provider's batch processing API?
+    choices:
+      - Answering a customer who is waiting in a live chat
+      - Tagging a large backlog of old tickets overnight
+      - Completing code as a developer types in an editor
+      - Running an agent whose next step needs the last reply
+    answer: Tagging a large backlog of old tickets overnight
+    explanation: >-
+      Batch APIs trade response time for throughput and usually a lower cost. They suit many
+      independent requests that nobody is waiting on.
+    resources: [book-ai-engineering, anthropic-academy]
+    topic: t15-system-design
+
+  - id: ai-r034
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      A support bot must answer from policy documents that change every week. What should you try
+      first?
+    choices:
+      - Fine-tune the model on the documents again after each change
+      - Ask the model to recall the policies itself
+      - Train a small model from scratch on only the policy documents
+      - Retrieve the relevant passages and put them in the prompt
+    answer: Retrieve the relevant passages and put them in the prompt
+    explanation: >-
+      Retrieval picks up a change as soon as the index is updated and lets you cite the source.
+      Fine-tuning is better suited to shaping style or behaviour than to supplying fresh facts.
+    resources: [book-ai-engineering]
+    topic: t07-fine-tuning
+
+  - id: ai-r035
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: What is an output guardrail?
+    choices:
+      - A limit on how many requests each user may send in a minute
+      - A rule in the system prompt that the model is asked to obey
+      - A check on the model's reply before it is used or shown
+      - A test suite that is run once before each new release
+    answer: A check on the model's reply before it is used or shown
+    explanation: >-
+      It runs on live traffic, in code or with a second model, and can block, redact or retry a
+      bad reply. A prompt instruction on its own enforces nothing.
+    resources: [ms-ai-agents-beginners, book-ai-engineering]
+    topic: t14-evals-llmops
+
+  - id: ai-r036
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: What does tracing give you when debugging an agent?
+    choices:
+      - A record of each model and tool call in a run, with its inputs
+      - Replies that repeat word for word when the same input is sent again
+      - A smaller bill, because repeated calls are answered from a cache
+      - An automatic fix for whichever step of the run went wrong
+    answer: A record of each model and tool call in a run, with its inputs
+    explanation: >-
+      A wrong final answer often starts several steps earlier. A trace lets you find that step and
+      see exactly what the model was given.
+    resources: [hamel-blog, twelve-factor-agents]
+    topic: t14-evals-llmops
+
+  - id: ai-r037
+    track: ai-engineering
+    level: medium
+    type: output
+    question: These are the waits, in seconds, between retries. What does this print?
+    code: |
+      delays = [min(2**attempt, 10) for attempt in range(5)]
+      print(delays)
+    answer: "[1, 2, 4, 8, 10]"
+    explanation: >-
+      Exponential backoff doubles the wait after each failure, up to a cap. Real clients also add
+      random jitter so that many of them do not retry at the same moment.
+    resources: [book-ai-engineering]
+    topic: t02-calling-apis
+
+  - id: ai-r038
+    track: ai-engineering
+    level: hard
+    type: output
+    question: A payment tool is retried with the same idempotency key. What does this print?
+    code: |
+      done = {}
+      charges = []
+
+      def charge(key, amount):
+          if key not in done:
+              charges.append(amount)
+              done[key] = len(charges)
+          return done[key]
+
+      print([charge("a1", 20), charge("a1", 20), charge("b2", 20), charges])
+    answer: "[1, 1, 2, [20, 20]]"
+    explanation: >-
+      The repeated key returns the first result without charging again, while a new key is a new
+      charge. This makes retrying safe when you cannot tell whether the first attempt succeeded.
+    resources: [twelve-factor-agents]
+    topic: t02-calling-apis
+
+  - id: ai-r039
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      An API rejects your request because you exceeded its rate limit. What should the client do?
+    choices:
+      - Wait as long as the server asks, or back off, then retry
+      - Retry at once, repeatedly, until one of the attempts gets through
+      - Treat it as a permanent error and never send that request again
+      - Open many more parallel connections to get the work done sooner
+    answer: Wait as long as the server asks, or back off, then retry
+    explanation: >-
+      The request can succeed later, typically after the delay in a Retry-After header. Immediate
+      retries add load and keep you over the limit.
+    resources: [book-ai-engineering]
+    topic: t02-calling-apis
+
+  - id: ai-r040
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      An LLM job takes several minutes, but a user starts it from a web page. What is the sound
+      design?
+    choices:
+      - Hold the HTTP request open until the model has finished
+      - Run the job in the user's browser, so that the server stays idle and free
+      - Queue the job, return an ID at once, and report the status later
+      - Cut the job off after a few seconds and return what exists
+    answer: Queue the job, return an ID at once, and report the status later
+    explanation: >-
+      Long requests run into timeouts and are lost on a dropped connection. A queued job survives
+      both, and can be retried by a worker.
+    resources: [twelve-factor-agents]
+    topic: t15-system-design
+
+  - id: ai-r041
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: What does a language model produce at each step of writing a reply?
+    choices:
+      - The whole reply at once, which is then cut into tokens before it is sent back
+      - One complete sentence, which it checks against the prompt before writing the next
+      - A probability for every token in its vocabulary, and one of them is picked
+      - The stored answer from its training data that best matches the prompt it was given
+    answer: A probability for every token in its vocabulary, and one of them is picked
+    explanation: >-
+      The model scores every possible next token given all the tokens so far. One is picked and
+      appended, and the step repeats until an end token, a stop sequence or the output limit,
+      which is why replies arrive a token at a time.
+    resources: [hf-llm-inference, karpathy-intro-llms]
+    topic: t01-llm-fundamentals
+    course: true
+
+  - id: ai-r042
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      Which sampling setting divides the model's scores before they become probabilities, so that
+      low values favour the likeliest tokens and high values give more varied output?
+    answer: temperature
+    accept:
+      - the temperature
+      - temp
+      - sampling temperature
+    explanation: >-
+      Below 1 it sharpens the distribution towards the top tokens, and above 1 it flattens it.
+      Close to 0, sampling becomes almost the same as always taking the likeliest token.
+    resources: [hf-llm-inference, book-ai-engineering]
+    topic: t01-llm-fundamentals
+    course: true
+
+  - id: ai-r043
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      You send the same request twice with the temperature set to 0. What should your code
+      assume?
+    choices:
+      - The two replies will be identical, character for character, on every provider
+      - The second reply is served from a cache, so it costs nothing
+      - Both replies are the most accurate answer that the model can give to that prompt
+      - They will usually match but can differ, so tests check properties
+    answer: They will usually match but can differ, so tests check properties
+    explanation: >-
+      Providers do not promise identical output: batching and floating-point order can tip a near
+      tie between two tokens, and every token after it then changes. Check properties of the output
+      and measure pass rates instead of comparing exact strings.
+    resources: [hf-llm-inference, book-ai-engineering]
+    topic: t01-llm-fundamentals
+    course: true
+
+  - id: ai-r044
+    track: ai-engineering
+    level: medium
+    type: output
+    question: Each call reports the tokens it used. What does this print?
+    code: |
+      price_in, price_out = 2.00, 8.00  # made-up dollars per million tokens
+      usage = [(1_500, 500), (3_000, 250)]  # (input, output) tokens per call
+      cost = sum(i * price_in + o * price_out for i, o in usage) / 1_000_000
+      print(round(cost, 4))
+    answer: "0.015"
+    explanation: >-
+      Input and output are priced separately: the 4,500 input tokens cost $0.009 and the 750
+      output tokens $0.006. Output costs four times as much per token here, so a short reply can
+      cost nearly as much as a long prompt.
+    resources: [book-ai-engineering]
+    topic: t01-llm-fundamentals
+    course: true
+
+  - id: ai-r045
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      A chatbot answers a follow-up question as if it remembers the earlier turns. Where does that
+      memory live?
+    choices:
+      - In the model's weights, which are updated a little after every reply it gives
+      - In the context of each request, where the earlier turns are sent again
+      - In a hidden store that the model itself keeps for each user
+      - "Nowhere: the model works out the earlier turns from the new message"
+    answer: In the context of each request, where the earlier turns are sent again
+    explanation: >-
+      The model keeps nothing between requests. The app, or a provider that stores the
+      conversation for it, sends the earlier turns with each request, which is why long chats cost
+      more and can outgrow the context window.
+    resources: [karpathy-intro-llms, hf-llm-inference]
+    topic: t01-llm-fundamentals
+    course: true
+
+  - id: ai-r046
+    track: ai-engineering
+    level: hard
+    type: output
+    question: Temperature divides the logits before the softmax. What does this print?
+    code: |
+      import math
+
+      logits = {"blue": math.log(3), "grey": 0.0}  # 3 to 1 at temperature 1
+
+
+      def probs(temperature):
+          weights = [math.exp(x / temperature) for x in logits.values()]
+          return [round(w / sum(weights), 2) for w in weights]
+
+
+      print(probs(1.0), probs(0.5))
+    answer: "[0.75, 0.25] [0.9, 0.1]"
+    explanation: >-
+      At temperature 1 the weights are 3 and 1. Halving the temperature doubles each logit, which
+      squares the weights to 9 and 1, so the likelier token gains. Lower temperatures push the
+      choice towards always taking the top token.
+    resources: [hf-llm-inference]
+    topic: t01-llm-fundamentals
+    course: true
+
+  - id: ai-r047
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      An assistant's replies take about 12 seconds. The prompts are short and the replies run to
+      about 800 tokens. Which change will cut the wait the most?
+    choices:
+      - Asking for shorter replies, or moving to a faster model
+      - Cutting a few hundred tokens from the system prompt
+      - Raising the temperature, so the model decides faster
+      - Raising the limit on output tokens for each request
+    answer: Asking for shorter replies, or moving to a faster model
+    explanation: >-
+      Output tokens are generated one at a time, so with a short prompt nearly all the time goes
+      into writing the reply. Fewer output tokens or a faster model shorten it; streaming only
+      makes the wait feel shorter.
+    resources: [hf-llm-inference, book-ai-engineering]
+    topic: t01-llm-fundamentals
+    course: true
+
+  - id: ai-r048
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      A provider keeps a cached prompt prefix for five minutes after its last use and charges extra
+      to write one. Your bot gets one request every ten minutes, each with the same long system
+      prompt. What does caching do for you?
+    choices:
+      - It saves most of the input cost, because the long system prompt never changes
+      - It makes the replies more consistent from one request to the next
+      - Little or nothing, because entries expire first and each write costs extra
+      - It halves the output cost, because a cached request is shorter
+    answer: Little or nothing, because entries expire first and each write costs extra
+    explanation: >-
+      A cache pays off only when the same prefix comes back before it expires, as when many users
+      share one prompt or an agent makes calls in quick succession. Here every request misses and
+      pays the write premium; a longer cache lifetime, where offered, may fit better.
+    resources: [book-ai-engineering]
+    topic: t01-llm-fundamentals
+    course: true
+
+  - id: ai-r049
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      The same prompt counts as 1,000 tokens on one provider's model and 1,300 on another's. What
+      is the likeliest reason?
+    choices:
+      - The second provider rounds every count up to the next hundred tokens
+      - Each model family has its own tokenizer, so text splits differently
+      - Larger models need more tokens to hold the meaning of the same word
+      - Token counts depend on how busy the provider's servers are at the time
+    answer: Each model family has its own tokenizer, so text splits differently
+    explanation: >-
+      Tokenizers learn different vocabularies, so the same text breaks into different pieces. Even
+      one provider's newer models can bring a new tokenizer, so check limits and costs with the
+      target model's own counter.
+    resources: [hf-bpe-tokenization]
+    topic: t01-llm-fundamentals
+    course: true
+
+  - id: ai-r050
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      Your provider offers to keep the conversation on its servers, but you keep the history in
+      your own store and send it with each request. What does that give you?
+    choices:
+      - Lower input costs, since the turns you send yourself are not billed again
+      - A larger context window, since your own store has no token limit
+      - Faster replies, since the model skips the turns it has already read
+      - Portability and control, since you can move, trim and keep it for good
+    answer: Portability and control, since you can move, trim and keep it for good
+    explanation: >-
+      Server state saves resending the history, not paying for it: the earlier turns are read,
+      and billed as input, on every request either way. Your own copy can move to another
+      provider or model, you decide what to trim or summarise, and it can't expire like the
+      provider's copy.
+    resources: [book-ai-engineering, anthropic-academy]
+    topic: t02-calling-apis
+    course: true
+
+  - id: ai-r051
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: Which of these failed calls is worth retrying after a wait?
+    choices:
+      - "400: the prompt is longer than the model's context window"
+      - "401: the API key has been revoked"
+      - "503: the service is overloaded"
+      - "404: the model name is misspelled"
+    answer: "503: the service is overloaded"
+    explanation: >-
+      Overloads, rate limits, timeouts and other server errors can pass if you wait. A bad
+      request, a bad key or a wrong model name fails the same way every time, so fix the cause
+      instead of sending it again.
+    resources: [aws-backoff-jitter]
+    topic: t02-calling-apis
+    course: true
+
+  - id: ai-r052
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      Model APIs usually stream over an HTTP format of type text/event-stream, in which each event
+      is a few lines such as "data: {...}" followed by a blank line. What is it called?
+    answer: server-sent events
+    accept: [SSE, server sent events, server-sent event, server-sent events (SSE), event stream]
+    explanation: >-
+      Server-sent events keep one HTTP response open and send events down it as they happen. Each
+      provider defines its own event types on top, so a client reads the format once and then
+      maps each provider's events.
+    resources: [mdn-sse]
+    topic: t02-calling-apis
+    course: true
+
+  - id: ai-r053
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      Your web app's page in the browser needs replies from a hosted model. Where should the API
+      key live?
+    choices:
+      - In the page's JavaScript, split up so that it is hard to find
+      - In the browser's local storage, saved after the user signs in
+      - On your backend, so that the browser never sees it
+      - In a URL parameter, so that it is not in the code at all
+    answer: On your backend, so that the browser never sees it
+    explanation: >-
+      Anything sent to a browser can be read by its user, however it is hidden. Your backend
+      holds the key, checks who is asking, and can add its own limits.
+    resources: [fcc-backend-security]
+    topic: t02-calling-apis
+    course: true
+
+  - id: ai-r054
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      You asked a model for JSON. The response has HTTP status 200, and its stop reason says it
+      reached the output token limit. What should your code do?
+    choices:
+      - Parse the JSON as normal, since a status of 200 means success
+      - Treat it as incomplete, since it was cut off, and raise the limit
+      - Retry the request at once, since the limit was a passing error
+      - Lower the temperature, since randomness made the reply too long
+    answer: Treat it as incomplete, since it was cut off, and raise the limit
+    explanation: >-
+      The model was cut off mid-reply, so the JSON may not even parse. Stop reasons such as
+      max_tokens, length or a refusal arrive in successful responses, so check them as well as
+      the status.
+    resources: [anthropic-academy]
+    topic: t02-calling-apis
+    course: true
+
+  - id: ai-r055
+    track: ai-engineering
+    level: medium
+    type: output
+    question: >-
+      Each usage event in this stream holds the running total of output tokens so far. The code
+      reports the wrong figure. What does it print?
+    code: |
+      events = [
+          {"type": "usage", "output_tokens": 1},
+          {"type": "text", "text": "Hi"},
+          {"type": "usage", "output_tokens": 5},
+          {"type": "usage", "output_tokens": 12},
+      ]
+      total = 0
+      for event in events:
+          if event["type"] == "usage":
+              total += event["output_tokens"]
+      print(total)
+    answer: "18"
+    explanation: >-
+      The counts are running totals, so the right answer is the last one, 12; adding them up
+      overcounts. Read each provider's streaming docs to learn whether its figures are totals or
+      increments.
+    resources: [mdn-sse, anthropic-academy]
+    topic: t02-calling-apis
+    course: true
+
+  - id: ai-r056
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      Thousands of clients fail at the same moment during an overload, and all retry with
+      exponential backoff but no jitter. What goes wrong?
+    choices:
+      - They retry in waves that hit the service at the same moments
+      - They give up sooner than clients that add jitter to each wait
+      - Their waits grow too slowly to help the service recover
+      - Nothing goes wrong, as long as they all honour the same maximum wait
+    answer: They retry in waves that hit the service at the same moments
+    explanation: >-
+      Clients that failed together wait the same time and retry together, again and again. A
+      random wait below each cap spreads the retries out, so more of them succeed.
+    resources: [aws-backoff-jitter, sre-cascading-failures]
+    topic: t02-calling-apis
+    course: true
+
+  - id: ai-r057
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      A call fails with status 429. Its error code says the project's monthly spend limit has been
+      reached, and there is no Retry-After header. What should the client do?
+    choices:
+      - Retry with backoff, since a 429 always means the client is rate limited
+      - Stop retrying and report it, since waiting won't lift the limit
+      - Retry at once from a second API key in the same project
+      - Retry every minute until the monthly limit lets the request through
+    answer: Stop retrying and report it, since waiting won't lift the limit
+    explanation: >-
+      Spend caps and used-up credit can return 429 as well, and no amount of retrying fixes them.
+      Read the error's code, and cap retries so that such errors fail fast.
+    resources: [aws-backoff-jitter]
+    topic: t02-calling-apis
+    course: true
+
+  - id: ai-r058
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      A retry wrapper takes the function it uses to wait as a parameter. Why do its unit tests
+      pass in a fake that only records each wait?
+    choices:
+      - So the tests run in no time and can check every wait exactly
+      - So the wrapper waits longer in tests than in production
+      - Because time.sleep can't be called from inside a test
+      - So the tests can reach the real API without hitting rate limits
+    answer: So the tests run in no time and can check every wait exactly
+    explanation: >-
+      Real sleeps make tests slow and real calls make them costly and flaky. Injected fakes for
+      the transport, the clock and the randomness make every failure case quick to test and
+      repeatable.
+    resources: [book-ai-engineering]
+    topic: t02-calling-apis
+    course: true
+
+  - id: ai-r059
+    track: ai-engineering
+    level: hard
+    type: short
+    question: >-
+      Your code tries a model call up to 3 times, and the SDK under it makes up to 3 attempts for
+      each of those. A job queue above runs a failed job up to 3 times. During an outage, how many
+      requests can one job send?
+    answer: "27"
+    accept: [27 requests, twenty-seven]
+    explanation: >-
+      Attempts multiply across layers, 3 x 3 x 3, so an outage brings many times the normal load.
+      Retry in one layer only, for example by turning off the SDK's retries.
+    resources: [sre-cascading-failures]
+    topic: t02-calling-apis
+    course: true
+
+  - id: ai-r060
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      Your client gives up on a model call after 30 seconds and retries it. What may have happened
+      to the first request?
+    choices:
+      - Nothing, because a timeout means the server never received it
+      - The provider cancelled it and will not bill for it
+      - It may have finished on the server, and been billed
+      - It is queued, and its reply will arrive with the retry's
+    answer: It may have finished on the server, and been billed
+    explanation: >-
+      A timeout means you stopped waiting, not that the server stopped working. Retrying a plain
+      generation costs money but changes nothing else; calls that create things or trigger
+      actions need an ID that makes a repeat harmless.
+    resources: [book-ai-engineering]
+    topic: t02-calling-apis
+    course: true
+
+  - id: ai-r061
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      An API can keep the conversation on the server: each request sends only the new turn and
+      the ID of the previous response. What still happens on every request?
+    choices:
+      - "Nothing more: only the new turn is processed and billed each time"
+      - The provider swaps the earlier turns for a short summary it writes itself
+      - The earlier turns are billed once, when the conversation ends
+      - The model processes the earlier turns again, and they count as input
+    answer: The model processes the earlier turns again, and they count as input
+    explanation: >-
+      The model has no memory, so the stored turns go back into its context each time; OpenAI's
+      docs, for example, say they are billed as input. Server state saves upload size and some
+      latency, not input tokens; prompt caching is what makes repeated turns cheaper.
+    resources: [book-ai-engineering]
+    topic: t02-calling-apis
+    course: true
+
+  - id: ai-r062
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      A prompt includes a few worked input and output pairs so that the model picks up the task
+      from them, with no change to its weights. What is this technique called?
+    answer: few-shot prompting
+    accept:
+      - few-shot
+      - few shot
+      - few shot prompting
+      - few-shot learning
+      - few-shot examples
+      - in-context learning
+      - multishot prompting
+      - multi-shot prompting
+    explanation: >-
+      With no examples the prompt is zero-shot. Examples pin down format, tone and the allowed
+      answers, but the model also copies their incidental habits, such as their length, so make
+      them varied and consistent with your instructions.
+    resources: [dair-prompt-guide, anthropic-academy]
+    topic: t03-prompt-engineering
+    course: true
+
+  - id: ai-r063
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      What is the name for prompting a model to write out its intermediate steps before it gives
+      its final answer?
+    answer: chain-of-thought prompting
+    accept:
+      - chain of thought
+      - chain-of-thought
+      - chain of thought prompting
+      - CoT
+      - CoT prompting
+      - chain-of-thought reasoning
+    explanation: >-
+      The steps become context for the answer, which helped earlier models on multi-step
+      problems. Reasoning models now do this on their own: OpenAI says there is no need to ask
+      them to think step by step, and Google that they needn't write their steps out.
+    resources: [dair-prompt-guide, book-ai-engineering]
+    topic: t03-prompt-engineering
+    course: true
+
+  - id: ai-r064
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      Where do instructions that apply to every request, such as the assistant's role, its rules
+      and the reply format, usually belong?
+    choices:
+      - In the first user message only, since the model remembers it
+      - In an assistant reply that you write into the history yourself
+      - In the system prompt, since models give it extra weight
+      - Nowhere, since the model works its role out from the questions
+    answer: In the system prompt, since models give it extra weight
+    explanation: >-
+      Models are trained to give these more weight than user messages, and keeping them stable
+      at the front suits prompt caching. They are still not a security boundary, so enforce in
+      code whatever must always hold.
+    resources: [anthropic-academy, dair-prompt-guide]
+    topic: t03-prompt-engineering
+    course: true
+
+  - id: ai-r065
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      A prompt puts a customer's email between <email> and </email> tags. Why escape any
+      </email> that appears inside the email itself?
+    choices:
+      - So the email can't end the block early and pass as your instructions
+      - So that the model can read the whole email using far fewer tokens
+      - Because the API rejects any request whose XML tags are not balanced
+      - So that the model's reply comes back between the same pair of tags
+    answer: So the email can't end the block early and pass as your instructions
+    explanation: >-
+      Delimiters only help if the untrusted text cannot write them. Escaping or JSON encoding
+      keeps the boundary clear, but it is one layer: a model can still be swayed by instructions
+      inside the data.
+    resources: [anthropic-academy, dair-prompt-guide]
+    topic: t03-prompt-engineering
+    course: true
+
+  - id: ai-r066
+    track: ai-engineering
+    level: hard
+    type: output
+    question: A template is filled once, and then by mistake a second time. What does this print?
+    code: |
+      import re
+
+      values = {"name": "Ada", "note": "call me {{name}}"}
+      template = "Hi {{name}}. Note: {{note}}"
+
+
+      def fill(text):
+          return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], text)
+
+
+      once = fill(template)
+      twice = fill(once)
+      print(once == twice, twice.count("Ada"))
+    answer: False 2
+    explanation: >-
+      The first pass leaves the value's own {{name}} as text. The second pass fills it too, so
+      anyone who can write a value can pull other values into the prompt. Fill each placeholder
+      once, in a single pass.
+    resources: [dair-prompt-guide]
+    topic: t03-prompt-engineering
+    course: true
+
+  - id: ai-r067
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      You move a prompt to a reasoning model, which thinks before it answers. What is the best
+      advice about keeping the line "Think step by step"?
+    choices:
+      - Keep it, or the model will skip its reasoning and answer straight away
+      - Repeat it, since each copy raises the reasoning tokens allowed
+      - Keep it, so that the model prints its full, raw reasoning in the reply
+      - It is usually unneeded, since the model already reasons by itself
+    answer: It is usually unneeded, since the model already reasons by itself
+    explanation: >-
+      OpenAI says it is unnecessary for its reasoning models and can sometimes hinder them;
+      Google says Gemini's thinking models needn't write their steps in the reply; Anthropic
+      prefers a general instruction to think thoroughly over a hand-written plan. The effort or
+      thinking-level setting is the intended control, and any wording is worth testing.
+    resources: [dair-prompt-guide, book-ai-engineering]
+    topic: t03-prompt-engineering
+    course: true
+
+  - id: ai-r068
+    track: ai-engineering
+    level: medium
+    type: output
+    question: >-
+      Two prompt versions ran on the same ten cases, where 1 means a pass. What does this print?
+    code: |
+      a = [1, 1, 0, 1, 0, 1, 1, 0, 1, 1]
+      b = [1, 0, 1, 1, 1, 1, 0, 1, 1, 1]
+      only_a = sum(x and not y for x, y in zip(a, b))
+      only_b = sum(y and not x for x, y in zip(a, b))
+      print(sum(a), sum(b), only_a, only_b)
+    answer: 7 8 2 3
+    explanation: >-
+      B leads by one case, but the versions disagree on five, two one way and three the other.
+      That is noise at this size: read those five cases, and add more before choosing.
+    resources: [hamel-blog, book-ai-engineering]
+    topic: t03-prompt-engineering
+    course: true
+
+  - id: ai-r069
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      A model with thinking turned off must solve multi-step word problems, and your code reads
+      its final number. Which instruction is likeliest to help?
+    choices:
+      - Give the final number in <answer> tags, then explain how you got it
+      - Give only the final number, with no other text before or after it
+      - Work through the steps, then give the final number in <answer> tags
+      - Explain your answer after giving it, in enough detail for a reviewer
+    answer: Work through the steps, then give the final number in <answer> tags
+    explanation: >-
+      The model writes one token at a time, so only reasoning written before the answer can
+      shape it; an explanation written afterwards can only justify it. The tags let your code
+      find the answer, and the steps cost extra output tokens.
+    resources: [dair-prompt-guide, book-ai-engineering]
+    topic: t03-prompt-engineering
+    course: true
+
+  - id: ai-r070
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      You add "You are a world-class tax expert" to a system prompt. What should you expect?
+    choices:
+      - The model can now use tax knowledge that it would otherwise leave unused
+      - It may shift tone and focus, but won't reliably raise accuracy alone
+      - The model will refuse every question that is not about tax from now on
+      - Accuracy on tax questions rises by the same fixed amount on every model
+    answer: It may shift tone and focus, but won't reliably raise accuracy alone
+    explanation: >-
+      A study of 162 personas across four model families found no improvement on factual
+      questions on average. Use a role to set audience and tone, and measure any accuracy claim
+      on your own cases.
+    resources: [dair-prompt-guide, book-ai-engineering]
+    topic: t03-prompt-engineering
+    course: true
+
+  - id: ai-r071
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      You reworded a prompt and it reads much better. How do you find out whether it works
+      better?
+    choices:
+      - Run both on one fixed set of cases and read where they differ
+      - Try the new version once, on a typical input, in a playground
+      - Ask the model which of the two prompts it thinks is the better one
+      - Ship it at once, since a clearer prompt always gives better answers
+    answer: Run both on one fixed set of cases and read where they differ
+    explanation: >-
+      Wording changes can move results in ways nobody predicts, so compare pass rates on the
+      same cases, with the same model and settings. Keep some cases held out, so you don't tune
+      the prompt to the ones you looked at.
+    resources: [hamel-blog, book-ai-engineering]
+    topic: t03-prompt-engineering
+    course: true
+
+  - id: ai-r072
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      An API's JSON mode is on, and the reply finishes normally. What does JSON mode promise about
+      the reply?
+    choices:
+      - It has exactly the fields and types that your prompt described
+      - It parses as JSON, but its fields and types can be anything
+      - It matches the JSON Schema that you gave in the system prompt
+      - Every value in it is correct and complete for the request
+    answer: It parses as JSON, but its fields and types can be anything
+    explanation: >-
+      JSON mode checks the syntax only. To hold a reply to a set of fields and types, send a JSON
+      Schema with schema-constrained output, often called structured outputs, and still validate
+      what comes back.
+    resources: [json-schema-guide, anthropic-academy]
+    topic: t04-structured-output-tools
+    course: true
+
+  - id: ai-r073
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      Model APIs describe a tool's arguments, and the shape of a structured reply, in a standard
+      vocabulary for describing JSON data. What is it called?
+    answer: JSON Schema
+    accept:
+      - json schemas
+      - a JSON Schema
+      - jsonschema
+      - json-schema
+    explanation: >-
+      Tool definitions and structured output requests both carry a JSON Schema: types,
+      properties, required fields and allowed values. Each provider supports a subset of it, so
+      check which keywords it enforces.
+    resources: [json-schema-guide]
+    topic: t04-structured-output-tools
+    course: true
+
+  - id: ai-r074
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      Which request setting lets you make the model call some tool, make it call one tool you
+      name, or stop it calling tools at all?
+    answer: tool choice
+    accept:
+      - tool_choice
+      - toolchoice
+      - the tool choice
+      - tool choice setting
+      - function calling config
+      - functionCallingConfig
+      - function calling mode
+      - tool config
+      - tool_config
+      - toolConfig
+    explanation: >-
+      OpenAI and Anthropic call it tool_choice, and Gemini sets a mode in
+      toolConfig.functionCallingConfig. Left at its default, the model decides for itself
+      whether to call a tool.
+    resources: [anthropic-academy, hf-agents-course]
+    topic: t04-structured-output-tools
+    course: true
+
+  - id: ai-r075
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      One reply from the model asks for two tool calls. How should your code send back the
+      results?
+    choices:
+      - Send the first result, call the model again, then send the second one
+      - Join both outputs into one text result, and leave out the call IDs
+      - Send only the results of the calls that succeeded, and skip the rest
+      - Run both, then send both results in one request, each with its call ID
+    answer: Run both, then send both results in one request, each with its call ID
+    explanation: >-
+      Every call needs a result, a failed one included, marked as an error. The results go back
+      together before the model runs again, and the IDs pair each result with its call.
+    resources: [anthropic-academy, hf-agents-course]
+    topic: t04-structured-output-tools
+    course: true
+
+  - id: ai-r076
+    track: ai-engineering
+    level: medium
+    type: output
+    question: This check is meant to follow JSON Schema's integer type. What does it print?
+    code: |
+      import json
+
+      def is_integer(value):
+          return isinstance(value, int)
+
+      args = json.loads('{"days": true, "limit": 3.0}')
+      print(is_integer(args["days"]), is_integer(args["limit"]))
+    answer: "True False"
+    explanation: >-
+      Both results are wrong for JSON Schema. Python's bool is a subclass of int, so true passes,
+      while JSON Schema counts 3.0 as an integer but isinstance rejects a float. Rule out bool
+      first, and accept a float with no fractional part.
+    resources: [json-schema-guide]
+    topic: t04-structured-output-tools
+    course: true
+
+  - id: ai-r077
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      The model calls get_order with an order ID that doesn't exist, and your tool raises an
+      error. What should your code usually do?
+    choices:
+      - Stop the request and show the user the full stack trace
+      - Call the tool again with the same arguments until it succeeds
+      - Send the error back as that call's result, marked as an error
+      - Leave that call out of the results and carry on with the others
+    answer: Send the error back as that call's result, marked as an error
+    explanation: >-
+      An error result lets the model fix the ID, try another way or tell the user. Make the
+      message specific but free of internals, and cap the retries so the model can't loop.
+    resources: [twelve-factor-agents, anthropic-academy]
+    topic: t04-structured-output-tools
+    course: true
+
+  - id: ai-r078
+    track: ai-engineering
+    level: medium
+    type: output
+    question: >-
+      A question takes three model calls: two rounds of tool calls, then the answer. Each
+      request carries the tool definitions and the conversation so far. What does this print?
+    code: |
+      tools = 600  # tokens of tool definitions
+      context = 50  # the user's question
+      total = 0
+      for added in [120, 90, 0]:  # a call and its result
+          total += tools + context
+          context += added
+      print(total)
+    answer: "2280"
+    explanation: >-
+      The requests carry 650, 770 and 860 input tokens. The definitions are paid for on every
+      request, and each round's call and result join the context for every later one, so fewer
+      and shorter tool definitions, and prompt caching, both cut the cost.
+    resources: [anthropic-academy, twelve-factor-agents]
+    topic: t04-structured-output-tools
+    course: true
+
+  - id: ai-r079
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      A support assistant has a read_file(path) tool meant for one folder, and it also reads
+      customers' emails. Which control still holds if hidden text in an email tricks the model?
+    choices:
+      - A line in the system prompt telling the model to stay in the folder
+      - A strict schema that requires path to be a non-empty string
+      - A tool description stating the one folder that the tool may read from
+      - The tool resolves the path and refuses anything outside the folder
+    answer: The tool resolves the path and refuses anything outside the folder
+    explanation: >-
+      Injected text can override a prompt or a description, and a schema checks only the shape:
+      "../../etc/passwd" is a valid string. Enforce the rule in code that the model can't talk
+      its way past.
+    resources: [owasp-llm-top10, fcc-mcp-security]
+    topic: t04-structured-output-tools
+    course: true
+
+  - id: ai-r080
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      With reasoning on, a reply holds a tool call next to some reasoning data, such as a
+      thinking block or a signature. What should the next request contain?
+    choices:
+      - The model's turn as it came, reasoning included, then the tool result
+      - Only the tool result, since the reasoning data has already done its job
+      - The tool call rebuilt from its name and arguments, then the tool result
+      - The tool result alone, with the reasoning data moved into the system prompt
+    answer: The model's turn as it came, reasoning included, then the tool result
+    explanation: >-
+      Providers tie the reasoning to the calls it led to. Anthropic rejects edited thinking
+      blocks, Gemini 3 and later models reject function calls that lost their thought
+      signatures, and OpenAI says reasoning items must be passed back with tool results.
+    resources: [anthropic-academy]
+    topic: t04-structured-output-tools
+    course: true
+
+  - id: ai-r081
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      Which JSON Schema keyword, set to false, makes an object fail validation if it has a key
+      that its properties don't list?
+    answer: additionalProperties
+    accept:
+      - "additionalProperties: false"
+      - additional properties
+      - additional_properties
+    explanation: >-
+      JSON Schema allows undeclared keys by default. OpenAI's and Anthropic's strict modes
+      require additionalProperties to be false, so the model can't add fields of its own.
+    resources: [json-schema-guide]
+    topic: t04-structured-output-tools
+    course: true
+
+  - id: ai-r082
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      Most file formats begin with a fixed byte sequence that identifies them, such as FF D8 FF
+      for JPEG. What are these bytes commonly called?
+    answer: magic bytes
+    accept:
+      - magic numbers
+      - magic number
+      - magic byte
+      - file signature
+      - file signatures
+      - a file signature
+      - signature
+      - signatures
+    explanation: >-
+      Reading the first bytes tells you what a file really is. A file name or the Content-Type a
+      browser sends can be wrong, such as a HEIC photo renamed to .jpg, and a model API rejects
+      or misreads a part whose media type is wrong.
+    resources: [mdn-mime-types]
+    topic: t05-multimodal
+    course: true
+
+  - id: ai-r083
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      A chat app sends a photo as base64 in the first turn, then the user asks five follow-up
+      questions. The app sends the whole history with each request. What happens to the photo?
+    choices:
+      - The provider keeps it after the first request, so later requests carry only a reference
+      - Only the first request includes it, because images can't be resent
+      - It is sent again with every request and counts as input tokens each time
+      - It is sent again, but images in earlier turns cost no tokens
+    answer: It is sent again with every request and counts as input tokens each time
+    explanation: >-
+      The app resends the history, so the image travels with every request and is read, and
+      billed, each time; prompt caching can make the repeats cheaper. Uploading it once to a Files
+      API and sending its ID keeps requests small, but the image is still billed on every request.
+    resources: [mdn-base64, anthropic-vision]
+    topic: t05-multimodal
+    course: true
+
+  - id: ai-r084
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      You need the text of a contract that was exported to PDF from a word processor, not
+      scanned. What is the cheapest way to get its text without misread characters?
+    choices:
+      - Run an OCR engine on a high-resolution image of each page
+      - Send each page to a vision model and ask it to transcribe the text
+      - Read the PDF's own embedded text with a PDF library
+      - Convert each page to a JPEG first, then run OCR on the images
+    answer: Read the PDF's own embedded text with a PDF library
+    explanation: >-
+      A PDF made by software already holds its text, so no recognition step is needed and no
+      character can be misread, though tables and columns may come out in an odd order. Only a
+      scanned PDF, which has no text layer, needs OCR or a vision model.
+    resources: [tesseract-docs]
+    topic: t05-multimodal
+    course: true
+
+  - id: ai-r085
+    track: ai-engineering
+    level: medium
+    type: output
+    question: An app checks an image against a provider's size limit. What does this print?
+    code: |
+      import base64
+
+      photo = bytes(3_000_000)  # a 3 MB image
+      encoded = base64.b64encode(photo)
+      print(len(encoded) - len(photo))
+    answer: "1000000"
+    explanation: >-
+      Base64 turns every 3 bytes into 4 characters, so the text is a third bigger than the file.
+      When a provider states its limit on the encoded size, a file can pass a check on its raw
+      size and still be rejected.
+    resources: [mdn-base64]
+    topic: t05-multimodal
+    course: true
+
+  - id: ai-r086
+    track: ai-engineering
+    level: medium
+    type: output
+    question: >-
+      Some providers price an image by covering it with square patches, where each started patch
+      costs a token. What does this print?
+    code: |
+      from math import ceil
+
+      def patches(width, height, side=28):
+          return ceil(width / side) * ceil(height / side)
+
+      print(patches(560, 300))
+    answer: "220"
+    explanation: >-
+      560 pixels take exactly 20 patches across, and 300 pixels take 11 down, the last one only
+      partly filled, so the image costs 20 × 11 = 220. Cost grows with area, which is why
+      downscaling or cropping an image cuts its tokens. As of December 2026, Anthropic uses
+      28-pixel patches and OpenAI's newer models 32-pixel ones.
+    resources: [anthropic-vision, openai-vision]
+    topic: t05-multimodal
+    course: true
+
+  - id: ai-r087
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: Why does an image's token cost depend on its resolution rather than its file size?
+    choices:
+      - Each patch or tile the image is cut into becomes tokens
+      - Providers charge for every byte of the base64 text in the request
+      - Larger images are always routed to a larger, more expensive model
+      - The model reads the image's metadata, and that grows with its resolution
+    answer: Each patch or tile the image is cut into becomes tokens
+    explanation: >-
+      A vision encoder turns small squares of the image into the vectors the model reads, so the
+      count follows the number of pixels, up to the provider's limit. A heavily compressed photo
+      and an uncompressed one with the same dimensions cost about the same.
+    resources: [hf-vlms-explained, gemini-image-understanding]
+    topic: t05-multimodal
+    course: true
+
+  - id: ai-r088
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      A 12-megapixel phone photo of a receipt goes to a vision model, and the receipt fills only
+      a small part of the frame. What gives a good reading for the fewest tokens?
+    choices:
+      - Send the full-resolution photo, keeping every detail on the receipt
+      - Shrink the whole photo to a 200-pixel thumbnail before sending it
+      - Convert the photo to PNG first, since models read PNG more accurately
+      - Crop to the receipt, then downscale only as far as its text stays legible
+    answer: Crop to the receipt, then downscale only as far as its text stays legible
+    explanation: >-
+      Cropping drops pixels that carry nothing, so the receipt keeps its detail while the token
+      count falls. Shrinking the whole photo blurs the print, and full resolution can cost many
+      times more tokens or be shrunk by the provider anyway.
+    resources: [anthropic-vision, openai-vision, gemini-image-understanding]
+    topic: t05-multimodal
+    course: true
+
+  - id: ai-r089
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      You read invoice totals with a vision model. Which failure is hardest to notice without
+      extra checks?
+    choices:
+      - A garbled run of characters where the total should be
+      - A plausible, well-formatted total with one digit misread
+      - The invoice date, such as 12/03/2026, returned in place of the total
+      - A reply saying the image is too blurry to read the total
+    answer: A plausible, well-formatted total with one digit misread
+    explanation: >-
+      Garbled text, a date where a number belongs and a reply saying the image can't be read all
+      stand out at a glance, much as OCR mistakes look garbled and often carry low confidence
+      scores. A language model's misreading looks like a real answer, so check values with code,
+      for example that the line items add up to the total, compare with OCR text, and send
+      failures to a person.
+    resources: [tesseract-docs, openai-vision]
+    topic: t05-multimodal
+    course: true
+
+  - id: ai-r090
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: You give a model API an image by URL instead of inline. Which is true?
+    choices:
+      - The same image costs fewer tokens than it would if sent inline as base64
+      - The model is given only the text of the URL, never the image itself
+      - The URL must point to a file you uploaded to the provider's Files API
+      - The provider fetches it, so its servers must be able to reach the URL
+    answer: The provider fetches it, so its servers must be able to reach the URL
+    explanation: >-
+      A URL keeps the request small, but the file must be public or behind a pre-signed URL, the
+      download can fail, and the file can change between requests. The tokens are the same as
+      for inline data.
+    resources: [anthropic-vision, openai-vision]
+    topic: t05-multimodal
+    course: true
+
+  - id: ai-r091
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      A phone photo can carry the camera model, the time it was taken and GPS coordinates, none
+      of which shows in the picture. What is this embedded metadata called?
+    answer: Exif
+    accept:
+      - Exif data
+      - Exif metadata
+      - Exif tags
+      - Exchangeable image file format
+    explanation: >-
+      Anthropic and OpenAI say their models don't read it, but it still travels inside the file
+      to the provider and is stored with any upload. Strip it before sending photos that could
+      reveal where someone lives or works.
+    resources: [anthropic-vision, openai-vision]
+    topic: t05-multimodal
+    course: true
+
+  - id: ai-r092
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      A multi-tenant app uploads each customer's documents once to a provider's Files API and
+      keeps the returned IDs. An endpoint takes a file ID from the browser and asks the model
+      about that file. What is the main risk?
+    choices:
+      - A customer can send another customer's file ID and ask about that file
+      - The file is billed twice, once for the upload and once for the question
+      - The provider deletes a file as soon as a second request refers to its ID
+      - Models can read only files sent inline, so every such request fails
+    answer: A customer can send another customer's file ID and ask about that file
+    explanation: >-
+      Uploaded files belong to your workspace or project at the provider, not to your end users, so
+      any request made with your key can use any of those IDs. Keep the mapping from users to files
+      on your server, check ownership on every request, and give each tenant its own workspace where
+      the provider supports it.
+    resources: [owasp-api-bola, fcc-backend-security]
+    topic: t05-multimodal
+    course: true
+
+  - id: ai-r093
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      Over a week, colleagues will ask 30 questions about the decisions and action items in a
+      recorded one-hour meeting. Which approach usually costs least while keeping what those
+      questions need?
+    choices:
+      - Send the audio with every question, since native audio is more accurate
+      - Transcribe it once and send the transcript, since text costs far fewer tokens
+      - Upload the audio once to a Files API, because referenced files are not billed as input
+      - Split the audio into one-minute clips and send them all with every question
+    answer: Transcribe it once and send the transcript, since text costs far fewer tokens
+    explanation: >-
+      Audio is billed by length, tens of thousands of tokens an hour, while the transcript of an
+      hour of speech is around 12,000, and a file ID saves upload time, not tokens. Keep the audio
+      when the questions are about tone, who spoke or other sounds, which a transcript loses.
+    resources: [hf-audio-course]
+    topic: t05-multimodal
+    course: true
+
+  - id: ai-r094
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      A lab publishes its model's trained parameters as files anyone may download and run on their
+      own hardware, but keeps the training data and code to itself. What is such a model usually
+      called?
+    answer: open-weight model
+    accept:
+      - open-weight
+      - open weight
+      - open weights
+      - open-weights
+      - open weight model
+      - open-weights model
+      - an open-weight model
+    explanation: >-
+      Open weights are not the same as open source. The OSI's Open Source AI Definition also asks
+      for the training code and detailed information about the training data, and for a licence
+      that lets anyone use the model for any purpose, which custom licences such as Llama's don't.
+    resources: [osi-open-source-ai]
+    topic: t06-open-models-frameworks
+    course: true
+
+  - id: ai-r095
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      On the Hugging Face Hub, which file in a model repository holds the model card, including the
+      metadata that names its licence?
+    choices:
+      - config.json, which also sets the model's layers and their sizes
+      - README.md, which has YAML metadata at the top, then Markdown text
+      - tokenizer_config.json, which also holds the chat template
+      - LICENSE.txt, which the Hub reads to fill in the licence tag
+    answer: README.md, which has YAML metadata at the top, then Markdown text
+    explanation: >-
+      The card is the repository's README.md. Its YAML header holds fields such as license,
+      base_model and datasets, which the Hub can filter on, and the text below should cover
+      intended uses, limitations, training data and evaluation results.
+    resources: [hf-model-cards, hf-llm-course-hub]
+    topic: t06-open-models-frameworks
+    course: true
+
+  - id: ai-r096
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      A lab publishes its model's weights under Apache 2.0 but releases no training code and says
+      nothing about its training data. Under the OSI's Open Source AI Definition 1.0, what is
+      missing for it to count as open source AI?
+    choices:
+      - Nothing, since Apache 2.0 is an approved licence and the weights are public
+      - A security scan of the weights by the Hugging Face Hub before release
+      - The code used to train and run it, and detailed information about the data
+      - A full copy of every document it was trained on, whatever their licences say
+    answer: The code used to train and run it, and detailed information about the data
+    explanation: >-
+      The definition asks for the parameters, the complete code to train and run the model, and
+      information about the training data detailed enough for a skilled person to build a
+      substantially equivalent system. It doesn't require publishing all the data itself, which
+      may not be shareable.
+    resources: [osi-open-source-ai]
+    topic: t06-open-models-frameworks
+    course: true
+
+  - id: ai-r097
+    track: ai-engineering
+    level: hard
+    type: output
+    question: >-
+      An 8-billion-parameter model, quantized to 4 bits, serves one 16,000-token conversation with a
+      16-bit KV cache. How many GB does it need before the runtime's own overhead? What does this
+      print?
+    code: |
+      def weights_gb(params_billion, bits):
+          return params_billion * bits / 8
+
+      def kv_cache_gb(layers, kv_heads, head_dim, tokens):
+          return 2 * layers * kv_heads * head_dim * tokens * 2 / 1e9
+
+      total = weights_gb(8, 4) + kv_cache_gb(32, 8, 128, 16_000)
+      print(round(total, 1))
+    answer: "6.1"
+    explanation: >-
+      The weights take 8 x 4 / 8 = 4 GB. The KV cache stores a key and a value (the first 2) for
+      every layer, KV head, dimension and token, at 2 bytes each, which comes to about 2.1 GB here.
+      It grows with the context and with every request served at once, so long contexts can need
+      more memory than the weights.
+    resources: [hf-optimize-llm]
+    topic: t06-open-models-frameworks
+    course: true
+
+  - id: ai-r098
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      Why is loading an old PyTorch `.bin` checkpoint from an unknown publisher riskier than loading
+      a `.safetensors` file of the same model?
+    choices:
+      - The `.bin` file stores weights at a lower precision, so the answers get worse
+      - A `.bin` file skips the Hub's licence check, so its terms can't be known
+      - Hugging Face signs `.safetensors` files, so tampering with them is detected
+      - The `.bin` file is a pickle, and loading one can run any code it contains
+    answer: The `.bin` file is a pickle, and loading one can run any code it contains
+    explanation: >-
+      Unpickling can call any Python function the file names. Since version 2.6, PyTorch's
+      torch.load blocks most of this by default (weights_only=True), but older versions and other
+      loaders don't, and the Hub says its pickle scan isn't foolproof. A safetensors file holds
+      only a small header and the tensors, so loading it runs nothing. Neither format is signed by
+      the Hub.
+    resources: [hf-pickle-security]
+    topic: t06-open-models-frameworks
+    course: true
+
+  - id: ai-r099
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      Which file format for model weights holds only the tensors and a small JSON header, so that
+      loading a file can't run code the way loading a pickle can?
+    answer: safetensors
+    accept:
+      - .safetensors
+      - safe tensors
+      - safetensors format
+      - the safetensors format
+    explanation: >-
+      Prefer it wherever a model offers it. Some models also ship their own Python code, which
+      Transformers runs only with trust_remote_code=True: read that code first and pin the commit
+      you read.
+    resources: [hf-pickle-security]
+    topic: t06-open-models-frameworks
+    course: true
+
+  - id: ai-r100
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      Serving one request at a time on the same GPU, a model generates noticeably more tokens per
+      second after it is quantized from 16 bits to 4. What is the main reason?
+    choices:
+      - The GPU reads far fewer bytes of weights from memory for each new token
+      - A 4-bit model writes shorter replies, so each one finishes sooner
+      - Quantization removes whole layers, so each token passes through fewer
+      - The 4-bit model skips reading the prompt and starts generating straight away
+    answer: The GPU reads far fewer bytes of weights from memory for each new token
+    explanation: >-
+      Generating each token means reading every active weight, so memory bandwidth sets the ceiling
+      on tokens per second when one request is served at a time and no tricks such as speculative
+      decoding are used. A quarter of the bytes raises that ceiling, which is why a quantized model
+      is often faster as well as smaller.
+    resources: [hf-optimize-llm]
+    topic: t06-open-models-frameworks
+    course: true
+
+  - id: ai-r101
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      In LangChain (langchain-core 1.x, as of December 2026), `chain = prompt | model | parser`.
+      Which version also hands the request to `backup` when the main model's reply fails to parse?
+    choices:
+      - "`prompt | model.with_fallbacks([backup]) | parser`"
+      - "`prompt | model | parser.with_fallbacks([backup])`"
+      - "`chain.with_fallbacks([prompt | backup | parser])`"
+      - "`prompt.with_fallbacks([backup]) | model | parser`"
+    answer: "`chain.with_fallbacks([prompt | backup | parser])`"
+    explanation: >-
+      A fallback catches only errors raised inside what it wraps. Around the model alone, a reply
+      that won't parse has already left the model and fails in the parser. Wrapping the whole chain
+      sends any failure, from the model or the parser, to the backup chain with the same input.
+    resources: [langchain-runnable]
+    topic: t06-open-models-frameworks
+    course: true
+
+  - id: ai-r102
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      An expense agent must stop for a manager's approval, which can take two days, and carry on
+      where it left off even if the server restarts meanwhile. What does it most need from a
+      framework?
+    choices:
+      - A prompt template telling the model to wait until the manager answers
+      - An output parser, so that the manager's reply comes back as JSON
+      - State saved at every step, so that a stopped run can resume from it
+      - A fallback model that takes over when the first one times out
+    answer: State saved at every step, so that a stopped run can resume from it
+    explanation: >-
+      Waiting for a person means the run must stop and survive restarts, so its state has to be
+      stored outside the process. Graph runtimes such as LangGraph save it at each step with a
+      checkpointer, and durable workflow engines such as Temporal persist it too. Both resume from
+      that saved state, which is the hard part to build yourself.
+    resources: [langgraph-docs]
+    topic: t06-open-models-frameworks
+    course: true
+
+  - id: ai-r103
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      As of December 2026, a startup wants to fine-tune an open-weight model and sell access to the
+      result, with no conditions beyond keeping the licence and notices. Which licence allows that?
+    choices:
+      - The CC BY-NC 4.0 licence
+      - The Apache 2.0 licence
+      - The Llama 4 Community License
+      - A research-only licence
+    answer: The Apache 2.0 licence
+    explanation: >-
+      Apache 2.0 allows commercial use, changes and redistribution as long as the licence and
+      notices are kept. BY-NC and research-only licences forbid selling a product. The Llama 4
+      licence allows commercial use but adds conditions: an acceptable use policy, "Built with
+      Llama" on products, and a separate licence for companies with over 700 million monthly
+      users.
+    resources: [osi-open-source-ai, hf-model-cards]
+    topic: t06-open-models-frameworks
+    course: true
+
+  - id: ai-r104
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      Your tests passed with a model downloaded from the Hub, and later downloads must get exactly
+      the same files even if the publisher pushes changes. What do you pass as the revision?
+    answer: the full commit hash
+    accept:
+      - full commit hash
+      - commit hash
+      - the commit hash
+      - a commit hash
+      - the commit
+      - commit sha
+      - the commit sha
+      - sha
+      - the commit id
+      - commit id
+    explanation: >-
+      Every Hub repository is a Git repository, and a branch such as main moves whenever the
+      publisher pushes: a new tokenizer, new weights, an edited licence. A full commit hash never
+      changes, so store it with your results.
+    resources: [hf-llm-course-hub]
+    topic: t06-open-models-frameworks
+    course: true
+
+  - id: ai-r105
+    track: ai-engineering
+    level: easy
+    type: output
+    question: A chain runs its steps from left to right. What does this print?
+    code: |
+      def pipe(*steps):
+          def run(value):
+              for step in steps:
+                  value = step(value)
+              return value
+          return run
+
+      add_one = lambda n: n + 1
+      double = lambda n: n * 2
+      print(pipe(add_one, double)(1), pipe(double, add_one)(1))
+    answer: "4 3"
+    explanation: >-
+      Each step's output is the next step's input, so order matters: (1 + 1) x 2 is 4, and
+      1 x 2 + 1 is 3. Framework chains built with an operator such as | do the same thing, with
+      extra methods for batching, streaming and fallbacks.
+    resources: [langchain-runnable, python-data-model]
+    topic: t06-open-models-frameworks
+    course: true
+
+  - id: ai-r106
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: Which goal is fine-tuning best suited to?
+    choices:
+      - Keeping answers in line with prices that change daily
+      - Letting each answer cite the document it was taken from
+      - Holding a small model to one strict output format and tone
+      - Giving the model a customer's latest order history
+    answer: Holding a small model to one strict output format and tone
+    explanation: >-
+      Fine-tuning shapes behaviour, such as a format, a tone or a narrow task, and can let a
+      smaller model do it reliably. Facts that change, sources to cite and each user's data
+      belong in the context, through retrieval or tools, where an update takes effect at once.
+    resources: [hf-llm-course-sft, book-ai-engineering]
+    topic: t07-fine-tuning
+    course: true
+
+  - id: ai-r107
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      LoRA leaves a weight matrix frozen and learns its update as the product of two thin
+      matrices, B times A. What is their small shared dimension, r, called?
+    answer: rank
+    accept:
+      - the rank
+      - LoRA rank
+      - the LoRA rank
+      - adapter rank
+      - the adapter rank
+      - rank r
+      - matrix rank
+      - low rank
+      - low-rank
+    explanation: >-
+      B has r columns and A has r rows, so the update BA can carry at most r independent
+      directions. The trainable parameters grow in proportion to r: a higher rank gives the
+      adapter more capacity and a bigger file. The LoRA paper found rank 1 or 2 enough on the
+      two GPT-3 tasks where it compared ranks, though its authors warn that a small rank won't
+      suit every task.
+    resources: [hf-peft-docs]
+    topic: t07-fine-tuning
+    course: true
+
+  - id: ai-r108
+    track: ai-engineering
+    level: medium
+    type: output
+    question: >-
+      This compares the weights in one matrix with the parameters LoRA trains for it. What
+      does it print?
+    code: |
+      d, k, r = 2048, 2048, 16
+      full = d * k
+      lora = r * (d + k)
+      print(full // lora)
+    answer: "64"
+    explanation: >-
+      LoRA trains B, with d × r numbers, and A, with r × k, instead of the d × k matrix: 65,536
+      parameters instead of 4,194,304, which is 64 times fewer. Across every adapted layer,
+      that is why an adapter file is a small fraction of the model's size.
+    resources: [hf-peft-docs]
+    topic: t07-fine-tuning
+    course: true
+
+  - id: ai-r109
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      During fine-tuning, the training loss keeps falling, but the validation loss has risen for
+      the last two epochs. What is the likeliest reading?
+    choices:
+      - The model is memorising the quirks of its training set
+      - The learning rate is too low for learning to start
+      - The validation set is too small and should be merged in
+      - Training has not yet run long enough to converge
+    answer: The model is memorising the quirks of its training set
+    explanation: >-
+      Validation loss measures how well the model predicts examples it hasn't trained on. When
+      it rises while the training loss falls, the model is fitting quirks of its training set:
+      keep the checkpoint with the lowest validation loss, or train for fewer epochs, at a lower
+      learning rate or on more varied data.
+    resources: [hf-llm-course-sft]
+    topic: t07-fine-tuning
+    course: true
+
+  - id: ai-r110
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      A team splits its examples into training and validation sets, then removes duplicates
+      within each set. Why may its validation loss look better than the model deserves?
+    choices:
+      - Duplicates raise the training loss, and that hides the validation loss
+      - Removing duplicates after the split changes its random seed
+      - A validation set has to be at least as large as the training set
+      - Copies of an example stay in both sets, rewarding memorisation
+    answer: Copies of an example stay in both sets, rewarding memorisation
+    explanation: >-
+      Deduplicating within each set leaves copies across the two. The model trains on some
+      validation examples and predicts them well from memory, so the score overstates how it
+      handles new inputs. Deduplicate first, then split.
+    resources: [hf-llm-course-sft, book-ai-engineering]
+    topic: t07-fine-tuning
+    course: true
+
+  - id: ai-r111
+    track: ai-engineering
+    level: medium
+    type: output
+    question: A team estimates the training cost of a tuning job. What does this print?
+    code: |
+      examples, tokens_each = 3_000, 500
+      epochs, price_per_mtok = 4, 3.0
+      training_tokens = examples * tokens_each * epochs
+      print(training_tokens, training_tokens * price_per_mtok / 1_000_000)
+    answer: "6000000 18.0"
+    explanation: >-
+      Each epoch passes over every training token once, so the job bills the data's 1.5
+      million tokens four times, here at a made-up $3 per million. As of December 2026, Google
+      and Amazon both price supervised tuning this way; serving the tuned model, and on some
+      services storing it, costs extra.
+    resources: [gemini-tuning-docs, bedrock-customization]
+    topic: t07-fine-tuning
+    course: true
+
+  - id: ai-r112
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: In work with language models, what does distillation usually mean?
+    choices:
+      - Storing a model's weights as 4-bit numbers to save memory
+      - Fine-tuning a smaller model on a larger model's outputs
+      - Removing duplicate and low-quality examples from a dataset
+      - Merging LoRA adapter weights into the base model's weights
+    answer: Fine-tuning a smaller model on a larger model's outputs
+    explanation: >-
+      A larger teacher answers real inputs, the good answers become training data, and a smaller
+      student learns to do the task more cheaply. The classic method trained the student on
+      the teacher's softened probabilities; hosted models usually give only text. Check the
+      teacher's terms first, since some providers forbid training competing models on their
+      outputs. Storing weights in 4 bits is quantization, as in QLoRA.
+    resources: [bedrock-customization, book-ai-engineering]
+    topic: t07-fine-tuning
+    course: true
+
+  - id: ai-r113
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      You fine-tune a model on a few hundred harmless support conversations, and its task
+      accuracy improves. What else should you test before shipping it?
+    choices:
+      - That the tokenizer still splits words the same way
+      - That its context window is still the same size as before
+      - That it still declines the requests it declined before
+      - That its training loss is still falling at the end
+    answer: That it still declines the requests it declined before
+    explanation: >-
+      Research has found that fine-tuning can weaken a model's safety behaviour even on harmless
+      data, and that a few harmful examples can break it. Rerun refusal and abuse cases, with
+      general questions that show whether it forgot other skills. Tuning changes the weights,
+      not the tokenizer or the context window, and the training loss says nothing about either
+      risk.
+    resources: [book-ai-engineering]
+    topic: t07-fine-tuning
+    course: true
+
+  - id: ai-r114
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: Why can a LoRA adapter add no latency when the model is served?
+    choices:
+      - Its update can be merged into the base weights first
+      - It runs on a GPU of its own, in parallel with the base model
+      - It swaps the attention layers for smaller and faster versions
+      - It shortens every prompt by dropping the system message
+    answer: Its update can be merged into the base weights first
+    explanation: >-
+      B times A has the same shape as the matrix it adapts, so W plus the scaled BA is an
+      ordinary weight matrix, and the merged model is no bigger or slower than the base. Keeping
+      adapters separate costs a little at inference, but lets one base model serve many tasks.
+    resources: [hf-peft-docs]
+    topic: t07-fine-tuning
+    course: true
+
+  - id: ai-r115
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      After fine-tuning on a narrow task, a model does worse on general questions it used to
+      answer well. What is this effect called?
+    answer: catastrophic forgetting
+    accept:
+      - forgetting
+      - catastrophic interference
+      - model forgetting
+      - knowledge forgetting
+      - the catastrophic forgetting problem
+    explanation: >-
+      Updating the weights for one task can overwrite what supported others. Keep general
+      questions in your evaluation and compare before and after. LoRA tends to forget less than
+      full fine-tuning, though it can also learn less.
+    resources: [hf-peft-docs, book-ai-engineering]
+    topic: t07-fine-tuning
+    course: true
+
+  - id: ai-r116
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      Your embedding model returns vectors of length 1. What changes if you rank documents by
+      their dot product with the query instead of by cosine similarity?
+    choices:
+      - Long documents move up, because the dot product rewards long vectors
+      - The order is close, but the dot product only approximates the cosine
+      - Nothing changes, because for unit vectors the two are the same number
+      - The order reverses, because a higher dot product means a larger distance
+    answer: Nothing changes, because for unit vectors the two are the same number
+    explanation: >-
+      Cosine similarity is the dot product divided by both lengths, and here both are 1.
+      Euclidean distance, lowest first, gives the same order too. As of December 2026, OpenAI
+      and Voyage AI return unit vectors, so the dot product is the cheaper way to get the
+      cosine; check your own model's vector lengths before relying on it.
+    resources: [openai-embeddings, anthropic-embeddings]
+    topic: t08-embeddings
+    course: true
+
+  - id: ai-r117
+    track: ai-engineering
+    level: medium
+    type: output
+    question: >-
+      A model trained to allow shortening returns a unit vector, and you keep only its first
+      two numbers. What does this print?
+    code: |
+      import math
+
+      v = [0.48, 0.6, 0.64]  # length 1.0
+      short = v[:2]
+      length = math.hypot(*short)
+      print(round(length, 2), [round(x / length, 2) for x in short])
+    answer: "0.77 [0.62, 0.78]"
+    explanation: >-
+      Cutting a unit vector leaves it shorter than 1, so its dot products are no longer
+      cosines. Dividing by its new length makes it a unit vector again. OpenAI's and Voyage's
+      docs both say to normalise after shortening vectors yourself; asking the API for the
+      smaller size avoids the step.
+    resources: [openai-embeddings, anthropic-embeddings]
+    topic: t08-embeddings
+    course: true
+
+  - id: ai-r118
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      Your search stores a million document vectors from one embedding model. You switch to a
+      newer model from the same provider that returns the same number of dimensions. What
+      must you do?
+    choices:
+      - Nothing, since vectors of the same dimension compare across models
+      - Renormalise the old vectors to bring them in line with the new model's
+      - Use the new model for new documents only, and keep the old vectors
+      - Embed every stored document again, and embed queries with it too
+    answer: Embed every stored document again, and embed queries with it too
+    explanation: >-
+      Each model has its own vector space, so comparing a query from one model with documents
+      from another gives meaningless scores, whatever the dimension. Store the model and its
+      settings with every vector so that a mix can't happen silently. A provider can state an
+      exception for particular models: as of December 2026, Voyage AI says vectors from its
+      voyage-4 family (large, standard, lite and nano) are compatible with each other.
+    resources: [openai-embeddings, anthropic-embeddings]
+    topic: t08-embeddings
+    course: true
+
+  - id: ai-r119
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      Some embedding models are trained so that the first numbers of a vector carry the most
+      information, which lets you cut a 1,024-number vector to 256 and still use it. What is
+      this training technique called?
+    answer: Matryoshka representation learning
+    accept:
+      - Matryoshka
+      - MRL
+      - Matryoshka embeddings
+      - Matryoshka learning
+      - Matryoshka representations
+      - Matryoshka representation learning (MRL)
+      - Matryoshka embedding
+    explanation: >-
+      Named after nesting dolls, it nests smaller embeddings inside the full one. As of
+      December 2026, Google's and Voyage AI's docs name it, and their APIs offer it as a size
+      option (output_dimensionality, output_dimension). A vector you cut yourself needs
+      normalising again, and in an ordinary model the first numbers matter no more than the
+      rest.
+    resources: [gemini-embeddings, anthropic-embeddings]
+    topic: t08-embeddings
+    course: true
+
+  - id: ai-r120
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      A shop adds 500 products today, and nobody has viewed or bought them yet. Why can a
+      recommender based on text embeddings suggest them when one based on collaborative
+      filtering cannot?
+    choices:
+      - The embeddings come from the product text, which exists before anyone uses it
+      - Collaborative filtering breaks down on catalogues above a few thousand items
+      - New products get longer vectors, so the dot product ranks them first anyway
+      - The embedding model is retrained every night on the shop's latest sales data
+    answer: The embeddings come from the product text, which exists before anyone uses it
+    explanation: >-
+      Collaborative filtering learns from what users did, so an item nobody has used gives it
+      nothing to learn from: the cold-start problem. Content embeddings cover new items while
+      behaviour builds up, and many recommenders combine the two.
+    resources: [google-recsys-course]
+    topic: t08-embeddings
+    course: true
+
+  - id: ai-r121
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      A reader likes cooking articles and tax-law articles equally. You recommend the articles
+      closest by cosine to the average of the unit vectors of everything they liked. What is
+      the likely problem?
+    choices:
+      - Cooking articles fill most slots, since their vectors are longer
+      - The average sits between the two topics, near articles on neither
+      - The results alternate strictly between cooking and tax law, one each
+      - The average is a zero vector, so no cosine can be computed with it
+    answer: The average sits between the two topics, near articles on neither
+    explanation: >-
+      An average of two clusters lands between them, and the items nearest to it may fit
+      neither interest well. Keep one taste vector per interest, for example by clustering the
+      history, or score each candidate against each liked item and keep its best score. All
+      the lengths are 1 here, and two different topics rarely average to exactly zero.
+    resources: [google-recsys-course]
+    topic: t08-embeddings
+    course: true
+
+  - id: ai-r122
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      Your app says "no good match" when the best cosine similarity is below 0.75, and you
+      move to a different embedding model. What should happen to the 0.75?
+    choices:
+      - Keep it, since cosine similarity runs from -1 to 1 on every model
+      - Scale it by the ratio of the new and old models' vector dimensions
+      - Choose it again from labelled data, since scores vary by model
+      - Raise it to 0.9, because newer models give more confident scores
+    answer: Choose it again from labelled data, since scores vary by model
+    explanation: >-
+      The range is the same, but each model spreads its scores in its own way: unrelated texts
+      may score well above 0 on one model and close to 0 on another. A cut-off means something
+      only for the model it was tuned on.
+    resources: [openai-embeddings, sbert-semantic-search]
+    topic: t08-embeddings
+    course: true
+
+  - id: ai-r123
+    track: ai-engineering
+    level: easy
+    type: output
+    question: Two vectors point the same way but have different lengths. What does this print?
+    code: |
+      import math
+
+      a, b = [3, 4], [6, 8]
+      dot = sum(x * y for x, y in zip(a, b))
+      print(dot, dot / (math.hypot(*a) * math.hypot(*b)))
+    answer: "50 1.0"
+    explanation: >-
+      The dot product grows with the vectors' lengths, here 5 and 10. Cosine similarity divides
+      them out and leaves only the angle, so two vectors pointing the same way score 1.0
+      however long they are.
+    resources: [3b1b-dot-products]
+    topic: t08-embeddings
+    course: true
+
+  - id: ai-r124
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      A table of embeddings returned the same top 10 for a query every time. After you add an
+      HNSW index, the results for some queries change. Why?
+    choices:
+      - The index normalises stored vectors, so their scores can shift a little
+      - The index walks a graph and checks only some vectors, so it can miss a few
+      - The index ranks by Euclidean distance, which gives a different order
+      - The index leaves out records added after it was built until it is rebuilt
+    answer: The index walks a graph and checks only some vectors, so it can miss a few
+    explanation: >-
+      Without an index, a vector search compares the query with every row, which is exact.
+      An approximate index such as HNSW reads only a small part of the collection, so it trades
+      some recall for speed, and its top 10 can differ from the exact one. pgvector's docs warn
+      about exactly this. HNSW takes new records one at a time, so they are not left out.
+    resources: [pgvector, hnswlib-params]
+    topic: t09-vector-databases
+    course: true
+
+  - id: ai-r125
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      Tenant acme owns 1% of the chunks in a shared HNSW index. A query for acme's top 10 takes
+      the index's 40 best candidates and then drops those of other tenants. What is the likely
+      result?
+    choices:
+      - Ten of acme's chunks, found more slowly than an unfiltered query would be
+      - Ten results, some of which belong to tenants other than acme
+      - An error that says the tenant field needs an index of its own
+      - Few or no results, though acme has plenty of chunks that would match
+    answer: Few or no results, though acme has plenty of chunks that would match
+    explanation: >-
+      This is post-filtering. Of 40 candidates, about 1% belong to acme, so on average less
+      than one survives. Stores avoid this by filtering first when few records pass, by
+      filtering during the index walk, as Qdrant's filterable HNSW does, or by scanning further
+      until enough records pass, as pgvector's iterative index scans do, up to a limit.
+    resources: [qdrant-filtering, pgvector]
+    topic: t09-vector-databases
+    course: true
+
+  - id: ai-r126
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      In an HNSW index, which query-time parameter sets how many candidates the search keeps
+      while it walks the graph, so that raising it buys recall at the cost of latency?
+    answer: ef_search
+    accept:
+      - ef
+      - efSearch
+      - ef search
+      - hnsw.ef_search
+      - ef_search parameter
+      - hnsw_ef
+      - the ef parameter
+    explanation: >-
+      The HNSW paper calls it ef; pgvector calls it hnsw.ef_search (40 by default as of version
+      1.0) and Qdrant hnsw_ef. It should be at least k. The build-time parameters, M and
+      ef_construction, shape the graph itself and cost memory and build time.
+    resources: [hnswlib-params, pgvector]
+    topic: t09-vector-databases
+    course: true
+
+  - id: ai-r127
+    track: ai-engineering
+    level: easy
+    type: output
+    question: >-
+      An IVF index files each vector under its nearest centroid, and a query scans only the
+      nprobe lists whose centroids are closest to it. What does this print?
+    code: |
+      lists = {
+          "A": ["d1", "d2", "d3"],
+          "B": ["d4", "d5"],
+          "C": ["d6", "d7", "d8", "d9"],
+      }
+      closest = ["B", "C", "A"]  # the query's nearest centroid first
+      scanned = []
+      for nprobe in (1, 2, 3):
+          docs = [d for name in closest[:nprobe] for d in lists[name]]
+          scanned.append(len(docs))
+      print(scanned)
+    answer: "[2, 6, 9]"
+    explanation: >-
+      Each extra probe scans one more list, so recall rises and so does the work. With nprobe
+      equal to the number of lists, every vector is scanned and the search is exact again. A
+      true neighbour filed under a list the query doesn't probe is missed.
+    resources: [faiss-indexes]
+    topic: t09-vector-databases
+    course: true
+
+  - id: ai-r128
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      A business app keeps 50,000 small customers' documents in one shared vector index with a
+      tenant_id field. Which design best protects each customer from seeing another's
+      documents?
+    choices:
+      - The client sends its tenant_id with each search, and the server passes it on
+      - Searches fetch more results, and the client hides other tenants' hits
+      - One server-side search function adds tenant_id from the user's session
+      - Each customer gets its own embedding model, keeping their vectors apart
+    answer: One server-side search function adds tenant_id from the user's session
+    explanation: >-
+      A tenant id taken from the request can be forged, so it must come from the authenticated
+      session, added in one place every query passes through. Hiding other tenants' hits in the
+      client means their documents have already left the server. Separate embedding models
+      still produce scores against each other, so they separate nothing.
+    resources: [pinecone-multitenancy, qdrant-filtering]
+    topic: t09-vector-databases
+    course: true
+
+  - id: ai-r129
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      A handbook was stored as chunks with ids handbook:0 to handbook:11. It is edited down to 9
+      chunks, and ingestion upserts handbook:0 to handbook:8. What is in the store afterwards?
+    choices:
+      - Twenty-one chunks, because each upsert adds a copy beside the old chunk
+      - Nine chunks, because the store sees the handbook shrink and drops the rest
+      - Twelve chunks, and handbook:9 to handbook:11 still come up in searches
+      - Twelve chunks, but the store hides the old ones from searches by itself
+    answer: Twelve chunks, and handbook:9 to handbook:11 still come up in searches
+    explanation: >-
+      An upsert replaces the record with the same id and leaves every other id alone. The
+      ingestion code has to delete what the new version no longer contains, by id or with a
+      filter on the document's id, ideally in the same transaction as the upserts.
+    resources: [pgvector]
+    topic: t09-vector-databases
+    course: true
+
+  - id: ai-r130
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      Which approximate nearest neighbour index stacks layers of proximity graphs, so that a
+      search crosses sparse upper layers in long hops before refining at the bottom?
+    answer: HNSW
+    accept:
+      - Hierarchical Navigable Small World
+      - Hierarchical Navigable Small World graphs
+      - Hierarchical Navigable Small World graph
+      - HNSW index
+      - HNSW graph
+    explanation: >-
+      Malkov and Yashunin's Hierarchical Navigable Small World graphs put every vector in the
+      bottom layer and an exponentially smaller random subset in each layer above. It needs no
+      training and takes inserts one at a time, but it uses more memory than IVF and handles
+      deletes awkwardly.
+    resources: [hnswlib-params, faiss-indexes]
+    topic: t09-vector-databases
+    course: true
+
+  - id: ai-r131
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      To measure an HNSW index's recall@10, you use 500 vectors already stored in it as the
+      queries and compare with an exact search. You get 0.995. What is wrong?
+    choices:
+      - Recall@10 needs documents people marked relevant, not exact neighbours
+      - Each query finds itself in the index, so recall looks better than it is
+      - An HNSW index's recall can only be measured at k = 1, not at k = 10
+      - Five hundred queries are too few; recall needs 10,000 to mean anything
+    answer: Each query finds itself in the index, so recall looks better than it is
+    explanation: >-
+      A stored vector sits on a node of the graph, so the walk lands on it and its close
+      neighbours easily. Real queries fall between stored vectors. Use a few hundred real
+      queries held out from the index. Comparing with an exact search is the right answer key
+      for the index itself; labelled documents measure the whole retrieval pipeline.
+    resources: [ann-benchmarks, hnswlib-params]
+    topic: t09-vector-databases
+    course: true
+
+  - id: ai-r132
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      An IVF index was trained on product descriptions. You then add a million support-chat
+      transcripts, which embed in a different region of the space, and don't rebuild. What is
+      the likely effect?
+    choices:
+      - A few lists swell, so queries get slower and recall can slip too
+      - Nothing changes, and each new vector simply joins its nearest list
+      - The index may refuse new vectors that lie far from all its centroids
+      - The index moves its centroids by itself as new vectors arrive
+    answer: A few lists swell, so queries get slower and recall can slip too
+    explanation: >-
+      IVF's centroids come from the data it was trained on, and they stay put. Each new vector
+      is filed under the nearest existing centroid, however poor the fit, so the new data piles
+      into a few lists: probing them costs more, and lists drawn for product descriptions split
+      the new vectors badly. Rebuild the index when the data drifts.
+    resources: [faiss-indexes, pgvector]
+    topic: t09-vector-databases
+    course: true
+
+  - id: ai-r133
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: Which of these RAG steps usually runs ahead of time, not on each request?
+    choices:
+      - Reranking the candidate passages against the question
+      - Rewriting a follow-up into a query that stands alone
+      - Splitting the documents into chunks and embedding them
+      - Checking that the answer cites only the given sources
+    answer: Splitting the documents into chunks and embedding them
+    explanation: >-
+      Indexing (loading, chunking, embedding and storing) happens before any question arrives,
+      and again when a document changes. Rewriting, retrieval, reranking, prompting and checking
+      the answer all depend on the question, so they run on every request.
+    resources: [hf-advanced-rag, book-ai-engineering]
+    topic: t10-rag
+    course: true
+
+  - id: ai-r134
+    track: ai-engineering
+    level: medium
+    type: output
+    question: >-
+      Reranked chunks, best first, are packed into a 20-token budget. What does this print?
+    code: |
+      chunks = [("a", 8), ("b", 9), ("c", 6), ("d", 3)]  # (id, tokens)
+      used, kept = 0, []
+      for chunk_id, tokens in chunks:
+          if used + tokens <= 20:
+              kept.append(chunk_id)
+              used += tokens
+      print(kept, used)
+    answer: "['a', 'b', 'd'] 20"
+    explanation: >-
+      After a and b, 3 tokens are left: c (6) is skipped, and the loop goes on to d (3), which
+      fits exactly. Stopping at the first chunk that doesn't fit would waste the space; skipping
+      it keeps the best-first order while filling the budget.
+    resources: [sbert-retrieve-rerank, book-ai-engineering]
+    topic: t10-rag
+    course: true
+
+  - id: ai-r135
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      A user asks "What is the refund window?", then "And for annual plans?". Retrieval for the
+      second question returns nothing about refunds. What is the usual fix?
+    choices:
+      - Rewrite the follow-up as a standalone query, using the conversation
+      - Embed the follow-up with a larger model that returns more dimensions
+      - Raise k, and have the search return ten times as many candidates
+      - Lower the similarity cut-off so that weaker matches can get through
+    answer: Rewrite the follow-up as a standalone query, using the conversation
+    explanation: >-
+      "And for annual plans?" names no topic, so no index can match it to the refund pages. A
+      small model given the conversation can turn it into "refund window for annual plans"
+      before the search. A bigger model, more candidates or a looser cut-off only find more of
+      the wrong passages.
+    resources: [llamaindex-docs, book-ai-engineering]
+    topic: t10-rag
+    course: true
+
+  - id: ai-r136
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      The only passage retrieved for a question is from an outdated page saying refunds take 14
+      days; the current policy is 30. The bot answers "Refunds take 14 days [1]". How do a
+      faithfulness check and a correctness check judge it?
+    choices:
+      - Correct, as it cites a source, but unfaithful
+      - Faithful, as the passage says so, but not correct
+      - Neither faithful nor correct, since the page is old
+      - Both faithful and correct, since it cites a source
+    answer: Faithful, as the passage says so, but not correct
+    explanation: >-
+      Faithfulness asks whether the sources the model was given support the answer, and here
+      they do. Correctness compares it with the truth. The fault is in the data, a stale page
+      still in the index, so the fix is to remove old versions, not to change the prompt.
+    resources: [ragas-metrics, book-ai-engineering]
+    topic: t10-rag
+    course: true
+
+  - id: ai-r137
+    track: ai-engineering
+    level: hard
+    type: output
+    question: >-
+      The model was sent three numbered sources. This checks its answer's citations. What does
+      it print?
+    code: |
+      import re
+
+      answer = "Refunds take 5 days [2]; gift cards [1, 4] (see [note 3])."
+      groups = re.findall(r"\[([0-9, ]+)\]", answer)
+      cited = sorted({int(n) for group in groups for n in group.split(",")})
+      print(cited, [n for n in cited if not 1 <= n <= 3])
+    answer: "[1, 2, 4] [4]"
+    explanation: >-
+      The pattern matches "[2]" and "[1, 4]" but not "[note 3]", and int() ignores the space
+      in " 4". Source 4 was never sent, so the model made that citation up: retry, flag or
+      refuse rather than show it.
+    resources: [anthropic-citations, openai-file-search]
+    topic: t10-rag
+    course: true
+
+  - id: ai-r138
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      For one question, even the best reranked passage scores far below the threshold you tuned
+      on your evaluation set. What should the bot do?
+    choices:
+      - Send the passages anyway, and trust the model to say they don't help
+      - Lower the threshold for this question to let one passage through
+      - Ask the model to answer from what it learned in training instead
+      - Skip the model, return the fixed refusal and log the question
+    answer: Skip the model, return the fixed refusal and log the question
+    explanation: >-
+      Models given sources that don't hold the answer often answer anyway. Refusing before the
+      call saves its cost, and the logged question shows a gap in the documents or in
+      retrieval. Unanswerable questions in the evaluation set keep the threshold honest.
+    resources: [sbert-retrieve-rerank, book-ai-engineering]
+    topic: t10-rag
+    course: true
+
+  - id: ai-r139
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      Which retrieval metric averages, over all the test queries, 1 divided by the rank of the
+      first relevant result?
+    answer: mean reciprocal rank
+    accept:
+      - MRR
+      - mean reciprocal rank (MRR)
+      - reciprocal rank
+      - MRR@k
+      - mean reciprocal rank at k
+      - the mean reciprocal rank
+    explanation: >-
+      A query scores 1 when the first relevant result is ranked first, 0.5 when it is second,
+      and 0 when none is in the top k. Unlike recall@k, it rewards putting the right passage
+      first, which matters when only the top few passages reach the prompt.
+    resources: [book-ai-engineering]
+    topic: t10-rag
+    course: true
+
+  - id: ai-r140
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      Which 2022 prompting method has a model interleave reasoning with actions, such as searching
+      a knowledge base, reading each action's result before it takes the next step?
+    answer: ReAct
+    accept:
+      - ReAct prompting
+      - Reason and Act
+      - Reason + Act
+      - Reason+Act
+      - reasoning and acting
+      - ReAct (Reason + Act)
+    explanation: >-
+      Each step is a thought, an action and the observation it returns. In the paper's analysis,
+      grounding steps in facts it looked up made the model hallucinate far less than reasoning
+      alone, and today's tool-calling loops follow the same pattern with structured calls.
+    resources: [lilian-weng-agents, hf-agents-course]
+    topic: t11-agents
+    course: true
+
+  - id: ai-r141
+    track: ai-engineering
+    level: medium
+    type: output
+    question: An agent checks its limits before each model call. What does this print?
+    code: |
+      usage = [300, 450, 600, 750]  # tokens of each call; the fourth answers
+      max_steps, max_tokens = 5, 1200
+      used = steps = 0
+      for tokens in usage:
+          if steps == max_steps or used >= max_tokens:
+              break
+          steps += 1
+          used += tokens
+      print(steps, used)
+    answer: "3 1350"
+    explanation: >-
+      The third call starts with 750 tokens used, under the budget, and takes the total to 1,350,
+      so the run stops before the fourth. A call's usage is known only once it returns, so a
+      budget checked between calls can be passed by up to one call.
+    resources: [anthropic-building-agents, openai-agents-guide]
+    topic: t11-agents
+    course: true
+
+  - id: ai-r142
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      An agent's search tool returns an empty string when nothing matches, and runs often repeat
+      the same search until they hit the step limit. What change is most likely to help?
+    choices:
+      - Raise the step limit, giving the agent more room to retry
+      - Set the temperature to 0 for steadier, more careful tool calls
+      - Remove the search tool and let the model answer from what it knows
+      - Return a message saying nothing matched and suggesting broader terms
+    answer: Return a message saying nothing matched and suggesting broader terms
+    explanation: >-
+      An empty result gives the model nothing to act on, so it tries the same thing again. A
+      result that says what happened and what to try next gives it a way forward. In the ReAct
+      paper's error analysis on HotpotQA, searches that returned nothing useful caused 23% of the
+      failures. A higher limit only makes the loop cost more.
+    resources: [anthropic-writing-tools, anthropic-building-agents]
+    topic: t11-agents
+    course: true
+
+  - id: ai-r143
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      Your agent checks its token budget before each model call, yet some runs end far over it.
+      Which change bounds how far a run can go over?
+    choices:
+      - Check the budget after running each step's tools instead of before the call
+      - Count only output tokens, since input tokens are often cached and cost much less
+      - Cap each call's output, and stop when the rest can't cover one more request
+      - Lower the step limit, since fewer steps always keep a run under its budget
+    answer: Cap each call's output, and stop when the rest can't cover one more request
+    explanation: >-
+      A call's usage is known only after it returns, and each call resends the growing
+      conversation. But the next call can be bounded in advance: count its input before sending
+      it, and cap its output with the API's output limit. Stopping when the budget left can't
+      cover both keeps runs within budget, give or take the accuracy of your token count.
+    resources: [openai-agents-guide, book-ai-engineering]
+    topic: t11-agents
+    course: true
+
+  - id: ai-r144
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      The CoALA framework splits an agent's long-term memory into three kinds. Which kind holds
+      its experience from earlier steps and runs, such as what worked on a similar task?
+    answer: episodic memory
+    accept:
+      - episodic
+      - episodic memories
+      - an episodic memory
+    explanation: >-
+      Semantic memory holds knowledge about the world and the agent itself, and procedural memory
+      is how to act, held in the model's weights and the agent's code. Episodic memories are often
+      saved summaries of past runs that the agent can search, and like any stored data they need
+      rules for what is kept and when it expires.
+    resources: [lilian-weng-agents, book-ai-engineering]
+    topic: t11-agents
+    course: true
+
+  - id: ai-r145
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      A model critiques and revises its own answer in a loop. In which setup is that loop most
+      likely to improve the answer?
+    choices:
+      - When the model rereads its answer, with nothing else to go on
+      - When each round can see a real signal, such as failing tests
+      - When the critique runs at a much higher temperature than the draft
+      - When the loop runs ten rounds or more, whatever the critique says
+    answer: When each round can see a real signal, such as failing tests
+    explanation: >-
+      Without outside feedback, models often fail to fix their own reasoning and sometimes make it
+      worse (Huang et al., 2023). Reflection pays off when each round sees evidence, such as a
+      failing test, a tool error or a validator's message, as in Reflexion's coding results.
+    resources: [anthropic-building-agents, lilian-weng-agents]
+    topic: t11-agents
+    course: true
+
+  - id: ai-r146
+    track: ai-engineering
+    level: easy
+    type: output
+    question: >-
+      Each step of an agent's run succeeds 95% of the time, independently of the others. This
+      prints the chance that a whole run of 1, 10 and 20 steps succeeds. What does it print?
+    code: |
+      print([round(0.95 ** n, 2) for n in (1, 10, 20)])
+    answer: "[0.95, 0.6, 0.36]"
+    explanation: >-
+      Every step must succeed, so the chances multiply: a 10-step run succeeds only about 60% of
+      the time. Real steps aren't independent, and agents can recover from a bad result, but the
+      arithmetic is why fewer, more capable steps and checks along the way pay off.
+    resources: [anthropic-building-agents, book-ai-engineering]
+    topic: t11-agents
+    course: true
+
+  - id: ai-r147
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      To save context, an agent's harness clears an old tool result. What usually stays in the
+      conversation in its place?
+    choices:
+      - The tool's raw output, moved to the end of the conversation
+      - A summary of every earlier turn, written by a smaller model
+      - The call that asked for it, with a stub for its output
+      - Nothing at all, with the call and its output both deleted
+    answer: The call that asked for it, with a stub for its output
+    explanation: >-
+      Keeping the call tells the model what it did, and the stub tells it the output was removed,
+      so it can call the tool again if it needs the details. No model call is needed, which is
+      why clearing comes before compaction. Moving the output saves nothing, a summary of every
+      turn is compaction, and deleting both halves loses the record of what the agent did.
+    resources: [anthropic-context-engineering, openhands-condenser]
+    topic: t12-agent-harnesses
+    course: true
+
+  - id: ai-r148
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      Why does a harness clear or compact an agent's context in large batches once a threshold is
+      passed, rather than a little on every step?
+    choices:
+      - Providers charge a fixed fee each time a history is edited
+      - Each change to an early message makes all that follows a cache miss
+      - Models refuse a request whose history differs from the last one
+      - Counting tokens is too slow to do before every single model call
+    answer: Each change to an early message makes all that follows a cache miss
+    explanation: >-
+      Prompt caching reuses work only for a prefix that is exactly the same as before (topic 1).
+      Clearing a result near the start changes that prefix, so the next request pays the full
+      price for everything after it. One large clean-up pays that once; a small one on every step
+      pays it every time. As of December 2026, Anthropic's context editing has a clear_at_least
+      setting for this trade-off.
+    resources: [anthropic-context-engineering, openai-compaction]
+    topic: t12-agent-harnesses
+    course: true
+
+  - id: ai-r149
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      A harness starts three sub-agents at once, each fixing a different, unrelated bug in the
+      same repository. Each reports its tests passing, yet some of their edits are missing at the
+      end and the full suite fails. Which change fixes this and keeps them running in parallel?
+    choices:
+      - Give each sub-agent its own copy of the code, such as a Git worktree
+      - Give each one the main agent's full context, so all three share the plan
+      - Have each return its whole transcript, not only its short report
+      - Run them one after another, so each sees the edits made before it
+    answer: Give each sub-agent its own copy of the code, such as a Git worktree
+    explanation: >-
+      Agents editing one copy of the code at once can undo each other's work, whatever each of
+      them knows; OpenAI's Codex docs warn of these conflicts. A separate checkout for each
+      sub-agent, such as a Git worktree on its own branch, keeps their edits apart until you
+      merge them. Running them in turn also avoids the clash but gives up the parallel work, and
+      more context or longer reports don't stop the overwrites.
+    resources: [anthropic-multi-agent, openai-agents-sdk]
+    topic: t12-agent-harnesses
+    course: true
+
+  - id: ai-r150
+    track: ai-engineering
+    level: medium
+    type: output
+    question: >-
+      A harness keeps the last three messages and moves the cut back so that no kept result loses
+      its call. What does this print?
+    code: |
+      messages = ["system", "user", "call", "result", "call", "result",
+                  "result", "assistant", "user"]
+      start = len(messages) - 3
+      while messages[start] == "result":
+          start -= 1
+      print(start, messages[start:])
+    answer: "4 ['call', 'result', 'result', 'assistant', 'user']"
+    explanation: >-
+      The last three messages start at index 6, a result. The loop steps back past both results
+      of the second call to index 4, the message that made those calls, so five messages are kept
+      and the call travels with its results. Stopping one step back, at index 5, would still
+      leave a result without its call.
+    resources: [anthropic-context-engineering, openai-compaction]
+    topic: t12-agent-harnesses
+    course: true
+
+  - id: ai-r151
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      What is the usual name for a second agent that a main agent starts with a fresh context of
+      its own to do one self-contained job, and that returns only its report?
+    answer: sub-agent
+    accept:
+      - subagent
+      - sub agent
+      - a sub-agent
+      - a subagent
+      - sub-agents
+      - subagents
+    explanation: >-
+      The sub-agent's searching and reading stay in its own context; the main agent sees one tool
+      call and one result. That keeps the main context clean and lets the sub-agent have narrower
+      tools, at the cost of more tokens in total and detail lost at both hand-offs.
+    resources: [anthropic-multi-agent, openai-agents-sdk]
+    topic: t12-agent-harnesses
+    course: true
+
+  - id: ai-r152
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: Which job is a sub-agent least likely to help with?
+    choices:
+      - Searching a large codebase for every place a function is used
+      - Comparing three libraries, each looked into on its own
+      - Reviewing a finished change with a context that didn't write it
+      - One change that edits many tightly linked files together
+    answer: One change that edits many tightly linked files together
+    explanation: >-
+      A sub-agent knows only its brief and returns only a report, so work whose parts depend on
+      each other, and on shared context, suffers at every hand-off. Anthropic notes that such
+      work suits several agents poorly and that most coding tasks offer less parallel work than
+      research. Searching, independent comparisons and a fresh review are where a separate
+      context pays off.
+    resources: [anthropic-multi-agent, openai-agents-sdk]
+    topic: t12-agent-harnesses
+    course: true
+
+  - id: ai-r153
+    track: ai-engineering
+    level: hard
+    type: output
+    question: >-
+      A harness runs shell commands without asking when they match an allow pattern. What does
+      this print?
+    code: |
+      from fnmatch import fnmatchcase
+
+      ALLOW = ["git status*", "pytest*"]
+      commands = ["git status", "git status; rm -rf ~", "pytest -q"]
+      print([any(fnmatchcase(c, rule) for rule in ALLOW) for c in commands])
+    answer: "[True, True, True]"
+    explanation: >-
+      The * in "git status*" matches any text, including "; rm -rf ~", so a chained command
+      passes as if it were git status. A harness must split chains, pipes and substitutions and
+      check each part, or simply ask about any command that contains them, and even then text
+      rules are a convenience: a sandbox is what limits the damage.
+    resources: [anthropic-sandboxing, codex-sandboxing]
+    topic: t12-agent-harnesses
+    course: true
+
+  - id: ai-r154
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      Your coding agent must never report a task done while the tests fail. Where is that rule
+      enforced most reliably?
+    choices:
+      - A line in the system prompt telling it to run the tests first
+      - A note in AGENTS.md asking the agent to keep the tests green
+      - A stop hook that runs the tests and returns failures to the model
+      - A larger model, which is less likely to forget to run them
+    answer: A stop hook that runs the tests and returns failures to the model
+    explanation: >-
+      Instructions in a prompt or an instruction file are requests the model may forget or
+      ignore, and a bigger model only makes that rarer. A hook is the harness's own code: it runs
+      every time the agent tries to finish, and its result goes back to the model as the reason
+      to carry on.
+    resources: [claude-code-hooks, google-adk]
+    topic: t12-agent-harnesses
+    course: true
+
+  - id: ai-r155
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      An agent's commands run in a sandbox that lets them write only inside the project folder,
+      with the network left open. Which risk does that leave?
+    choices:
+      - It can overwrite files in your home folder, outside the project
+      - It can no longer run tests, since they need to write files
+      - It can edit the sandbox's own settings kept in your home folder
+      - It can be fooled into sending files it can read to a server
+    answer: It can be fooled into sending files it can read to a server
+    explanation: >-
+      The file wall stops writes outside the project, but reading is often allowed, and an open
+      network gives an injected instruction a way to send what it reads elsewhere. That is the
+      third part of the lethal trifecta, which is why a sandbox needs a network wall as well as a
+      file wall.
+    resources: [anthropic-sandboxing, willison-lethal-trifecta]
+    topic: t12-agent-harnesses
+    course: true
+
+  - id: ai-r156
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      A tools/call asks get_forecast for date "31/12/2026", but the tool's schema wants dates
+      like 2026-12-31. Under MCP's 2026-07-28 specification, how should the server reply?
+    choices:
+      - A JSON-RPC error -32602 (invalid params) for breaking the schema
+      - A JSON-RPC error with code -32603, since the tool itself failed
+      - A result with isError true, so that the model resends a valid date
+      - No response at all, so that the client times out and tries again
+    answer: A result with isError true, so that the model resends a valid date
+    explanation: >-
+      Since the 2025-11-25 revision, input validation errors such as a wrong format or a value
+      out of range are tool execution errors: a normal result the host shows the model, which
+      can fix the call. Revisions up to 2025-06-18 listed invalid arguments as a protocol
+      error. JSON-RPC errors are for requests the server can't process, such as an unknown
+      tool.
+    resources: [mcp-spec]
+    topic: t13-skills-mcp
+    course: true
+
+  - id: ai-r157
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      In JSON-RPC 2.0, which MCP uses, what does the receiver send back in reply to a
+      notification, a message with no id?
+    answer: nothing
+    accept:
+      - no response
+      - no reply
+      - none
+      - nothing at all
+      - it sends nothing
+      - no message
+      - no response at all
+      - nothing is sent
+      - no answer
+    explanation: >-
+      The receiver must not reply to a notification, not even with an error, so the sender
+      can't learn whether it was handled. Use a request when you need an answer.
+    resources: [jsonrpc-spec]
+    topic: t13-skills-mcp
+    course: true
+
+  - id: ai-r158
+    track: ai-engineering
+    level: medium
+    type: output
+    question: >-
+      A host has 40 skills. Each has about 100 tokens of name and description and 3,000 tokens
+      of instructions. What does this print?
+    code: |
+      skills, meta, body = 40, 100, 3_000
+      all_bodies = skills * (meta + body)
+      catalog = skills * meta
+      one_task = catalog + 2 * body  # a task that opens two skills
+      print(catalog, all_bodies, one_task)
+    answer: "4000 124000 10000"
+    explanation: >-
+      Loading every skill up front would cost 124,000 tokens on every request. The catalog
+      costs 4,000, and a task that opens two skills pays 10,000. The saving holds only if the
+      descriptions are good enough for the right skill to be chosen.
+    resources: [agent-skills-spec, anthropic-agent-skills]
+    topic: t13-skills-mcp
+    course: true
+
+  - id: ai-r159
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      Under MCP's 2026-07-28 revision, how does a server learn which protocol version a client
+      speaks?
+    choices:
+      - From an initialize request that the client sends once per connection
+      - From the Mcp-Session-Id header set when the session began
+      - From params._meta, since every request carries the version there
+      - From the server's own default, since versions are no longer negotiated
+    answer: From params._meta, since every request carries the version there
+    explanation: >-
+      2026-07-28 removed the initialize handshake and protocol sessions, so any server
+      instance can answer any request. A server that can't speak the version returns error
+      -32022 listing the versions it can. Revisions up to 2025-11-25 used the handshake, and
+      older SDKs and servers still do.
+    resources: [mcp-spec]
+    topic: t13-skills-mcp
+    course: true
+
+  - id: ai-r160
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      Which MCP primitive is user-controlled, often offered in the host as a slash command?
+    choices:
+      - Tools
+      - Resources
+      - Sampling
+      - Prompts
+    answer: Prompts
+    explanation: >-
+      Prompts are templates the user picks. Tools are called when the model decides, resources
+      are data the application chooses to load, and sampling is a deprecated client feature
+      that lets a server ask the host's model for a completion.
+    resources: [mcp-spec]
+    topic: t13-skills-mcp
+    course: true
+
+  - id: ai-r161
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      A session connects a notes server, a web search server and an email server with a send
+      tool. Which change still prevents a leak of notes if a web page fools the model?
+    choices:
+      - Add a system prompt line telling the model to distrust the web
+      - Keep the notes server out of any session that also reads the web
+      - Remove the send tool, so no server can carry the notes away
+      - Trust the send tool's destructiveHint annotation to make the host ask first
+    answer: Keep the notes server out of any session that also reads the web
+    explanation: >-
+      Private data, untrusted content and a way out make the lethal trifecta. Removing the
+      send tool isn't enough: a fooled model can put notes into a search query or a URL it
+      fetches, so the search server is a way out too. Keeping the private data away from the
+      web holds whatever the channels are. A prompt line only lowers the odds, and an
+      annotation is the server's own claim, which the host must not rely on.
+    resources: [willison-lethal-trifecta, mcp-security]
+    topic: t13-skills-mcp
+    course: true
+
+  - id: ai-r162
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      An MCP server on the stdio transport needs to write debug logs. Which stream should they
+      go to?
+    answer: stderr
+    accept:
+      - standard error
+      - sys.stderr
+      - the standard error stream
+      - standard error stream
+      - stderr stream
+      - to stderr
+      - the stderr stream
+      - std err
+    explanation: >-
+      stdout carries only MCP messages, one JSON-RPC message per line, so a stray print there
+      corrupts the stream. The client may show, keep or ignore stderr.
+    resources: [mcp-spec]
+    topic: t13-skills-mcp
+    course: true
+
+  - id: ai-r163
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: >-
+      In the Agent Skills format's progressive disclosure, what does a host load into the
+      model's context at startup for each installed skill?
+    choices:
+      - Its name and description, from the frontmatter
+      - The whole SKILL.md file, so the model knows every step
+      - Its scripts, so the model can read their code before running them
+      - Nothing, until the user names the skill in a request
+    answer: Its name and description, from the frontmatter
+    explanation: >-
+      About a hundred tokens per skill tell the model what each skill is for. The full
+      instructions load when a task matches, and scripts can run without being read. Some
+      products list even less: as of December 2026, Codex CLI lists names and locations by
+      default.
+    resources: [agent-skills-spec, openai-skills]
+    topic: t13-skills-mcp
+    course: true
+
+  - id: ai-r164
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      An MCP server runs on a developer's laptop over Streamable HTTP. Why must it check the
+      Origin header of each request?
+    choices:
+      - To learn which protocol version the client speaks
+      - To send each request to the session the client opened at the start
+      - To pick a JSON reply or a stream of server-sent events
+      - To stop web pages from reaching it through DNS rebinding
+    answer: To stop web pages from reaching it through DNS rebinding
+    explanation: >-
+      A malicious page can point a domain it controls at 127.0.0.1 and send requests from the
+      user's browser. The specification requires checking Origin and answering 403 to a bad
+      one, and recommends listening on 127.0.0.1 only. The version travels in its own header
+      and in _meta, and 2026-07-28 has no sessions.
+    resources: [mcp-spec, mcp-security]
+    topic: t13-skills-mcp
+    course: true
+
+  - id: ai-r165
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      An LLM judge rates answers written by its own model above answers from other models that
+      human raters find just as good. What is this bias called?
+    answer: self-preference bias
+    accept:
+      - self-preference
+      - self preference
+      - self preference bias
+      - self-enhancement bias
+      - self-enhancement
+      - self-bias
+      - self bias
+      - self-favouring bias
+      - self-favoring bias
+    explanation: >-
+      Zheng et al. (2023) saw signs of it, which they called self-enhancement, and Panickssery et
+      al. (2024) found it grows with how well a model recognises its own text. Grade with a
+      different model, ideally from another family, and check the judge against your own labels.
+    resources: [hamel-evals-faq, book-ai-engineering]
+    topic: t14-evals-llmops
+    course: true
+
+  - id: ai-r166
+    track: ai-engineering
+    level: easy
+    type: multiple_choice
+    question: Which of these can a unit test with a fake model check reliably?
+    choices:
+      - That replies stay accurate when the provider updates its model
+      - That your judge model agrees with your own labels on new outputs
+      - That real users find the new prompt's replies more helpful
+      - That a reply cut off at the token limit is rejected, not used
+    answer: That a reply cut off at the token limit is rejected, not used
+    explanation: >-
+      A fake returns whatever reply you script, so it can drive your code down every path, a
+      cut-off reply included, quickly and the same way on every run. Whether the answers are any
+      good is a question for evals against a real model.
+    resources: [hamel-evals-faq]
+    topic: t14-evals-llmops
+    course: true
+
+  - id: ai-r167
+    track: ai-engineering
+    level: medium
+    type: output
+    question: A judge compares answers A and B twice, once in each order. What does this print?
+    code: |
+      def judge(first, second):
+          return "first"  # it always prefers whatever it reads first
+
+
+      one = judge("A", "B")
+      two = judge("B", "A")
+      if (one, two) == ("first", "second"):
+          print("A wins")
+      elif (one, two) == ("second", "first"):
+          print("B wins")
+      else:
+          print("tie")
+    answer: "tie"
+    explanation: >-
+      The verdict followed the position, not the answer: position bias. Counting a win only when
+      the same answer wins in both orders, and a tie otherwise, as Zheng et al. (2023) do, means a
+      judge that always picks the first answer produces no wins at all.
+    resources: [hamel-evals-faq, book-ai-engineering]
+    topic: t14-evals-llmops
+    course: true
+
+  - id: ai-r168
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      After a prompt change, your eval's overall pass rate is 88%, the same as before. What should
+      you look at before you ship it?
+    choices:
+      - Whether the new prompt's replies are shorter than before
+      - The pass rate of each tag, compared with the last accepted run
+      - Nothing more, since an equal rate means nothing got worse
+      - Only the cases that failed in both runs, the real problems
+    answer: The pass rate of each tag, compared with the last accepted run
+    explanation: >-
+      An unchanged average can hide one slice getting worse while another improves, so a gate
+      compares each tag with the baseline. Shorter replies say nothing about quality, and cases
+      that fail in both runs say nothing about which version is better.
+    resources: [hamel-evals-faq, openai-eval-best-practices]
+    topic: t14-evals-llmops
+    course: true
+
+  - id: ai-r169
+    track: ai-engineering
+    level: medium
+    type: output
+    question: A case passes 75% of the time, and each try is independent. What does this print?
+    code: |
+      p, k = 0.75, 3
+      print(round(p ** k, 2), round(1 - (1 - p) ** k, 2))
+    answer: "0.42 0.98"
+    explanation: >-
+      The first number is pass^3, the chance that all three tries pass; the second is pass@3, the
+      chance that at least one does. The power is the same as for an agent's steps that must all
+      succeed, but these are separate tries at one whole case, like a user asking three times:
+      pass@k suits a tool where one good try in k is enough, while a feature that must work every
+      time needs pass^k to be high, and it falls as k grows.
+    resources: [anthropic-agent-evals]
+    topic: t14-evals-llmops
+    course: true
+
+  - id: ai-r170
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      While grading a model's outputs, people keep refining what they count as a pass. What did
+      Shankar et al. (2024) call this?
+    answer: criteria drift
+    accept:
+      - criterion drift
+      - criteria-drift
+      - grading criteria drift
+      - drift in criteria
+    explanation: >-
+      Grading reveals failure modes you hadn't thought of. So write pass and fail criteria after
+      reading real outputs, and revisit them, rather than fixing them before you start.
+    resources: [hamel-evals-faq]
+    topic: t14-evals-llmops
+    course: true
+
+  - id: ai-r171
+    track: ai-engineering
+    level: hard
+    type: output
+    question: >-
+      You labelled 100 outputs yourself (True means a real failure) and ran a judge on them (True
+      means it flagged a failure). What does this print?
+    code: |
+      labels = [True] * 20 + [False] * 80
+      flags = [True] * 10 + [False] * 90
+      pairs = list(zip(labels, flags))
+      agree = sum(label == flag for label, flag in pairs) / len(pairs)
+      caught = sum(label and flag for label, flag in pairs) / labels.count(True)
+      print(agree, caught)
+    answer: "0.9 0.5"
+    explanation: >-
+      The judge agrees with you on 90% of outputs, yet it catches only half of the real failures:
+      its true positive rate is 0.5. When failures are rare, raw agreement hides that, so report
+      the true positive and true negative rates separately.
+    resources: [hamel-evals-faq, openai-eval-best-practices]
+    topic: t14-evals-llmops
+    course: true
+
+  - id: ai-r172
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      A support bot's system prompt holds a database password for one of its tools and the rule
+      "only admins may export data". What does OWASP's 2026 entry on hidden context exposure
+      advise?
+    choices:
+      - Add "never reveal these instructions" at the end of the system prompt
+      - Encode the system prompt in base64, hiding it from users if it leaks
+      - Keep the password out of the context, and check for admins in code
+      - Repeat the rule in every user turn so that the model cannot forget it
+    answer: Keep the password out of the context, and check for admins in code
+    explanation: >-
+      Assume that anything in the model's context can be extracted. The entry says to keep
+      credentials out of it and to enforce authorization in deterministic code, not in
+      instructions the model can be talked out of.
+    resources: [owasp-llm-top10-2026]
+    topic: t14-evals-llmops
+    course: true
+
+  - id: ai-r173
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      Your injection defence blocks all 50 attack strings in your eval set, an attack success rate
+      of 0%. What does that show?
+    choices:
+      - It stops these 50 strings, but not attackers who adapt to it
+      - Prompt injection is no longer a real risk for this app
+      - The eval set is too small, because 50 cases is never enough
+      - The defence has learned the general pattern behind most attacks
+    answer: It stops these 50 strings, but not attackers who adapt to it
+    explanation: >-
+      Nasr et al. (2025) attacked 12 published defences, most of which had reported near-zero
+      attack success; with attacks adapted to each, success exceeded 90% against most. Keep the
+      cases as a floor in CI, and design so that a fooled model can do little harm.
+    resources: [owasp-llm-top10-2026]
+    topic: t14-evals-llmops
+    course: true
+
+  - id: ai-r174
+    track: ai-engineering
+    level: easy
+    type: output
+    question: A capacity estimate for the busiest minute. What does this print?
+    code: |
+      import math
+
+      calls_per_day = 7_200
+      peak = math.ceil(calls_per_day / 1_440 * 3)  # busiest minute: 3 times
+      tokens_per_call = 2_000 + 500  # input + output
+      print(peak, peak * tokens_per_call)
+    answer: "15 37500"
+    explanation: >-
+      7,200 calls a day is 5 a minute on average; the busiest minute runs at three times that, so
+      15 calls and 37,500 tokens. Those are the numbers to compare with your requests-per-minute
+      and tokens-per-minute limits, not the daily average. Check, too, which tokens each
+      provider counts against its token limit.
+    resources: [book-ai-engineering]
+    topic: t15-system-design
+    course: true
+
+  - id: ai-r175
+    track: ai-engineering
+    level: medium
+    type: output
+    question: Each user question goes through a small workflow. What does this print?
+    code: |
+      questions_per_day = 2_000
+      calls = [  # (input, output) tokens of each model call for one question
+          (300, 10),  # route the question with a small model
+          (6_000, 400),  # answer it from retrieved passages
+          (1_000, 50),  # check the answer against its sources
+      ]
+      tokens = sum(i + o for i, o in calls)
+      print(questions_per_day * len(calls), tokens)
+    answer: "6000 7760"
+    explanation: >-
+      Capacity and cost follow model calls, not user actions: 2,000 questions make 6,000 calls,
+      and each question uses 7,760 tokens across its three calls. A rate limit sees three times
+      the requests the product team counts, and the latency of the three calls adds up because
+      each waits for the one before.
+    resources: [book-ai-engineering]
+    topic: t15-system-design
+    course: true
+
+  - id: ai-r176
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      Your busiest minute needs about three times your provider's tokens-per-minute limit. A
+      teammate suggests spreading the requests over three API keys in the same project. What
+      happens?
+    choices:
+      - Each key brings a limit of its own, so the peak now fits
+      - The keys share the project's limit, so the peak still won't fit
+      - The provider merges the three keys into a higher usage tier
+      - Only requests are shared; each key gets its own token limit
+    answer: The keys share the project's limit, so the peak still won't fit
+    explanation: >-
+      Limits belong to the account, not the key: as of December 2026, OpenAI applies its model
+      limits to organisations and projects, Anthropic to the organisation and the Gemini API to
+      the project. A higher tier or a limit increase, reserved capacity, a queue, a batch API or
+      a second provider can help; more keys can't.
+    resources: [openai-rate-limits, anthropic-rate-limits, gemini-rate-limits]
+    topic: t15-system-design
+    course: true
+
+  - id: ai-r177
+    track: ai-engineering
+    level: medium
+    type: multiple_choice
+    question: >-
+      A help bot adds a semantic cache: when a new question's embedding is close enough to an
+      earlier one's, it returns the stored answer instead of calling the model. What is the main
+      new risk?
+    choices:
+      - It stops the provider's prompt cache from serving the shared system prompt
+      - Each hit still pays for the output tokens of the answer it returns
+      - Each lookup adds about as much delay as the model call it replaces
+      - A question that only sounds like an earlier one gets that one's answer
+    answer: A question that only sounds like an earlier one gets that one's answer
+    explanation: >-
+      A question about version 3 of a product can sit close to one about version 2 and get the
+      older steps. The two caches work at different layers, so the prompt cache keeps working;
+      a hit generates no output tokens; and an embedding lookup is far quicker than generating a
+      reply. Tune the threshold on real questions, and keep the cache to answers that don't
+      depend on who asks.
+    resources: [book-ai-engineering]
+    topic: t15-system-design
+    course: true
+
+  - id: ai-r178
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      To answer a question, an agent makes about eight model calls, each needing the reply of the
+      one before, and each call takes 2 to 4 seconds. The product manager wants the first words
+      on screen within 2 seconds. What is the sound response?
+    choices:
+      - Stream the last call's reply, which puts the first words up within 2 seconds
+      - Raise the rate limit, and none of the eight calls will wait in a queue
+      - Show progress at once, and shorten the chain or run it as a job
+      - Turn on prompt caching, which removes the time spent generating output
+    answer: Show progress at once, and shorten the chain or run it as a job
+    explanation: >-
+      Streaming only helps the last call; the seven before it still run first, taking 14 seconds
+      or more. A higher rate limit removes waits for capacity, not the time each call takes, and
+      caching cuts input processing, not generation. Either the experience changes (visible
+      progress, a job that reports back) or the design does (fewer calls, a workflow, smaller
+      models for the middle steps).
+    resources: [book-ai-engineering]
+    topic: t15-system-design
+    course: true
+
+  - id: ai-r179
+    track: ai-engineering
+    level: hard
+    type: multiple_choice
+    question: >-
+      Your app will fail over from provider A's model to a different model at provider B during
+      an outage. Which check matters most before you rely on that fallback?
+    choices:
+      - That B's model scores well enough on your eval set with its own prompt
+      - That B's list price per million tokens is no higher than the main model's
+      - That B's 95th-percentile time to first token is as low as A's today
+      - That B's context window is at least as large as the main model's window
+    answer: That B's model scores well enough on your eval set with its own prompt
+    explanation: >-
+      All four are worth knowing, but a fallback that is cheaper, faster or roomier is no use if
+      its answers are wrong. A prompt tuned for one model can behave differently on another, and
+      tool-call formats and token counts don't carry over between different models, so keep a
+      prompt per model and run your evaluation set on the fallback before you need it. Check its
+      data terms and region too.
+    resources: [book-ai-engineering]
+    topic: t15-system-design
+    course: true
+
+  - id: ai-r180
+    track: ai-engineering
+    level: easy
+    type: short
+    question: >-
+      A client stops calling a provider that keeps failing, sends traffic to a fallback for a
+      while, then lets a trial request through to see whether the provider has recovered. What
+      is this pattern called?
+    answer: circuit breaker
+    accept:
+      - a circuit breaker
+      - circuit breakers
+      - circuit-breaker
+      - circuit breaking
+      - circuit breaker pattern
+      - the circuit breaker pattern
+      - a circuit breaker pattern
+      - circuit-breaker pattern
+      - the circuit-breaker pattern
+    explanation: >-
+      Like its electrical namesake, the breaker "opens" after too many failures, so callers fail
+      fast or fall back instead of piling onto a struggling service, then "half-opens" to test
+      recovery and closes again after a success. It decides when to switch; retries with backoff
+      handle the brief errors before it.
+    resources: [sre-cascading-failures]
+    topic: t15-system-design
+    course: true
+
+  - id: ai-r181
+    track: ai-engineering
+    level: medium
+    type: short
+    question: >-
+      A chat must show its first words within 2 seconds, so the team gives each step a share:
+      100 ms for checks, 150 ms for search, 900 ms to the first token, and so on. What is this
+      split called?
+    answer: latency budget
+    accept:
+      - a latency budget
+      - latency budgets
+      - the latency budget
+      - latency budgeting
+    explanation: >-
+      A latency budget turns one target into a number per step, so you can see which step breaks
+      it and change the shape of the request (parallel steps, fewer model calls in a row, less
+      input) before tuning any one part. Plan it for the 95th percentile, not the median.
+    resources: [book-ai-engineering]
+    topic: t15-system-design
+    course: true

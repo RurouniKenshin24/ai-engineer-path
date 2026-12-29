@@ -1,0 +1,9 @@
+id: ai-07-training-set
+title: Training set
+track: ai
+pattern: cleaning, deduplicating and splitting data
+level: medium
+est_minutes: 25
+language: python
+tags: [fine-tuning, jsonl, data-cleaning, unicode, random]
+resources: [hf-llm-course-sft, trl-sft-docs]

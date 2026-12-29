@@ -1,0 +1,82 @@
+id: s10-notification-system
+order: 10
+title: Notification system
+summary: One notification service for 20 teams, from lanes that keep codes ahead of campaigns, intake and dedupe keys, claims and leases, retries and dead letters to preferences, consent, quiet hours, caps, templates and failover between providers and channels.
+est_minutes: 75
+checked: 2026-12-28
+prerequisites:
+  [s01-estimates-and-scaling, s02-storing-data, s03-caching-and-queues,
+   s04-consistency-and-reliability, s06-rate-limiter-service, s07-chat-app]
+prepare: [aws-idempotent-apis, builders-timeouts-retries]
+resources:
+  [apns-sending-notifications, apns-handling-responses, fcm-error-codes, fcm-manage-tokens,
+   fcm-message-fields, fcm-message-types, fcm-throttling-quotas, gmail-bulk-senders,
+   yahoo-sender-practices, rfc8058, ses-suppression-list, ses-ip-warming,
+   twilio-sms-segments, twilio-error-21610, twilio-a2p-10dlc, resend-idempotency-keys,
+   eprivacy-directive, can-spam-act, postgres-partitioning, aws-transactional-outbox,
+   aws-backoff-jitter, fowler-circuit-breaker, book-sdi, iana-time-zones]
+project:
+  title: A notification service you have tried to break
+  brief: >-
+    Build a small notification service. Its API accepts a notification with an idempotency
+    key and an optional dedupe key, and writes it with an outbox row to PostgreSQL or SQLite.
+    Senders take deliveries from two lanes, critical and bulk, on a queue such as RabbitMQ,
+    Redis Streams or SQS. Write the providers yourself as small HTTP stubs you control: two
+    SMS stubs and a push stub that can answer slowly, fail with 503, or accept messages and
+    never send a delivery receipt. First, send 20,000 notifications, each request sent twice
+    and a fifth of them sent again under another team's key for the same event, and count
+    what reaches the stubs. Next, kill senders at random during a run and count duplicates
+    and losses, before and after adding claims with leases. Then run a campaign of 50,000
+    messages while sending a code every 100 ms, and record the codes' 99th-percentile time to
+    a stub with one shared lane and with two. Finally, make SMS stub A hang for two minutes
+    and measure how long codes take, how many duplicates the unknown attempts produce, and
+    when the breaker opens. Finish with a one-page note: the duplicates and losses at each
+    step, the codes' latency with and without lanes, and the failover timeline.
+  skills:
+    - making intake and sending idempotent, and proving it under retries and crashes
+    - isolating urgent traffic from bulk traffic, and measuring what that buys
+    - sorting provider errors into retry, clean-up and dead letter
+    - failing over between providers on timeouts, open breakers and missing receipts
+  stretch:
+    - Add the cap of 2 offers in 24 hours as a sliding-window log with a versioned write, run
+      two planners against the same customers, kill one in the middle of a write, and check
+      that no customer ever receives a third offer.
+    - Add quiet hours with real time zones, hold offers planned at night, and check that
+      every one is released between 08:00 and 09:00 local time, including on the night the
+      clocks change in Europe or North America.
+    - Send real pushes to an Android emulator through FCM, turn its network off, send five
+      data messages with one collapse key and five without, and compare what arrives when it
+      reconnects.
+    - Send email to a local catcher such as Mailpit with List-Unsubscribe and
+      List-Unsubscribe-Post headers, make the one-click request write a consent event, and
+      measure how soon it stops an offer already queued.
+design_prompts:
+  - id: dp-s10-notification-system
+    prompt: >-
+      A notification service shared by about 20 product teams of a travel company in Europe
+      and North America. Teams send sign-in codes, booking confirmations, gate and platform
+      changes, check-in reminders, price alerts and offers by push (APNs and FCM), email and
+      SMS, with two email providers and two SMS providers. There are 30 million customers:
+      all have an email address, 9 million a verified mobile number, and 14 million use the
+      app on about 20 million devices. An ordinary day brings 20 million pushes, 8 million
+      emails and 900,000 texts, two thirds of them sign-in codes, and the busiest hour runs at
+      3 times the average. A campaign of up to 10 million messages runs over 2 hours, at most
+      once a day, and a storm can mean alerting 100,000 travellers within 5 minutes, by push
+      or text and by email. A text costs about 3 cents. Codes and disruption alerts must
+      reach a provider within 10 seconds at the 99th percentile, even during a campaign.
+      Every accepted notification must end in a recorded outcome, within 2 minutes for codes
+      and alerts, and a failure must page someone. Neither teams' retries nor the service's
+      own may make a customer receive a notification twice. Customers choose per kind of
+      message and per channel; an opt-out applies within a minute to anything not yet sent;
+      offers and price alerts never arrive between 21:00 and 08:00 local time, nor more than
+      2 in 24 hours. Codes and alerts must keep flowing when any one provider fails, and
+      support must see 90 days of every customer's notifications.
+    checklist:
+      - Keeps codes and alerts apart from campaigns, in their own queues and workers, and shows the 10 seconds holding during a campaign, a provider outage and a database failover
+      - Handles each channel's rules, such as token clean-up for push, bounces and complaints for email, and segments, cost and STOP replies for SMS
+      - Versions templates per channel and locale, and says when a message is rendered and what fixes its version
+      - Stops duplicates with a key per request and a key per event, says how long each is kept, and claims each send so a redelivery isn't sent twice
+      - Sorts provider errors into retry, clean-up and dead letter, gives a retry schedule per priority, says what happens when an outcome is unknown, and has a backstop for work a queue loses
+      - Keeps preferences and consent per category and channel, applies quiet hours in the customer's time zone, rechecks both at send, and says how soon an opt-out stops queued messages and what that rests on
+      - Enforces the 2-in-24-hours cap across channels with a named algorithm and an atomic step taken at send time, says what a capped message becomes, and adds a safety cap against a looping sender
+      - Fails over between providers, and to another channel for push, saying how failure is detected and how opt-outs and sender numbers stay valid on the standby

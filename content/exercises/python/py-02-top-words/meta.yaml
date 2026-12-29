@@ -1,0 +1,9 @@
+id: py-02-top-words
+title: Most common words
+track: python
+pattern: Counter, sorting with keys
+level: easy
+est_minutes: 10
+language: python
+tags: [counter, sorting, regex, strings]
+resources: [python-docs-tutorial]

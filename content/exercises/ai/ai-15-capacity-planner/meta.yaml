@@ -1,0 +1,9 @@
+id: ai-15-capacity-planner
+title: Capacity planner
+track: ai
+pattern: back-of-the-envelope cost and rate limit arithmetic
+level: easy
+est_minutes: 15
+language: python
+tags: [system-design, cost, rate-limits, caching, capacity]
+resources: [openai-rate-limits, anthropic-rate-limits, gemini-rate-limits]

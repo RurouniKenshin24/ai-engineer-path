@@ -1,0 +1,9 @@
+id: ai-01-token-budget
+title: Token budget
+track: ai
+pattern: token counting and trimming
+level: medium
+est_minutes: 25
+language: python
+tags: [tokens, context-window, cost, lists]
+resources: [hf-bpe-tokenization, hf-llm-inference]

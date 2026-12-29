@@ -1,0 +1,7 @@
+id: ai-99-demo
+title: Count shared words
+track: ai
+pattern: word overlap
+level: easy
+est_minutes: 5
+resources: [python-docs-tutorial]

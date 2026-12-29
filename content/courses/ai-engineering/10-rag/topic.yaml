@@ -1,0 +1,52 @@
+id: t10-rag
+order: 10
+title: RAG
+summary: Answering from retrieved passages, with chunking, reranking, cited prompts, refusals and evals.
+est_minutes: 60
+checked: 2026-12-26
+prerequisites: [t01-llm-fundamentals, t03-prompt-engineering, t08-embeddings, t09-vector-databases]
+prepare: []
+resources:
+  [hf-advanced-rag, sbert-retrieve-rerank, anthropic-contextual-retrieval, openai-file-search,
+   gemini-file-search, anthropic-citations, ragas-metrics, book-ai-engineering]
+exercise: ai-10-chunk-and-cite
+project:
+  title: Ask the docs
+  brief: >-
+    Pick an open-source project whose documentation lives as Markdown files in its Git
+    repository, such as FastAPI or Pydantic, and clone it. Write an indexer that reads every
+    page, keeps its headings and the URL it is published at, and cuts it into chunks of 300 to
+    500 tokens with your exercise code, counted with your embedding model's own tokenizer or a
+    close estimate. Store each chunk with its URL, heading path and a hash of its text, in the
+    vector store you used in topic 9 and in a BM25 index beside it. Before you tune anything,
+    write 20 questions with the pages that answer them and the key facts a good answer contains:
+    12 that one passage answers, 4 that need two pages, and 4 that the docs don't answer at all.
+    Answer each question with hybrid retrieval, a reranker (an open cross-encoder or a hosted
+    rerank API) and a prompt that numbers the sources, asks for a citation after every claim and
+    gives one exact refusal sentence. Check every answer's citations with your exercise code,
+    and print it with the cited URLs. Map each retrieved chunk to its page, counting a page
+    once, then score retrieval with recall@5 and MRR, and the answers by hand or with a grading
+    model: is each cited claim supported by its source, does the answer contain the key facts,
+    are the four unanswerable questions refused, and is anything else refused? Then change one
+    thing at a time, such as chunks of 200 against 800 tokens, the reranker on and off, and 3
+    against 10 sources, and write up the settings you would ship, with the cost per question
+    from the API's usage and the latency you measure.
+  skills:
+    - chunking real documentation on its structure, with metadata for citations
+    - hybrid retrieval followed by reranking
+    - assembling a prompt with numbered sources, citations and a refusal path
+    - checking answers' citations in code
+    - measuring retrieval with recall@5 and MRR, and answers for support, key facts and refusals
+  stretch:
+    - Add contextual retrieval. Have a small, cheap model write a one- or two-sentence context
+      for each chunk from its whole page, with the page cached, index again, and compare
+      recall@5 and the indexing cost with the plain chunks.
+    - Write five two-turn conversations whose second question only makes sense after the first,
+      such as "and how do I test it?", and compare retrieval with the raw follow-up against a
+      standalone query rewritten by a model from the conversation.
+    - Run the same 20 questions through a managed option, such as OpenAI's file search, the
+      Gemini API's File Search or a citations feature fed your own chunks, and compare the
+      scores, the cost and what you could and couldn't control.
+    - Add a page to the index with an instruction planted in it, ask a question that retrieves
+      it, and check whether your escaping, your prompt and your citation check stop it from
+      steering the answer.

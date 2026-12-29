@@ -1,0 +1,10 @@
+id: al-06-count-islands
+title: Count islands in a grid
+track: algorithms
+pattern: BFS/DFS on grids
+level: medium
+est_minutes: 20
+language: python
+tags: [grid, graph, bfs, dfs]
+leetcode_link: https://leetcode.com/problems/number-of-islands/
+resources: [fcc-dsa-python, neetcode-roadmap]

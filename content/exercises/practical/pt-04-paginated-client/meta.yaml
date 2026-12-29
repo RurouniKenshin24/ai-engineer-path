@@ -1,0 +1,9 @@
+id: pt-04-paginated-client
+title: Fetch every page
+track: practical
+pattern: pagination
+level: medium
+est_minutes: 20
+language: python
+tags: [pagination, generators, exceptions, api-client]
+resources: [fcc-system-design]

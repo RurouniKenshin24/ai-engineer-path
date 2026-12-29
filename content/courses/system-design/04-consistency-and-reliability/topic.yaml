@@ -1,0 +1,51 @@
+id: s04-consistency-and-reliability
+order: 4
+title: Consistency and reliability
+summary: Isolation levels and the anomalies they allow, locking, CAP and PACELC, rate-limiting algorithms, timeouts, retries with jitter, circuit breakers, health checks, monitoring and SLOs.
+est_minutes: 75
+checked: 2026-12-28
+prerequisites: [s01-estimates-and-scaling, s02-storing-data, s03-caching-and-queues]
+prepare: [postgres-transaction-isolation, sre-slos]
+resources:
+  [mysql-innodb-isolation, critique-ansi-isolation, hermitage, mdn-conditional-requests,
+   jepsen-consistency-models, brewer-cap-twelve-years, abadi-pacelc, cloudflare-rate-limiting,
+   api-gateway-throttling, builders-timeouts-retries, aws-backoff-jitter, fowler-circuit-breaker,
+   sre-handling-overload, sre-cascading-failures, builders-health-checks, k8s-probes,
+   sre-monitoring, sre-alerting-on-slos, book-ddia]
+exercise: sd-04-rate-limiters
+project:
+  title: Break a small service on purpose, then make it hold
+  brief: >-
+    Build a stock-reservation API with one endpoint that takes an item and a quantity and
+    takes that many units off the item's stock in PostgreSQL or MySQL. Write the naive
+    version first: read the stock, check it, write the new value. Drive 50 concurrent clients
+    at one item that starts with 1,000 units, with a load tool such as k6 or Locust or a short
+    asyncio script, and compare the units your clients were told they reserved with what the
+    table says is left. Then fix it three ways, one at a time: a single conditional UPDATE,
+    SELECT ... FOR UPDATE, and a version column with retries. For each, record throughput,
+    99th-percentile latency and retries, with every client on one item and then spread over
+    1,000 items. Next, put a token-bucket limiter in front that answers 429 with a
+    Retry-After header, and make the endpoint call a dependency you control: a stub you can
+    slow down or make fail, or a fault-injecting proxy such as Toxiproxy. Give that call a
+    timeout, retries with jitter and a circuit breaker. Write down an SLO, then run a
+    10-minute drill: 2 minutes healthy, 3 with the stub adding 2 seconds of latency, 2 with
+    it failing half its calls, then recovery. Finish with a one-page note: which locking fix
+    won at each level of contention, how much of the error budget the drill spent, its peak
+    burn rate, and what each mechanism did during each phase.
+  skills:
+    - reproducing a race condition under load and proving that a fix removes it
+    - choosing between an atomic update, pessimistic and optimistic locking from measurements
+    - answering refused requests with an honest Retry-After
+    - tuning timeouts, retries and a circuit breaker against injected faults
+    - turning an SLO into an error budget and a burn rate
+  stretch:
+    - Reproduce write skew with two transactions that each check a team's expense total and
+      insert an expense, and record which of PostgreSQL's repeatable read and serializable
+      levels, and MySQL's default, let the total pass the budget.
+    - Simulate 1,000 clients retrying against a server that accepts 100 requests a second,
+      and compare no jitter, full jitter and equal jitter on total calls and time to finish.
+    - Run two replicas in kind or minikube with a liveness probe that queries the database,
+      stop the database for a minute and count the restarts; then move the check to a
+      readiness probe, then make it shallow, and compare.
+    - Write a multiwindow burn-rate alert for your SLO in Prometheus, replay the drill, and
+      check that it pages for the slow phase but not for a 30-second blip.

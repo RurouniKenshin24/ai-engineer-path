@@ -1,0 +1,6 @@
+description: >-
+  A frontend developer with one online ML course for a production ML engineer role. Nearly
+  every requirement is a gap; the course project must not be stretched into production ML.
+match: weak
+smoke: true
+lacks: [PyTorch, Spark]

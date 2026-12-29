@@ -1,0 +1,9 @@
+id: ai-08-semantic-search
+title: Semantic search
+track: ai
+pattern: cosine similarity, top-k ranking and hybrid scores
+level: medium
+est_minutes: 20
+language: python
+tags: [embeddings, vectors, search, ranking, strings]
+resources: [sbert-semantic-search, 3b1b-dot-products]

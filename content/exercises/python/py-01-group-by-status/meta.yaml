@@ -1,0 +1,9 @@
+id: py-01-group-by-status
+title: Group log lines by status
+track: python
+pattern: grouping (dict/defaultdict)
+level: easy
+est_minutes: 10
+language: python
+tags: [dict, defaultdict, parsing, logs]
+resources: [python-docs-tutorial]

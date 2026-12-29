@@ -1,0 +1,21 @@
+id: t01-demo-topic
+order: 1
+title: Demo topic
+summary: A small topic the tests can load.
+est_minutes: 30
+checked: 2026-12-26
+prepare: [python-docs-tutorial]
+resources: [fcc-dsa-python]
+exercise: ai-99-demo
+project:
+  title: Rank your own notes
+  brief: Write a script that ranks a folder of notes against a question.
+  skills: [ranking, text handling]
+  stretch: [Weigh rare words more]
+design_prompts:
+  - id: dp-01-notes-search
+    prompt: Design a search over one person's notes.
+    checklist:
+      - Says how notes are split
+      - Says how results are ranked
+      - Says how quality is measured

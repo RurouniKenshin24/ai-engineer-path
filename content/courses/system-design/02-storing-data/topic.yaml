@@ -1,0 +1,48 @@
+id: s02-storing-data
+order: 2
+title: Data
+summary: Choosing a database from the access patterns, indexes, replication with one leader, several or none, quorums, partitioning, consistent hashing and hot keys.
+est_minutes: 70
+checked: 2026-12-28
+prerequisites: [s01-estimates-and-scaling]
+prepare: [postgres-tutorial]
+resources:
+  [dynamo-paper, consistent-hashing-paper, cassandra-dynamo-architecture, postgres-indexes,
+   postgres-replication, bigtable-paper, dynamodb-paper-2022, jump-consistent-hash,
+   redis-cluster-spec, dynamodb-write-sharding, book-ddia, system-design-primer]
+exercise: sd-02-hash-ring
+project:
+  title: Shard and replicate a small key-value store
+  brief: >-
+    Build a key-value store spread over four storage processes on your machine or in
+    containers. Each one can be a small HTTP server that keeps its data in SQLite, or a Redis
+    or Valkey instance. Write a router that places each key with the hash ring from this
+    topic's exercise and stores it on the first three distinct nodes clockwise (N = 3), with
+    W and R as settings. Store a version number with each value, and have reads return the
+    highest version they see. Before running anything, predict two numbers for 100,000 keys
+    when you add a fifth node: the keys whose first node changes, and the keys whose set of
+    three nodes now includes the new one. Then add it, copy each key to every node newly in
+    its set, delete it from the node that left the set, and compare both counts with your
+    predictions. Next, run a steady mix of writes and reads with W = 2 and R = 2, stop one
+    storage process in the middle, and record the failed requests and whether any read returned
+    an older version than the last confirmed write. Repeat with W = 1 and R = 1 and count the
+    stale reads. Finally, send a burst of writes to one key, watch one node's load climb, and
+    split the key into sub-keys that reads add up. Finish with a one-page note: your two
+    predictions against the measured counts, the stale reads under each setting, and what the
+    hot key did to one node.
+  skills:
+    - predicting, then measuring, how many keys and replicas move when a node joins
+    - choosing N, W and R, and seeing what each setting allows and refuses
+    - copying each key to the nodes newly in its replica set
+    - finding a hot key and splitting it
+  stretch:
+    - Add read repair, so that a read that sees an older version writes the newest one back,
+      then measure how long stale copies last after a stopped node returns.
+    - Run a PostgreSQL primary with one streaming replica in containers, write at a steady
+      rate, measure the replication lag, and show a read-your-writes failure on the replica
+      and then your fix.
+    - Load 10 million fake parcel rows into PostgreSQL or MySQL and time "a customer's
+      parcels, newest first" with no index, with an index on the customer column, and with
+      one on customer and date, reading each query plan.
+    - Swap the ring for rendezvous hashing or jump consistent hash, and compare keys moved,
+      balance and lookup time at 10 and at 50 nodes.

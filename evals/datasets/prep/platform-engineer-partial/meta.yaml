@@ -1,0 +1,5 @@
+description: >-
+  An on-premises Linux systems administrator, with a prose resume, for a cloud platform role.
+  Linux, CI/CD and Python are shown; Kubernetes, Terraform and any cloud are not.
+match: partial
+lacks: [Kubernetes, Terraform]

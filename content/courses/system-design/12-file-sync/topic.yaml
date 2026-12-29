@@ -1,0 +1,84 @@
+id: s12-file-sync
+order: 12
+title: File sync like Dropbox
+summary: A file-sync service for small firms and households, from estimates, API and data model to content-defined chunks and how far deduplication may reach, conditional commits that keep both versions of a conflict, metadata and contents in separate stores, resumable transfers and shared folders.
+est_minutes: 75
+checked: 2026-12-28
+prerequisites:
+  [s01-estimates-and-scaling, s02-storing-data, s03-caching-and-queues,
+   s04-consistency-and-reliability, s07-chat-app]
+prepare: [dropbox-streaming-sync, s3-presigned-urls]
+resources:
+  [lbfs-paper, fastcdc-paper, dedup-side-channels, dark-clouds-paper, proofs-of-ownership,
+   dupless-paper, dropbox-nucleus, dropbox-magic-pocket, dropbox-conflicted-copies,
+   dropbox-detecting-changes, s3-object-integrity, s3-performance, s3-replication-time-control,
+   tus-protocol, ietf-resumable-upload, syncthing-bep, zanzibar-paper, book-ddia, book-sdi,
+   system-design-primer]
+project:
+  title: A folder sync you can break
+  brief: >-
+    Build a small sync service and a command-line client in any language you like. Keep
+    metadata (namespaces, entries, a journal, chunk records) in PostgreSQL or SQLite, and chunk
+    bytes in MinIO or a local folder standing in for an object store. The client watches one
+    folder, cuts files into chunks, names each by its SHA-256 hash, asks the server which are
+    missing, uploads only those and then commits the file's chunk list against the revision it
+    last saw. Write the chunker twice behind one function, fixed 4 MiB blocks and this topic's
+    gear-hash cutter, and measure both on a folder of your own: how many bytes travel when
+    you insert a line near the start of a large file, and how much space deduplication saves
+    across ten versions of it. Run two clients on one folder, edit the same file in both while
+    one is offline, and check that both versions survive as a file and a conflicted copy.
+    Then break things: kill the client in the middle of uploading a 200 MB file and measure
+    how much it sends again; drop the reply to a commit and check that the retry makes no
+    false conflict; run the chunk collector while a client commits a file that reuses a chunk
+    with no references left, a thousand times, and show that no committed file ever lists a
+    deleted chunk. Finish with a one-page note comparing what you measured with this topic's
+    assumptions.
+  skills:
+    - cutting files into content-defined chunks and measuring what travels
+    - committing changes with a conditional update and keeping both sides of a conflict
+    - making retries and resumed transfers safe after a lost reply or a crash
+    - deleting unused data without racing the writers that still need it
+  stretch:
+    - Add a global deduplication mode that tells the client which chunks any user already
+      has, then play the attacker of Harnik, Pinkas and Shulman-Peleg, using a second account
+      to find out which of a hundred versions of a letter, each with a different appointment
+      date, the first account stored. Then switch to per-namespace deduplication and show the
+      attack fail.
+    - Pack chunks under 128 KiB into larger objects with an offset and a length per chunk, and
+      measure objects written and space reclaimed once half the packed chunks are deleted.
+    - Replace the client's polling with a long poll carrying its cursors, and measure how
+      long a change takes to reach the second client with polling, with the long poll, and
+      with the notification server stopped.
+    - Shorten the journal to one hour, leave a client offline for two, and make it recover
+      by listing the tree and comparing it with its last synced state.
+design_prompts:
+  - id: dp-s12-file-sync
+    prompt: >-
+      A file-sync service for small firms (architects, accountants, design studios, clinics,
+      law offices) and households. A desktop app on Windows, macOS or Linux keeps one folder
+      the same on all of a person's computers; phone apps and a web view browse, upload and
+      share. Firms have 2 to 500 staff, the largest 5,000, working in shared folders;
+      architects save drawings of 200 MB to 2 GB several times an hour, and laptops work
+      offline for days. Admins add and remove members, and clients receive shared folders or
+      links. Assume 20 million accounts, 7 million daily users and 12 million devices online
+      at the busiest hour; an average account holds 15 GB in 6,000 files, and files run up to
+      50 GB. Each daily user changes about 50 files a day, at 3 times the average rate in the
+      busiest hour; a change brings 1.2 MB of new content and reaches 1.6 other devices. Every
+      version and every deleted file can be restored for 30 days. There are two regions,
+      North America and Europe, and European firms' files must stay in Europe. Once a file
+      shows as synced, losing a data centre must not lose it, and when two devices change the
+      same file both versions are kept. A change to a file under 10 MB reaches other online
+      devices within 15 seconds in 99% of cases, on 20 Mbit/s connections. A small edit in a
+      2 GB file uploads no more than about 20 MB, and an interrupted transfer repeats no more
+      than 10 MB. Nobody can read a file, or learn that it exists, unless it was shared with
+      them, and a removed member can't download from the folder more than 5 minutes later.
+      99.9% of requests succeed each month, and the app works offline.
+    checklist:
+      - Estimates peak changes, upload and download bandwidth, stored content, history and metadata size, and says what each number decides
+      - Separates metadata from contents, names chunks by a cryptographic hash, checks uploaded bytes against it, and deletes unused chunks without racing commits that reuse them
+      - Compares fixed-size and content-defined chunks, and derives a chunk size from what travels per edit, the number of chunk records and the requests per file
+      - Limits how far deduplication reaches, and explains the cross-user side channel and why a hash alone must never grant access to contents
+      - Orders each folder's changes, commits on the base version with a conditional update, keeps both versions as a conflicted copy, and decides edit against delete, moves and retried commits
+      - Resumes interrupted uploads and downloads within the 10 MB bound, and cleans up transfers that are never finished
+      - Models shared folders and roles, checks permissions on every call and every signed URL, and shows a removed member losing access within 5 minutes
+      - Delivers changes within 15 seconds with a budget, and handles failed notifications, a device offline longer than the history kept, and the loss of a region

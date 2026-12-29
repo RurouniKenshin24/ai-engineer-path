@@ -1,0 +1,77 @@
+id: s05-url-shortener
+order: 5
+title: URL shortener
+summary: A short-link service for a messaging platform, from estimates, API and data model to codes without collisions, 301 or 302 and caching for a read-heavy load, click analytics and abuse.
+est_minutes: 75
+checked: 2026-12-28
+prerequisites:
+  [s01-estimates-and-scaling, s02-storing-data, s03-caching-and-queues,
+   s04-consistency-and-reliability]
+prepare: [mdn-redirections, mdn-http-caching]
+resources:
+  [rfc9110-http-semantics, rfc9111-http-caching, google-redirects-search, google-web-risk,
+   redis-hyperloglog, bloom-filter-survey, python-secrets, book-sdi, book-ddia,
+   system-design-primer]
+project:
+  title: A short-link service you can break
+  brief: >-
+    Build a small short-link service with two endpoints, one that creates a link and one that
+    redirects, in any language you like. Keep links in PostgreSQL or SQLite and put Redis or
+    Valkey in front as the redirect cache. Write two ways of making codes behind one function:
+    counter ranges handed out by a table in the database, with a keyed permutation on top, and
+    random 7-character codes stored by an insert that fails on a clash. Create a million
+    links, then drive redirects with a load tool such as k6, wrk or Locust, picking codes from
+    a skewed popularity curve so that a few links draw most clicks. Record the cache's hit
+    ratio, the database's reads a second and the 50th and 99th percentile times, with the
+    cache running and then with it stopped. Next, time a takedown: block a link while it is
+    under load and note when the last redirect to its target is served, once with a 302 and
+    `Cache-Control: private, max-age=60`, once with a 301 and no caching headers, opening the
+    link in a real browser before and after the block. Then send click events to a queue,
+    count them in a small consumer, stop the consumer in the middle of a run and check whether
+    any clicks were lost or counted twice. Finish with a one-page note comparing what you
+    measured with your estimates, and saying which code scheme you would ship and why.
+  skills:
+    - making unique short codes with and without a coordinator
+    - measuring a cache's hit ratio and tail latency under skewed load
+    - tracing what redirect status codes and cache headers make clients do
+    - planning a takedown with a time bound on every layer
+  stretch:
+    - Shrink the code space to 4 base62 characters, about 14.8 million codes, and insert random
+      codes until a million exist, counting clashes per thousand inserts. Compare the curve
+      with n / N and with the birthday estimate for the first clash.
+    - In the same small space, change the permutation key halfway through creating counter
+      codes, count how many new codes clash with old ones, and explain the number.
+    - Run two copies of the service as two regions, with an asynchronous replica between their
+      databases and a few seconds of delay. Show the 404s a new link gets in the second region,
+      then add the fallback to the home region and show them gone.
+    - Post a link to yourself in a chat app and in an email, log every request it receives
+      for a day, and work out which came from previews or scanners and how far a list of user
+      agents gets you in telling them from people.
+design_prompts:
+  - id: dp-s05-url-shortener
+    prompt: >-
+      A short-link service for a messaging platform. About 30,000 businesses send their
+      customers text messages and emails through the platform, and most messages carry a link
+      that the platform shortens to a code on its own domain, such as lnk.example/k7Rt2Qa,
+      which redirects to the long URL. Customers create links through an API, often in bulk
+      when a campaign gives every recipient a personal link, and read click reports in a
+      dashboard; anyone can also sign up free on the website, and spammers do. Assume 8 million
+      new links on an average day, in bursts of up to 3,000 a second, and 400 million redirects
+      a day, with busy hours at 3 times the average rate and spikes that triple that for a few
+      minutes; one link can draw 20,000 clicks a second. Links without an expiry date stay
+      valid for 10 years. Once sent, a link must keep pointing at the same URL until it expires
+      or is taken down, and no two links may share a code. Redirects must succeed 99.99% of the
+      time each month and add under 20 ms at the 99th percentile. Codes must not be guessable
+      from one another, because some personal links open pages with a name and an address. A
+      link confirmed as phishing must stop working within 5 minutes. Customers see clicks by
+      hour, country, device type and referring site at most 5 minutes behind, with link
+      previews and security scanners counted apart from people where they can be told apart.
+    checklist:
+      - Estimates peak redirects, creation bursts, links stored over 10 years and the hot set, with stated assumptions
+      - Derives the code's length and alphabet from the number of links it must hold
+      - Says how codes are made, and how a clash or a reused counter range is caught without overwriting a link
+      - Keeps codes from being guessed from their neighbours, and says how the share of live codes limits that
+      - Chooses a redirect status code and Cache-Control headers, and says what each does to click counts and takedowns
+      - Sizes the cache and says how one hot link, unknown codes and a failed cache are handled
+      - Keeps click counting off the redirect path, and handles duplicate events and non-human clicks
+      - Defends the free tier at creation (threat checks, rate limits), stops a blocked link within 5 minutes in every cache layer even if a cache delete is missed, and says what happens when the home region is cut off or lost

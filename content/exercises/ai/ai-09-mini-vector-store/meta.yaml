@@ -1,0 +1,9 @@
+id: ai-09-mini-vector-store
+title: Mini vector store
+track: ai
+pattern: upserts, deletes, namespaces and metadata filters over exact top-k search
+level: hard
+est_minutes: 30
+language: python
+tags: [vector-databases, embeddings, filters, multi-tenancy, search, validation]
+resources: [pgvector, qdrant-filtering]

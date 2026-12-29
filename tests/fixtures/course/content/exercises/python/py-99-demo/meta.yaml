@@ -1,0 +1,7 @@
+id: py-99-demo
+title: Add two numbers
+track: python
+pattern: arithmetic
+level: easy
+est_minutes: 5
+resources: [python-docs-tutorial]

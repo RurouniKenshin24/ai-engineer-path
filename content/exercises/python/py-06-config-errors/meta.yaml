@@ -1,0 +1,9 @@
+id: py-06-config-errors
+title: Config loader with clear errors
+track: python
+pattern: exceptions
+level: medium
+est_minutes: 15
+language: python
+tags: [exceptions, json, validation, config]
+resources: [python-docs-tutorial]

@@ -1,0 +1,9 @@
+id: ai-06-tiny-chain
+title: A tiny chain
+track: ai
+pattern: composing steps with operator overloading, and fallbacks
+level: medium
+est_minutes: 25
+language: python
+tags: [frameworks, composition, operator-overloading, fallbacks, json, exceptions]
+resources: [langchain-runnable, python-data-model]

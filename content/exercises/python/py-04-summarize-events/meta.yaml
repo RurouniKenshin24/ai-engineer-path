@@ -1,0 +1,9 @@
+id: py-04-summarize-events
+title: Summarise JSON-lines events
+track: python
+pattern: JSON parsing
+level: medium
+est_minutes: 15
+language: python
+tags: [json, dataclasses, validation, iterables]
+resources: [python-docs-tutorial]

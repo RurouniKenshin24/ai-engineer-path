@@ -1,0 +1,52 @@
+questions:
+  - id: ai-r901
+    track: ai-engineering
+    level: easy
+    type: short
+    topic: t01-alpha-basics
+    question: What is a text made of?
+    answer: "words"
+    explanation: A text is a run of words.
+  - id: ai-r902
+    track: ai-engineering
+    level: easy
+    type: short
+    topic: t01-alpha-basics
+    question: What does splitting on spaces find?
+    answer: "words"
+    explanation: Each piece between spaces is a word.
+  - id: ai-r903
+    track: ai-engineering
+    level: medium
+    type: short
+    topic: t01-alpha-basics
+    question: What joins two words into one?
+    answer: "a hyphen"
+    explanation: A hyphen leaves no space, so the split sees one word.
+  - id: ai-r904
+    track: ai-engineering
+    level: easy
+    type: short
+    topic: t01-alpha-basics
+    course: true
+    question: How many words does an empty text have?
+    answer: "0"
+    explanation: There is nothing to split.
+  - id: ai-r905
+    track: ai-engineering
+    level: medium
+    type: short
+    topic: t01-alpha-basics
+    course: true
+    question: Which string method splits on whitespace?
+    answer: "split"
+    explanation: With no argument it splits on any run of whitespace.
+  - id: ai-r906
+    track: ai-engineering
+    level: hard
+    type: short
+    topic: t01-alpha-basics
+    course: true
+    question: Does a run of three spaces make empty words?
+    answer: "no"
+    explanation: A bare split treats a run of whitespace as one separator.

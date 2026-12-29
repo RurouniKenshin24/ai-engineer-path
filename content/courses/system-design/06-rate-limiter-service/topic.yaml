@@ -1,0 +1,74 @@
+id: s06-rate-limiter-service
+order: 6
+title: Rate limiter as a service
+summary: One limiter shared by a public API and its internal services, from algorithms in a shared store, atomic counters, local counts and leases to regions, placement, failing open or closed, and 429s with headers.
+est_minutes: 75
+checked: 2026-12-28
+prerequisites: [s01-estimates-and-scaling, s02-storing-data, s04-consistency-and-reliability]
+prepare: [sre-handling-overload, mdn-http-overview]
+resources:
+  [redis-lua-scripting, redis-cluster-spec, envoy-global-rate-limiting, envoy-ratelimit-service,
+   kong-rate-limiting, cloudflare-global-rate-limiting, stripe-rate-limiters, api-gateway-throttling,
+   rfc6585, ratelimit-headers-draft, book-sdi]
+project:
+  title: A shared limiter you have tried to break
+  brief: >-
+    Build a small rate limiter service in front of Redis or Valkey: one check endpoint that
+    takes a key and a cost, runs a token bucket as a single server-side script, and returns
+    the decision, the tokens left and a retry time. Put three copies of a toy API behind it,
+    each calling the check on every request. First, prove the race: write a naive version
+    that reads the bucket, decides in the service and writes it back, fire 500 requests at
+    once at a key with 100 tokens and the refill paused, and count how many each version
+    admits. Then drive a fixed request rate with a load tool such as k6, wrk or Locust and
+    record the 50th and 99th percentile time the check adds. Stop Redis in the middle of a
+    run three times, with the limiter failing open, failing closed and falling back to a
+    local bucket in each copy, and count what each lets through and refuses. Next, replace
+    the per-request script with local counts synced every 50, 100 and 500 ms, send one key
+    ten times its limit, and compare the overshoot you measure with the 2 x R x T ceiling
+    (expect nearer R x T when the syncs are spread out). Finish with
+    a one-page note: the race counts, the latency, which failure mode you would choose for
+    which limit, and how far the synced counts overshot.
+  skills:
+    - writing an atomic check as one server-side script, and showing the race without it
+    - measuring the latency a shared check adds, at the 50th and 99th percentile
+    - choosing failing open, failing closed or a local fallback for each limit
+    - predicting and measuring the overshoot of counters that sync on an interval
+  stretch:
+    - Add leases for a global cap shared by two copies standing in for two regions, with
+      80 ms of injected latency between them (Toxiproxy or tc netem); stop the coordinator
+      and check that the sum of what both copies admit never passes the cap.
+    - Return 429 with Retry-After and the RateLimit-Policy and RateLimit fields from the
+      IETF draft, then write a client that paces itself from them, and compare how many 429s
+      it gets with a client that only retries.
+    - Pass each copy's own clock reading to the script, set one copy's clock 2 seconds fast,
+      measure the extra requests it admits, then move the time into the script and repeat.
+    - Run Envoy with its rate limit filter and the envoyproxy/ratelimit service in front of
+      the toy API, and compare its added latency, and its behaviour with Redis stopped,
+      under each setting of failure_mode_deny, with your own limiter's.
+design_prompts:
+  - id: dp-s06-rate-limiter-service
+    prompt: >-
+      A rate limiter shared by a logistics company's public API and its internal services.
+      About 80,000 API keys call the API on three plans: Free, 10 requests a second;
+      Business, 100 a second with bursts of up to 300; Enterprise, up to 3,000 a second by
+      contract. Printing a label counts as 5 requests, and the sign-in pages allow 30 attempts
+      an hour per IP address. About 30 internal services, written in Go, Java and Python, must
+      use the same limiter for their own per-tenant limits. The peak is 200,000 requests a
+      second worldwide over three regions (US East half, the EU 30%, Asia-Pacific 20%), with
+      about two limits checked per request and 45,000 keys active in a busy minute. The check
+      may add at most 2 ms at the 99th percentile within a region. Customers under their limit
+      must never be refused, though running up to 10% over for a few seconds is acceptable,
+      and a limiter outage must not take the API down. A carrier partner allows at most 1,500
+      label requests a second from the whole company, across all regions, and suspends access
+      for 10 minutes if that is exceeded. Plan changes and blocks must reach every region
+      within 30 seconds, and a refused client must be told which limit it hit and when to
+      retry.
+    checklist:
+      - Chooses an algorithm for each kind of limit and says what state each keeps in the shared store
+      - Makes each check atomic, names the race it prevents, and says whose clock refills a bucket
+      - Sizes the counter store from the peak checks a second and the active keys, with assumptions
+      - Says where each check runs (gateway, sidecar or library) and how it fits 2 ms across zones
+      - Chooses fail open or closed for each limit, with the deadline and the fallback in a store outage
+      - Says how a per-key limit is counted across regions, how far over a key can go, and when it can be refused wrongly
+      - Keeps the carrier cap across regions, saying how shares are granted and expire, and why outages can't break it
+      - Returns 429 with Retry-After and limit headers, and says how Retry-After is computed

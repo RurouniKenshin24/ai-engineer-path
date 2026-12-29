@@ -1,0 +1,9 @@
+id: ai-02-resilient-client
+title: Resilient client
+track: ai
+pattern: retries with backoff and stream assembly
+level: medium
+est_minutes: 25
+language: python
+tags: [api, retries, backoff, streaming, exceptions]
+resources: [aws-backoff-jitter, sre-cascading-failures]

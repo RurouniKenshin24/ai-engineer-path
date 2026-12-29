@@ -1,0 +1,52 @@
+id: s03-caching-and-queues
+order: 3
+title: Caching and queues
+summary: Cache-aside, write-through and write-back, invalidation and TTLs, eviction, stampedes, queues versus logs, delivery guarantees, idempotency keys and the outbox pattern.
+est_minutes: 60
+checked: 2026-12-28
+prerequisites: [s01-estimates-and-scaling, s02-storing-data]
+prepare: [aws-caching-challenges]
+resources:
+  [redis-eviction, memcache-at-facebook, xfetch-paper, kafka-design, sqs-visibility-timeout,
+   rabbitmq-confirms, aws-idempotent-apis, idempotency-key-draft, stripe-idempotency,
+   aws-transactional-outbox, book-ddia, system-design-primer]
+exercise: sd-03-ttl-cache
+project:
+  title: A cache and a queue that survive their failures
+  brief: >-
+    Build a small product service whose stock and price come from a deliberately slow source:
+    a database query or a stub that waits 50 to 200 ms. Put a cache-aside cache in front of
+    it, using Redis, Valkey or Memcached, with a TTL on every entry and a delete on every
+    write. Before measuring, write down the hit ratio you expect for a skewed load in which a
+    fifth of the products get most of the reads, and the read rate the source will see. Drive
+    that load with a tool such as k6, Locust or wrk, and record the hit ratio, the source's
+    queries a second and the 50th and 99th percentile response times. Then cause a stampede on
+    purpose: give one very popular product a short TTL and watch the source's query rate and
+    the tail latency each time it expires. Add request coalescing, then serving a stale value
+    while one request refreshes it in the background, and measure both against the same
+    load. For the second half, add an order endpoint that writes the order and an outbox row in
+    one transaction, in PostgreSQL, MySQL or SQLite. Write a relay that publishes outbox rows to
+    a queue or log, such as RabbitMQ, Redis Streams, Kafka or SQS, and a consumer that "sends" a
+    confirmation by appending to a file, skipping event IDs it has already processed. Kill the
+    relay and the consumer at random moments while orders flow, then check that every order
+    produced exactly one confirmation. Finish with a one-page note: expected against measured
+    hit ratio, what each stampede fix cost and saved, and every duplicate or loss you found and
+    what stopped it.
+  skills:
+    - predicting a hit ratio and the load that misses send to the source, then measuring both
+    - reproducing a cache stampede and comparing coalescing with serving stale values
+    - writing an event and its business row in one transaction with an outbox
+    - making a consumer idempotent and proving it under crashes
+  stretch:
+    - Run the same skewed load followed by a one-off scan of every product, once with an LRU
+      policy and once with LFU (in Redis, allkeys-lru and allkeys-lfu), and compare how fast
+      the hit ratio recovers.
+    - Reproduce page 2's race between a reader's late set and a writer's delete with two
+      scripted clients and a pause in the reader. Then stop it by leaving a tombstone that
+      carries the row's new version instead of deleting (or with a lease-style token), so a
+      set older than the last write is refused, and confirm the stale value never lands.
+    - Replace the polling relay with change data capture, such as Debezium reading
+      PostgreSQL's logical decoding, and compare the delay from commit to consumer and the
+      duplicates seen after killing the connector.
+    - Add a payment step that calls a stub card API which accepts an idempotency key, make the
+      stub fail after charging on one call in ten, and show that retries never charge twice.

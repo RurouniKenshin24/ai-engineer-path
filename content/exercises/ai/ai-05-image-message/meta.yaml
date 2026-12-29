@@ -1,0 +1,9 @@
+id: ai-05-image-message
+title: Image message
+track: ai
+pattern: file signatures, base64 and image token estimates
+level: easy
+est_minutes: 15
+language: python
+tags: [multimodal, images, base64, bytes, validation]
+resources: [mdn-mime-types, mdn-base64]

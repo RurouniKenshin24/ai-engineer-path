@@ -1,0 +1,6 @@
+description: >-
+  A senior Python backend engineer for a senior Python backend role. Every must-have is on
+  the resume; of the nice-to-haves, mentoring is there and event streaming is not.
+match: strong
+smoke: true
+lacks: [Kafka]

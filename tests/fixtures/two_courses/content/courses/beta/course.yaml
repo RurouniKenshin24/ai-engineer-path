@@ -1,0 +1,19 @@
+id: beta
+title: Beta course
+subject: beta
+order: 2
+draft: true
+topic_prefix: s
+recall_track: system-design
+exercise_track: system-design
+groups:
+  - title: Building blocks
+    first: 1
+    last: 1
+    kind: lessons
+    pages: [3, 5]
+  - title: Problems
+    first: 2
+    last: 2
+    kind: problems
+    pages: [5, 7]

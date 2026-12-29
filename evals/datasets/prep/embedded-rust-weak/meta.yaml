@@ -1,0 +1,5 @@
+description: >-
+  A Python web developer for an embedded Rust firmware role. Every must-have is a gap; the
+  Raspberry Pi hobby project must not be stretched into embedded experience.
+match: weak
+lacks: [Rust, RTOS]

@@ -1,0 +1,52 @@
+questions:
+  - id: ai-r901
+    track: ai-engineering
+    level: easy
+    type: short
+    topic: t01-demo-topic
+    question: What does a search return first?
+    answer: "best match"
+    explanation: The results are ordered by score, the best first.
+  - id: ai-r902
+    track: ai-engineering
+    level: easy
+    type: short
+    topic: t01-demo-topic
+    question: What does the simplest score count?
+    answer: "shared words"
+    explanation: It counts the words both texts have.
+  - id: ai-r903
+    track: ai-engineering
+    level: medium
+    type: short
+    topic: t01-demo-topic
+    question: What do two synonyms add to a word count?
+    answer: "nothing"
+    explanation: The words differ, so neither is counted.
+  - id: ai-r904
+    track: ai-engineering
+    level: medium
+    type: short
+    topic: t01-demo-topic
+    course: true
+    question: Is a repeated word counted once or twice?
+    answer: "once"
+    explanation: A set keeps one copy of each word.
+  - id: ai-r905
+    track: ai-engineering
+    level: easy
+    type: short
+    topic: t01-demo-topic
+    course: true
+    question: Which method makes a comparison ignore case?
+    answer: "casefold"
+    explanation: It folds text to one case for matching.
+  - id: ai-r906
+    track: ai-engineering
+    level: hard
+    type: short
+    topic: t01-demo-topic
+    course: true
+    question: Which set operator keeps the common words?
+    answer: "&"
+    explanation: The intersection keeps what both sets hold.

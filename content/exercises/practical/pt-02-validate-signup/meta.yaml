@@ -1,0 +1,9 @@
+id: pt-02-validate-signup
+title: Validate a signup payload
+track: practical
+pattern: input validation
+level: easy
+est_minutes: 15
+language: python
+tags: [validation, dicts, strings, error-messages]
+resources: [fcc-system-design]

@@ -1,0 +1,6 @@
+description: >-
+  A backend engineer who led one production RAG chatbot, for an AI engineer role in
+  healthcare. LLM, RAG and Python are shown, evaluation only by manual review; fine-tuning
+  and healthcare regulation are not shown.
+match: partial
+lacks: [HIPAA]

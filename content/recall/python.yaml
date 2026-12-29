@@ -1,0 +1,854 @@
+questions:
+  - id: py-r001
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      def remember(item, seen=[]):
+          seen.append(item)
+          return len(seen)
+
+
+      print([remember("x"), remember("y", []), remember("z")])
+    answer: "[1, 1, 2]"
+    explanation: >-
+      The default list is built once, when `def` runs, so the first and third calls share it.
+      The second call passes a list of its own and leaves the default alone.
+    resources: [python-docs-tutorial]
+
+  - id: py-r002
+    track: python
+    level: hard
+    type: multiple_choice
+    question: What does this print?
+    code: |
+      scalers = [lambda x: x * factor for factor in range(1, 4)]
+      print([scale(10) for scale in scalers])
+    choices:
+      - "[10, 20, 30]"
+      - "[0, 10, 20]"
+      - "[30, 30, 30]"
+      - "[10, 10, 10]"
+    answer: "[30, 30, 30]"
+    explanation: >-
+      Each lambda looks up `factor` when it is called, not when it is created, and by then the
+      loop has left it at 3. Binding it at creation time, as in
+      `lambda x, factor=factor: x * factor`, gives [10, 20, 30].
+    resources: [python-docs-tutorial]
+
+  - id: py-r003
+    track: python
+    level: easy
+    type: output
+    question: What does this print?
+    code: |
+      left = [1, 2]
+      right = [1, 2]
+      same = left
+      print(left == right, left is right, same is left)
+    answer: True False True
+    explanation: >-
+      `==` compares values, while `is` asks whether two names refer to the very same object.
+      `left` and `right` are equal but separate lists; `same` is another name for `left`.
+    resources: [python-docs-tutorial]
+
+  - id: py-r004
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      import copy
+
+      board = [[0, 0], [0, 0]]
+      shallow = copy.copy(board)
+      deep = copy.deepcopy(board)
+      board[0][0] = 7
+      print([shallow[0][0], deep[0][0]])
+    answer: "[7, 0]"
+    explanation: >-
+      A shallow copy makes a new outer list that still holds the same inner lists, so it sees
+      the change. A deep copy copies the inner lists too.
+    resources: [python-docs-tutorial]
+
+  - id: py-r005
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      stock = {"pears": 2, "apples": 5}
+      stock["plums"] = 1
+      stock["pears"] = 9
+      del stock["apples"]
+      stock["apples"] = 3
+      print(list(stock))
+    answer: "['pears', 'plums', 'apples']"
+    explanation: >-
+      Dicts keep their keys in insertion order, guaranteed since Python 3.7. Changing a value
+      keeps the key in its place, but deleting a key and adding it again puts it at the end.
+    resources: [python-docs-tutorial]
+
+  - id: py-r006
+    track: python
+    level: medium
+    type: multiple_choice
+    question: >-
+      `known` holds n ids and `incoming` holds m ids. On average, how long does
+      `[i for i in incoming if i in known]` take when `known` is a list, and when it is a set?
+    choices:
+      - O(m + n) as a list, O(m) as a set
+      - O(m * n) as a list, O(m) as a set
+      - O(m * n) either way
+      - O(m log n) as a list, O(m) as a set
+    answer: O(m * n) as a list, O(m) as a set
+    explanation: >-
+      `in` on a list compares item by item, O(n) per check, while a set hashes the value and
+      looks in one place, O(1) on average. Over m checks that is O(m * n) against O(m).
+    resources: [python-docs-tutorial]
+
+  - id: py-r007
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      item = "outside"
+      upper = [item.upper() for item in ["a", "b"]]
+      print(item, upper)
+    answer: "outside ['A', 'B']"
+    explanation: >-
+      In Python 3 a comprehension's loop variable lives in the comprehension's own scope. It
+      doesn't overwrite a variable with the same name outside.
+    resources: [python-docs-tutorial]
+
+  - id: py-r008
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      evens = (n for n in range(10) if n % 2 == 0)
+      print([sum(evens), sum(evens)])
+    answer: "[20, 0]"
+    explanation: >-
+      A generator hands out its values only once. The first `sum` uses them all up, so the
+      second finds nothing left and returns 0.
+    resources: [python-docs-tutorial]
+
+  - id: py-r009
+    track: python
+    level: easy
+    type: multiple_choice
+    question: Which call raises a TypeError?
+    code: |
+      def connect(host, *, port=443, timeout=5):
+          return f"{host}:{port}"
+    choices:
+      - 'connect("db", port=5432)'
+      - 'connect(host="db", timeout=1)'
+      - 'connect("db", timeout=1, port=80)'
+      - 'connect("db", 5432)'
+    answer: 'connect("db", 5432)'
+    explanation: >-
+      Parameters after a bare `*` are keyword-only, so `port` and `timeout` can't be passed by
+      position. Keyword arguments can come in any order.
+    resources: [python-docs-tutorial]
+
+  - id: py-r010
+    track: python
+    level: easy
+    type: output
+    question: What does this print?
+    code: |
+      def describe(first, *rest, **options):
+          print(first, rest, options)
+
+
+      describe(*[1, 2, 3], verbose=True)
+    answer: "1 (2, 3) {'verbose': True}"
+    explanation: >-
+      `*[1, 2, 3]` spreads the list into positional arguments: the first fills `first` and the
+      others are collected into the tuple `rest`. Extra keyword arguments are collected into the
+      dict `options`.
+    resources: [python-docs-tutorial]
+
+  - id: py-r011
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      def attempt(fail):
+          log = []
+          try:
+              log.append("try")
+              if fail:
+                  raise ValueError("bad")
+          except ValueError:
+              log.append("except")
+          else:
+              log.append("else")
+          finally:
+              log.append("finally")
+          return log
+
+
+      print(attempt(False) + attempt(True))
+    answer: "['try', 'else', 'finally', 'try', 'except', 'finally']"
+    explanation: >-
+      `else` runs only when the `try` block raised nothing, and `except` only when it raised a
+      matching exception. `finally` runs last either way.
+    resources: [python-docs-tutorial]
+
+  - id: py-r012
+    track: python
+    level: hard
+    type: multiple_choice
+    question: What happens when this runs?
+    code: |
+      class Suppress:
+          def __enter__(self):
+              return self
+
+          def __exit__(self, exc_type, exc, tb):
+              return True
+
+
+      with Suppress():
+          raise KeyError("missing")
+      print("done")
+    choices:
+      - It prints done
+      - The KeyError propagates and nothing is printed
+      - It prints done, then the KeyError propagates
+      - A TypeError is raised, because __exit__ must return None
+    answer: It prints done
+    explanation: >-
+      When `__exit__` returns a true value, the exception raised inside the `with` block is
+      suppressed and execution carries on after the block. Returning None or False lets the
+      exception propagate.
+    resources: [python-docs-tutorial]
+
+  - id: py-r013
+    track: python
+    level: easy
+    type: short
+    question: >-
+      Which decorator, applied to a decorator's inner wrapper function, lets the decorated
+      function keep its own `__name__` and docstring?
+    answer: functools.wraps
+    accept:
+      - wraps
+      - "@wraps"
+      - "@functools.wraps"
+      - wraps(func)
+      - "@wraps(func)"
+      - functools.wraps(func)
+      - "@functools.wraps(func)"
+    explanation: >-
+      The decorated name refers to the wrapper either way, and without `wraps` its `__name__` and
+      `__doc__` are the wrapper's own. `@functools.wraps(func)` copies that metadata from the
+      original function onto the wrapper and sets `__wrapped__`.
+    resources: [python-docs-tutorial]
+
+  - id: py-r014
+    track: python
+    level: hard
+    type: multiple_choice
+    question: >-
+      Which form of `@dataclass` makes instances hashable by their field values, so two equal
+      instances work as the same dict key?
+    choices:
+      - "@dataclass (the defaults)"
+      - "@dataclass(frozen=True)"
+      - "@dataclass(eq=False)"
+      - "@dataclass(order=True)"
+    answer: "@dataclass(frozen=True)"
+    explanation: >-
+      With the default `eq=True`, a dataclass that isn't frozen gets `__hash__ = None` and is
+      unhashable. `frozen=True` adds a hash built from the fields, while `eq=False` keeps
+      object's identity-based equality and hash.
+    resources: [python-docs-tutorial]
+
+  - id: py-r015
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      tasks = [("write", 2), ("test", 1), ("review", 2), ("deploy", 1)]
+      tasks.sort(key=lambda task: task[1])
+      print([name for name, _ in tasks])
+    answer: "['test', 'deploy', 'write', 'review']"
+    explanation: >-
+      Python's sort is stable: items with equal keys keep their original relative order. `test`
+      came before `deploy`, and `write` before `review`.
+    resources: [python-docs-tutorial]
+
+  - id: py-r016
+    track: python
+    level: medium
+    type: multiple_choice
+    question: >-
+      `people` is a list of `(name, age)` tuples. Which call sorts by age, oldest first, and by
+      name A to Z among people of the same age?
+    choices:
+      - "sorted(people, key=lambda p: (p[1], p[0]), reverse=True)"
+      - "sorted(people, key=lambda p: -p[1])"
+      - "sorted(people, key=lambda p: (-p[1], p[0]))"
+      - "sorted(people, key=lambda p: (p[0], -p[1]))"
+    answer: "sorted(people, key=lambda p: (-p[1], p[0]))"
+    explanation: >-
+      Tuples compare item by item, so the key sorts by its first item and uses the second only
+      to break ties. Negating the age puts older people first while names stay ascending;
+      `reverse=True` would reverse the names too.
+    resources: [python-docs-tutorial]
+
+  - id: py-r017
+    track: python
+    level: medium
+    type: multiple_choice
+    question: >-
+      Why is `"".join(parts)` the usual way to build a long string from many pieces, rather
+      than `+=` in a loop?
+    choices:
+      - += edits the string in place, which silently changes every other name bound to it
+      - join is only a style preference, because the interpreter compiles both the same way
+      - join builds the string lazily, only when it is first read
+      - Strings are immutable, so += may recopy the whole result on each step
+    answer: Strings are immutable, so += may recopy the whole result on each step
+    explanation: >-
+      A str can't be changed, so each `s += piece` may make a new string and copy all of the
+      old one, which adds up to quadratic time. `join` measures the pieces first and copies
+      each one into the result once.
+    resources: [python-docs-tutorial]
+
+  - id: py-r018
+    track: python
+    level: easy
+    type: short
+    question: In Python 3, what does `round(2.5)` return?
+    answer: "2"
+    explanation: >-
+      `round` sends exact halves to the nearest even number, so 2.5 becomes 2 while 3.5 becomes
+      4. Rounding half to even avoids the upward bias of always rounding halves up.
+    resources: [python-docs-tutorial]
+
+  - id: py-r019
+    track: python
+    level: easy
+    type: output
+    question: What does this print?
+    code: |
+      original = [1, 2, 3]
+      clone = original[:]
+      alias = original
+      clone.append(4)
+      alias.append(5)
+      print(original)
+    answer: "[1, 2, 3, 5]"
+    explanation: >-
+      A full slice `[:]` builds a new list, so appending to `clone` leaves `original` alone.
+      `alias` is just another name for `original`, so its append shows up.
+    resources: [python-docs-tutorial]
+
+  - id: py-r020
+    track: python
+    level: easy
+    type: multiple_choice
+    question: What happens when this runs?
+    code: |
+      names = ["ana", "ben", "cai"]
+      scores = [90, 85]
+      print(list(zip(names, scores, strict=True)))
+    choices:
+      - It raises ValueError
+      - It raises IndexError
+      - "It prints [('ana', 90), ('ben', 85)]"
+      - "It prints [('ana', 90), ('ben', 85), ('cai', None)]"
+    answer: It raises ValueError
+    explanation: >-
+      With `strict=True` (Python 3.10 and later), `zip` raises ValueError when one input runs
+      out before the others. Plain `zip` would silently stop at the shortest input and drop
+      'cai'.
+    resources: [python-docs-tutorial]
+
+  - id: py-r021
+    track: python
+    level: hard
+    type: output
+    question: What does this print?
+    code: |
+      values = [4, 10, 13, 7]
+      halves = [half for v in values if (half := v // 2) > 3]
+      print(halves, half)
+    answer: "[5, 6] 3"
+    explanation: >-
+      `:=` assigns a value and returns it within one expression. Inside a comprehension it
+      binds the name in the enclosing scope, so `half` still exists afterwards and holds the
+      last value assigned, 7 // 2 = 3, even though that value failed the filter.
+    resources: [python-docs-tutorial]
+
+  - id: py-r022
+    track: python
+    level: easy
+    type: output
+    question: What does this print?
+    code: |
+      width = 3
+      height = 4
+      print(f"{width * height=}")
+    answer: width * height=12
+    explanation: >-
+      A trailing `=` inside an f-string's braces (Python 3.8 and later) prints the expression's
+      text, an equals sign, then its value. It's a quick way to label debug output.
+    resources: [python-docs-tutorial]
+
+  - id: py-r023
+    track: python
+    level: medium
+    type: multiple_choice
+    question: >-
+      A pure-Python function does 10 seconds of number crunching, and you need its result for 8
+      inputs on an 8-core machine. On standard CPython, which approach can bring the total time
+      well below 80 seconds?
+    choices:
+      - A ThreadPoolExecutor with 8 threads
+      - asyncio.gather over 8 coroutines
+      - A ProcessPoolExecutor with 8 worker processes
+      - Any of these, since each runs the 8 calls concurrently
+    answer: A ProcessPoolExecutor with 8 worker processes
+    explanation: >-
+      Standard CPython's global interpreter lock (GIL) lets only one thread run Python bytecode
+      at a time, so threads take turns on CPU-bound work, and asyncio coroutines all run on one
+      thread anyway. Each process has its own interpreter and lock, so 8 processes can use all 8
+      cores.
+    resources: [python-docs-tutorial]
+
+  - id: py-r024
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      import asyncio
+
+
+      async def fetch(name, delay):
+          await asyncio.sleep(delay)
+          return name
+
+
+      async def main():
+          results = await asyncio.gather(fetch("slow", 0.2), fetch("fast", 0.1))
+          print(results)
+
+
+      asyncio.run(main())
+    answer: "['slow', 'fast']"
+    explanation: >-
+      `asyncio.gather` runs the coroutines concurrently but returns their results in the order
+      they were passed in, not the order they finished. So 'slow' comes first even though
+      'fast' finished earlier.
+    resources: [python-docs-tutorial]
+
+  - id: py-r025
+    track: python
+    level: easy
+    type: short
+    question: >-
+      Since Python 3.9, what can you write in an annotation instead of `typing.List[int]`,
+      without importing anything?
+    answer: list[int]
+    explanation: >-
+      PEP 585 made the built-in collection types generic, so `list[int]`, `dict[str, int]` and
+      `tuple[int, ...]` work directly in annotations. The `typing` aliases such as `List` are
+      deprecated.
+    resources: [python-docs-tutorial]
+
+  - id: py-r026
+    track: python
+    level: easy
+    type: output
+    question: What does this print?
+    code: |
+      queue = ["ana", "ben", "cai"]
+      print(list(enumerate(queue[1:], start=1)))
+    answer: "[(1, 'ben'), (2, 'cai')]"
+    explanation: >-
+      `start=1` only sets the number that counting begins at; it doesn't skip any item. The slice
+      is what leaves out 'ana'.
+    resources: [python-docs-tutorial]
+
+  - id: py-r027
+    track: python
+    level: easy
+    type: output
+    question: What does this print?
+    code: |
+      first, *middle, last = "python"
+      print([first, len(middle), last])
+    answer: "['p', 4, 'n']"
+    explanation: >-
+      A starred target takes whatever the other targets leave over, as a list. Here `first` and
+      `last` take one character each, so `middle` holds the other four.
+    resources: [python-docs-tutorial]
+
+  - id: py-r028
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      from itertools import groupby
+
+      runs = groupby("aabaa")
+      print([(key, len(list(group))) for key, group in runs])
+    answer: "[('a', 2), ('b', 1), ('a', 2)]"
+    explanation: >-
+      `groupby` starts a new group each time the key changes; it doesn't collect equal keys from
+      the whole input. To get one group per key, sort by the same key first.
+    resources: [python-docs-tutorial]
+
+  - id: py-r029
+    track: python
+    level: easy
+    type: multiple_choice
+    question: >-
+      `nums = [1, 2, 3]`. Which of these is an iterator, so that `next()` works on it directly?
+    choices:
+      - nums
+      - iter(nums)
+      - range(3)
+      - sorted(nums)
+    answer: iter(nums)
+    explanation: >-
+      A list or a range is iterable: `iter()` can make an iterator from it, but it has no
+      `__next__` of its own. `sorted` returns a list, while `iter(nums)` returns an iterator.
+    resources: [python-docs-tutorial]
+
+  - id: py-r030
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      from functools import lru_cache
+
+
+      @lru_cache
+      def tags(name):
+          return [name]
+
+
+      first = tags("a")
+      first.append("new")
+      print(tags("a"))
+    answer: "['a', 'new']"
+    explanation: >-
+      The cache stores the object the function returned, not a copy of it, so every hit hands back
+      the same list. Return something immutable, such as a tuple, from a cached function.
+    resources: [python-docs-tutorial]
+
+  - id: py-r031
+    track: python
+    level: medium
+    type: multiple_choice
+    question: What happens on the last line?
+    code: |
+      class Point:
+          __slots__ = ("x", "y")
+
+
+      p = Point()
+      p.z = 1
+    choices:
+      - z goes into p.__dict__
+      - TypeError is raised
+      - AttributeError is raised
+      - z is silently dropped
+    answer: AttributeError is raised
+    explanation: >-
+      `__slots__` reserves storage for the named attributes only, and instances of this class get
+      no `__dict__` to hold any others. That saves memory when there are many instances.
+    resources: [python-docs-tutorial]
+
+  - id: py-r032
+    track: python
+    level: hard
+    type: multiple_choice
+    question: What does this print?
+    code: |
+      class Circle:
+          @property
+          def radius(self):
+              return 1
+
+
+      circle = Circle()
+      circle.__dict__["radius"] = 99
+      print(circle.radius)
+    choices:
+      - "1"
+      - "99"
+      - "None"
+      - It raises AttributeError
+    answer: "1"
+    explanation: >-
+      A property is a data descriptor stored on the class, and a data descriptor takes priority
+      over an entry of the same name in the instance's `__dict__`. So the getter still runs.
+    resources: [python-docs-tutorial]
+
+  - id: py-r033
+    track: python
+    level: hard
+    type: output
+    question: What does this print?
+    code: |
+      class Base:
+          def path(self):
+              return ["Base"]
+
+
+      class Left(Base):
+          def path(self):
+              return ["Left", *super().path()]
+
+
+      class Right(Base):
+          def path(self):
+              return ["Right", *super().path()]
+
+
+      class Child(Left, Right):
+          pass
+
+
+      print(Child().path())
+    answer: "['Left', 'Right', 'Base']"
+    explanation: >-
+      `super()` calls the next class in the instance's method resolution order, here Child, Left,
+      Right, Base. So `super()` inside `Left` reaches `Right`, even though `Left` doesn't inherit
+      from it.
+    resources: [python-docs-tutorial]
+
+  - id: py-r034
+    track: python
+    level: medium
+    type: multiple_choice
+    question: >-
+      Inside `except KeyError as err:`, you run `raise ConfigError("no port") from err`. What does
+      `from err` do?
+    choices:
+      - Raises err again once a caller has finished handling the ConfigError
+      - Copies the message and arguments of err onto the new ConfigError
+      - Hides err from the traceback entirely
+      - Records err as the cause, so the traceback shows both
+    answer: Records err as the cause, so the traceback shows both
+    explanation: >-
+      `raise ... from err` sets `__cause__` on the new exception, and the traceback prints the
+      original one first as its direct cause. `from None` is the form that hides it.
+    resources: [python-docs-tutorial]
+
+  - id: py-r035
+    track: python
+    level: easy
+    type: short
+    question: >-
+      With `p = Path("data/report.csv")` from `pathlib`, which attribute of `p` gives `"report"`?
+    answer: stem
+    accept:
+      - p.stem
+      - .stem
+      - Path.stem
+    explanation: >-
+      `stem` is the file name without its last suffix. `name` is "report.csv", `suffix` is ".csv"
+      and `parent` is the "data" folder.
+    resources: [python-docs-tutorial]
+
+  - id: py-r036
+    track: python
+    level: easy
+    type: multiple_choice
+    question: What is the main reason to write `with open(path) as f:` instead of calling `open` alone?
+    choices:
+      - It closes the file when the block ends, even if an exception is raised
+      - It reads the whole file into memory, so later reads are fast
+      - It catches any OSError raised inside the block and carries on right after it
+      - It locks the file, so no other process can write to it before the block ends
+    answer: It closes the file when the block ends, even if an exception is raised
+    explanation: >-
+      A file is a context manager whose exit step closes it, however the block is left. It doesn't
+      suppress exceptions, and it doesn't lock the file.
+    resources: [python-docs-tutorial]
+
+  - id: py-r037
+    track: python
+    level: easy
+    type: short
+    question: >-
+      Which standard-library serialisation module can run arbitrary code while loading data, so
+      you must never use it on input you don't trust?
+    answer: pickle
+    accept:
+      - the pickle module
+      - pickle module
+      - pickle.load
+      - pickle.loads
+    explanation: >-
+      A pickle can name any importable function and have it called during loading. `json` only
+      builds plain data such as dicts, lists, strings and numbers.
+    resources: [python-docs-tutorial]
+
+  - id: py-r038
+    track: python
+    level: medium
+    type: short
+    question: >-
+      Which class in `typing` do you subclass to describe a type by the methods it has, so that
+      other classes match it without inheriting from it?
+    answer: Protocol
+    accept:
+      - typing.Protocol
+      - a Protocol
+    explanation: >-
+      A `Protocol` gives structural typing: a type checker accepts any class with matching members.
+      `isinstance` works with it only if it is decorated with `@runtime_checkable`.
+    resources: [python-docs-tutorial]
+
+  - id: py-r039
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      class User:
+          @staticmethod
+          def fixed():
+              return User()
+
+          @classmethod
+          def flexible(cls):
+              return cls()
+
+
+      class Admin(User):
+          pass
+
+
+      print([type(Admin.fixed()).__name__, type(Admin.flexible()).__name__])
+    answer: "['User', 'Admin']"
+    explanation: >-
+      A class method receives the class it was called on as `cls`, so it builds an `Admin` here. A
+      static method receives nothing, so it can only use the class it names.
+    resources: [python-docs-tutorial]
+
+  - id: py-r040
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      class Money:
+          def __str__(self):
+              return "five"
+
+          def __repr__(self):
+              return "Money(5)"
+
+
+      coin = Money()
+      print([f"{coin}", coin])
+    answer: "['five', Money(5)]"
+    explanation: >-
+      Formatting an object in an f-string uses `__str__`, but a list shows each of its items with
+      `__repr__`. The quotes around 'five' are there because it is a string inside the list.
+    resources: [python-docs-tutorial]
+
+  - id: py-r041
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      from collections import Counter
+
+      have = Counter(nut=3, bolt=1)
+      need = Counter(nut=1, bolt=4)
+      print([dict(have - need), dict(have + need)])
+    answer: "[{'nut': 2}, {'nut': 4, 'bolt': 5}]"
+    explanation: >-
+      `+` adds the counts and `-` subtracts them, and both keep only results above zero. So `bolt`,
+      at 1 - 4, drops out of the difference.
+    resources: [python-docs-tutorial]
+
+  - id: py-r042
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      from bisect import bisect_left, bisect_right
+
+      scores = [10, 20, 20, 30]
+      print([bisect_left(scores, 20), bisect_right(scores, 20)])
+    answer: "[1, 3]"
+    explanation: >-
+      On a sorted list, `bisect_left` gives the insertion point before any equal items and
+      `bisect_right` the point after them. Their difference is how many times 20 occurs.
+    resources: [python-docs-tutorial]
+
+  - id: py-r043
+    track: python
+    level: hard
+    type: multiple_choice
+    question: What happens when this runs?
+    code: |
+      import heapq
+
+      jobs = []
+      heapq.heappush(jobs, (1, {"name": "build"}))
+      heapq.heappush(jobs, (1, {"name": "test"}))
+    choices:
+      - Both are pushed, and ties keep their insertion order
+      - The second push raises TypeError
+      - The second job replaces the first, as the priorities match
+      - The first push raises TypeError, as a dict is unhashable
+    answer: The second push raises TypeError
+    explanation: >-
+      Tuples compare item by item, so equal priorities make the heap compare the dicts, which don't
+      support `<`. Putting a running counter between the priority and the job avoids this.
+    resources: [python-docs-tutorial]
+
+  - id: py-r044
+    track: python
+    level: easy
+    type: output
+    question: What does this print?
+    code: |
+      cart = {}
+      cart.get("apple", []).append(1)
+      cart.setdefault("pear", []).append(2)
+      print(cart)
+    answer: "{'pear': [2]}"
+    explanation: >-
+      `get` returns the default without storing it, so that appended list is thrown away.
+      `setdefault` inserts the default under the key and then returns it.
+    resources: [python-docs-tutorial]
+
+  - id: py-r045
+    track: python
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      price = 1234.5
+      share = 0.256
+      print([f"{price:,.2f}", f"{share:.1%}", f"{7:03d}"])
+    answer: "['1,234.50', '25.6%', '007']"
+    explanation: >-
+      `,` adds thousands separators and `.2f` fixes two decimals. `%` multiplies by 100 and adds
+      the sign, and `03d` pads an integer with zeros to three characters.
+    resources: [python-docs-tutorial]

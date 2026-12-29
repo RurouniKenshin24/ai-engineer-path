@@ -1,0 +1,6 @@
+description: >-
+  A senior data analyst who has started building pipelines, for a data engineer role. The
+  SQL, dbt, Airflow and BigQuery must-haves are shown; streaming and infrastructure as code
+  are not.
+match: partial
+lacks: [Kinesis, Terraform]

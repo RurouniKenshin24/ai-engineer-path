@@ -1,0 +1,42 @@
+{
+  "suite": "prep",
+  "smoke": false,
+  "complete": true,
+  "date": "2026-12-26",
+  "time": "10:10:33",
+  "model": "claude-sonnet-5-6",
+  "judge_model": "claude-sonnet-5-6",
+  "cases": 10,
+  "errors": 0,
+  "judge_errors": 0,
+  "metrics": {
+    "Faithfulness": {
+      "cases": 10,
+      "passed": 8,
+      "pass_rate": 0.8,
+      "mean_score": 0.8842
+    },
+    "Requirement ids in 01": {
+      "cases": 10,
+      "passed": 10,
+      "pass_rate": 1.0,
+      "mean_score": 1.0
+    },
+    "Requirements addressed": {
+      "cases": 10,
+      "passed": 9,
+      "pass_rate": 0.9,
+      "mean_score": 0.72
+    },
+    "Known gaps stay gaps": {
+      "cases": 10,
+      "passed": 10,
+      "pass_rate": 1.0,
+      "mean_score": 1.0
+    }
+  },
+  "web_search": false,
+  "estimated_cost_usd": 2.492,
+  "estimated_worst_cost_usd": 22.886,
+  "measured_cost_usd": 2.499082
+}

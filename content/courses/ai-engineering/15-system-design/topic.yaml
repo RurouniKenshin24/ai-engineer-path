@@ -1,0 +1,142 @@
+id: t15-system-design
+order: 15
+title: System design for LLM apps
+summary: Putting the course together, from requirements and patterns to cost, latency, limits, fallbacks, safety, monitoring and the interview answer.
+est_minutes: 60
+checked: 2026-12-27
+prerequisites: [t01-llm-fundamentals, t02-calling-apis, t10-rag, t11-agents, t14-evals-llmops]
+prepare: [fcc-system-design]
+resources:
+  [book-genai-sdi, huyen-genai-platform, eugeneyan-llm-patterns, owasp-llm-top10-2026,
+   sre-handling-overload, sre-cascading-failures, twelve-factor-agents, book-ai-engineering]
+exercise: ai-15-capacity-planner
+project:
+  title: A design you can defend
+  brief: >-
+    Pick one of this topic's design prompts, or a feature from your own work written up the
+    same way, with its users, scale and constraints. Write a two-page design under the
+    checklist's headings, with every number's assumption stated. Then test the assumptions
+    that worry you most against a real model: build a thin prototype of the main request path,
+    such as the retrieval and answer steps or one step of the agent, and send it 30 realistic
+    requests. Record each call's input, cached and output tokens from the API's usage, the
+    time to the first token and the total time. Put the measured figures into your capacity
+    planner from the exercise, look up the real rate limits for your account's tier and model
+    on the provider's console, and redo the cost, the peak and the latency budget. Revise the
+    design wherever a measurement disagrees with a guess, and add a short list of what changed
+    and why. Then get it reviewed, by the app's AI review or by a colleague with the
+    checklist, and fix the two most important findings. Finish by presenting the design out
+    loud to someone in 30 minutes, following the six moves, and note which move ran over.
+  skills:
+    - turning a vague brief into stated requirements and assumptions
+    - estimating cost, peak load and latency from measured token counts
+    - planning fallbacks, quotas and safety controls for an LLM feature
+    - explaining a design's trade-offs aloud, under time pressure
+  stretch:
+    - Load-test the prototype at a tenth of your estimated peak, raising the rate gradually,
+      once with a client-side token bucket and once without, and compare the 429s you get
+      and the 95th-percentile time to first token.
+    - Price the same design with two other providers' current price lists, cache discounts and
+      rate limits, and say whether your choice of provider would change.
+    - Make the main provider fail on purpose, with a wrong address or a fake that returns 503,
+      and check that your circuit breaker moves traffic to the fallback and back; then run
+      your evaluation set on the fallback and compare its scores with the main model's.
+    - Take a second design prompt you haven't written up, answer it in a recorded 45-minute
+      mock interview, and compare the time you spent on each move with the plan.
+design_prompts:
+  - id: dp-15-support-bot
+    prompt: >-
+      A support assistant for a software company's 10,000 users. Customers of a
+      project-management app ask how-to and billing questions in a chat window inside the app,
+      in English and Spanish. The assistant answers from 1,200 help-centre articles, can look up
+      the signed-in customer's plan, invoices and open tickets, and hands the conversation to a
+      human agent when it can't help or the customer asks for one. Expect about 3,000
+      conversations each weekday and a few hundred on a weekend day, 4 questions each on
+      average; two-thirds of each weekday's conversations start between 9:00 and 12:00 in one
+      time zone. The first words of a reply must appear within 2 seconds. The model budget is
+      $3,000 a month. A reply must never show another customer's data, and support staff must be
+      able to see what the assistant read before it answered.
+    checklist:
+      - Estimates the monthly cost and the peak requests and tokens per minute, with assumptions
+      - Compares the peak with a named rate limit and says what happens above it
+      - Splits the 2-second target into a latency budget for each step of a reply
+      - Takes the customer's identity for account lookups from the session, never from the model
+      - Defines when to hand over to a human agent, who gets the chat and what the assistant read
+      - Names the fallback when the model provider fails or rate limits the assistant
+      - Describes an evaluation set and the production metrics that show answer quality
+  - id: dp-15-wiki-access
+    prompt: >-
+      An assistant that answers questions from a company's wiki. A 2,000-person company keeps
+      60,000 pages in its wiki and shared drive: policies, runbooks, project notes and HR pages.
+      Each page is visible to certain groups, such as everyone, engineering, finance, HR or one
+      project team. About 300 pages change each day, and when someone loses access to a page or
+      it is deleted, answers must stop using it within 1 hour. Employees ask about 5,000
+      questions a day in the company's chat tool and expect an answer with links to its sources
+      within 6 seconds. All data and processing must stay in the EU, and nothing confidential
+      may be used to train a model.
+    checklist:
+      - Filters retrieval by the asking employee's permissions before the model sees any passage
+      - Explains how edits, permission changes and deletions reach the index within 1 hour
+      - States the chunking, retrieval and reranking choices, each with a reason
+      - Requires citations to source pages and says what happens when nothing relevant is found
+      - Describes an evaluation set and names its retrieval and answer metrics
+      - Shows where documents, embeddings, prompts and logs are stored and processed in the EU,
+        and the data terms that keep them out of training
+      - Estimates the indexing cost, the cost per question and the time to an answer against 6 seconds
+  - id: dp-15-expense-agent
+    prompt: >-
+      An agent that files expense reports for 5,000 employees. Employees forward receipts
+      (photos, PDFs and emails) to an address or upload them in an app. The agent reads each
+      receipt, matches it to a transaction on the corporate card, picks a category and a project
+      code, checks the travel policy and drafts the month's report. Nothing is submitted until
+      the employee approves the draft, and items over $500 or outside the policy also need the
+      manager's approval. Most receipts arrive in the last three days of the month, up to 40,000
+      a day, and every draft must be ready by the second working day of the next month. The
+      company already runs MCP servers for the card and HR systems; the finance system has only
+      an HTTP API, which accepts each submission ID once and allows 10 requests a second.
+      Auditors must be able to see, for every line of a report, where each value came from.
+    checklist:
+      - Lists the agent's tools, their permissions, and the actions that need a person's approval
+      - Says which steps are fixed in code and which are left to the model, with reasons
+      - Sets step, token and time budgets per receipt and what happens when one runs out
+      - Checks extracted amounts, dates and currencies in code before a report is drafted
+      - Absorbs the month-end peak with a queue, and retries without submitting a report twice
+      - Defends against instructions hidden in receipts and forwarded emails
+      - Keeps an audit trail of every model call, tool call and approval behind each report line
+  - id: dp-15-review-tagging
+    prompt: >-
+      A pipeline that tags 200,000 new product reviews every day. An online shop wants every new
+      review labelled with its sentiment, the product aspects it mentions from a fixed list of
+      40, and whether it breaks the review policy (abuse, personal data or spam). About 200,000
+      reviews arrive each day, rising to 1,000,000 a day in the week after a big sale. Labels
+      must reach the merchandising dashboard within 6 hours, but a review that breaks the policy
+      must be hidden from the site within 10 minutes of being posted. The model budget is $2,500
+      a month. Reviews come in 12 languages and often contain names, email addresses and phone
+      numbers.
+    checklist:
+      - Splits the work into a fast path and a slower path, with the deadline each one meets
+      - Prices ordinary and sale weeks against the budget, with the model tier and any batch discount
+      - Checks the sale-week peak against rate limits and says how a queue absorbs it
+      - Defines the output schema and what happens to replies that fail validation
+      - Measures label quality against a human-labelled sample in each language
+      - Says how personal data in reviews is handled before it reaches the model and the logs
+      - Watches for drift, such as a shift in the labels or a new language or product line
+  - id: dp-15-writing-assistant
+    prompt: >-
+      A writing assistant for the 1 million users of a notes app. The app adds "improve this
+      paragraph", "summarise this note" and "continue writing" buttons. About 150,000 users are
+      active on a weekday, and each uses the buttons about 6 times on a day they are active; 8%
+      of all users pay, and the model budget is $30,000 a month. The text streams into the
+      editor: the first words must appear within 1 second for "continue writing" and within 3
+      seconds for the others. Free users get 20 uses a day; paid users have no daily cap but a
+      fair-use policy. The company has contracts with two model providers and must keep the
+      buttons working if either has an outage. Notes are private: providers may not train on
+      them or keep them longer than needed, and scripts calling the buttons in a loop must not
+      run up the bill.
+    checklist:
+      - Gives peak requests and tokens per minute and monthly cost, split by free and paid users
+      - Sets a latency budget for each button that meets its first-words target
+      - Sends each button to a model tier and says why
+      - Says when traffic switches to the second provider and how its prompts and quality are checked
+      - Enforces per-user quotas and spending caps against abuse
+      - Names the data terms each provider must offer so that notes are not trained on or kept
+      - Lists the production metrics and alerts, including cost per user

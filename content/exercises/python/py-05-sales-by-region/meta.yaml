@@ -1,0 +1,9 @@
+id: py-05-sales-by-region
+title: Total sales from a CSV stream
+track: python
+pattern: files, csv, generators
+level: medium
+est_minutes: 15
+language: python
+tags: [csv, decimal, generators, streams]
+resources: [python-docs-tutorial]

@@ -1,0 +1,10 @@
+id: al-01-pair-sum
+title: Two numbers that add up to a target
+track: algorithms
+pattern: hash map
+level: easy
+est_minutes: 10
+language: python
+tags: [hash-map, dict, arrays, lookup]
+leetcode_link: https://leetcode.com/problems/two-sum/
+resources: [fcc-dsa-python, neetcode-roadmap]

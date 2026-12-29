@@ -1,0 +1,44 @@
+questions:
+  - id: py-r001
+    track: python
+    level: medium
+    type: multiple_choice
+    question: What does this print?
+    code: |
+      def collect(item, bucket=[]):
+          bucket.append(item)
+          return bucket
+
+
+      collect(1)
+      print(collect(2))
+    choices:
+      - "[1, 2]"
+      - "[2]"
+      - "[1]"
+      - "[2, 1]"
+    answer: "[1, 2]"
+    explanation: The default list is created once, when the function is defined, and then shared.
+    resources: [python-docs-tutorial]
+  - id: py-r002
+    track: python
+    level: easy
+    type: output
+    question: What does this print?
+    code: |
+      first = [1]
+      second = first
+      second.append(2)
+      print(first)
+    answer: "[1, 2]"
+    explanation: Assignment does not copy a list, so both names refer to the same object.
+    resources: [python-docs-tutorial]
+  - id: py-r003
+    track: python
+    level: easy
+    type: short
+    question: What is the average time complexity of looking up a key in a dict?
+    answer: O(1)
+    accept: ["constant"]
+    explanation: A dict is a hash table, so the key's hash leads almost directly to its entry.
+    resources: [python-docs-tutorial]

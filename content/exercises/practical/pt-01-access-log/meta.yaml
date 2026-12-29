@@ -1,0 +1,9 @@
+id: pt-01-access-log
+title: Parse access-log lines
+track: practical
+pattern: regex parsing
+level: easy
+est_minutes: 15
+language: python
+tags: [regex, datetime, logs, dataclasses]
+resources: [fcc-system-design]

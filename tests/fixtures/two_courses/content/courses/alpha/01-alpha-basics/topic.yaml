@@ -1,0 +1,11 @@
+id: t01-alpha-basics
+order: 1
+title: Alpha basics
+summary: The one topic of the alpha course.
+est_minutes: 20
+checked: 2026-12-28
+exercise: ai-99-alpha
+project:
+  title: Count the words in your notes
+  brief: Write a script that counts the words in each of your notes.
+  skills: [text handling]

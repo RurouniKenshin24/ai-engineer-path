@@ -1,0 +1,10 @@
+id: al-10-all-subsets
+title: All subsets
+track: algorithms
+pattern: backtracking
+level: medium
+est_minutes: 15
+language: python
+tags: [backtracking, recursion, subsets]
+leetcode_link: https://leetcode.com/problems/subsets/
+resources: [fcc-dsa-python, neetcode-roadmap]

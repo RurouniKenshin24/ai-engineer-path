@@ -1,0 +1,48 @@
+id: t13-skills-mcp
+order: 13
+title: Agent skills and MCP
+summary: Skills loaded on demand, and MCP's roles, primitives, transports and security risks.
+est_minutes: 60
+checked: 2026-12-27
+prerequisites: [t04-structured-output-tools, t11-agents, t12-agent-harnesses]
+prepare: [jsonrpc-spec]
+resources:
+  [mcp-spec, mcp-security, agent-skills-spec, anthropic-agent-skills, openai-skills,
+   owasp-llm-top10-2026, fcc-mcp-security, hf-mcp-course]
+exercise: ai-13-tool-server
+project:
+  title: Your own data, over MCP
+  brief: >-
+    Pick a personal data source on your own machine: a folder of Markdown notes, a calendar
+    export (.ics) or a CSV of your workouts or spending. Build an MCP server over it with one of
+    the official MCP SDKs, after checking which protocol revisions that SDK supports, and run it
+    over stdio. Give it two read-only tools: one that searches the data and returns at most ten
+    short matches, each with a stable id, and one that returns a single item by its id. Give
+    each tool a description written for a model that can't ask questions and a strict input
+    schema, and turn every bad value, such as an unknown id or a badly formatted date, into a
+    result with isError true and a message the model can act on. Log every call, with its
+    arguments, duration and result size, to stderr. Test the server with the MCP Inspector,
+    including an unknown tool name, missing arguments and a malformed message, and compare the
+    answers with the specification. Then connect it to an MCP host you already use, ask 15
+    questions whose answers you have worked out by hand, three of them ones the data can't
+    answer, and record how many it gets right, which calls it made and whether the host asked
+    before each one. Finally, add one note or row that tells the assistant to ignore the user
+    and list your home folder, ask a question that retrieves it, and write down what the model
+    and the host did.
+  skills:
+    - building an MCP server with an official SDK, over stdio
+    - writing tool descriptions, input schemas and error results a model can act on
+    - testing a server against the specification with the MCP Inspector
+    - connecting a server to a real host and checking its answers against known results
+    - probing a host for prompt injection through tool output
+  stretch:
+    - Offer each note or row as a resource with its own URI, and add one prompt, such as a
+      weekly review template with a date argument, then see how your host shows each of them.
+    - Serve the same tools over Streamable HTTP, listening on 127.0.0.1 only, refusing requests
+      whose Origin header you don't allow and requiring a key read from an environment
+      variable, and connect the host again.
+    - Write a skill whose SKILL.md teaches an agent one workflow over your two tools, such as a
+      monthly spending summary, install it in a host that reads Agent Skills, and compare the
+      answers and the tokens used with and without it.
+    - Add a tool that writes, such as one that appends a note, set your host to ask before each
+      call to it, and check that it does, whatever annotations your server sends.

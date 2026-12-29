@@ -1,0 +1,9 @@
+id: ai-14-eval-harness
+title: Eval harness
+track: ai
+pattern: running cases, grading replies and comparing two runs by tag
+level: easy
+est_minutes: 15
+language: python
+tags: [evals, testing, grading, regression, dicts]
+resources: [hamel-evals-faq, anthropic-agent-evals]

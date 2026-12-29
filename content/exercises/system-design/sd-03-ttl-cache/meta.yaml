@@ -1,0 +1,9 @@
+id: sd-03-ttl-cache
+title: LRU cache with TTL
+track: system-design
+pattern: least-recently-used eviction with per-entry expiry, hit and miss counts and an injected clock
+level: medium
+est_minutes: 20
+language: python
+tags: [system-design, caching, lru, ttl, ordered-dict]
+resources: [redis-eviction, aws-caching-challenges]

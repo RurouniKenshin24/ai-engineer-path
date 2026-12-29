@@ -1,0 +1,10 @@
+id: al-04-balanced-brackets
+title: Balanced brackets
+track: algorithms
+pattern: stack
+level: easy
+est_minutes: 10
+language: python
+tags: [stack, strings, parsing]
+leetcode_link: https://leetcode.com/problems/valid-parentheses/
+resources: [fcc-dsa-python, neetcode-roadmap]

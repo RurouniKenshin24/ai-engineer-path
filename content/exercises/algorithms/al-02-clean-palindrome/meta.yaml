@@ -1,0 +1,10 @@
+id: al-02-clean-palindrome
+title: Palindrome after cleaning
+track: algorithms
+pattern: two pointers
+level: easy
+est_minutes: 10
+language: python
+tags: [two-pointers, strings]
+leetcode_link: https://leetcode.com/problems/valid-palindrome/
+resources: [fcc-dsa-python, neetcode-roadmap]

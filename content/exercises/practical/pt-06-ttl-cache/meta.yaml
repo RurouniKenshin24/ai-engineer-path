@@ -1,0 +1,10 @@
+id: pt-06-ttl-cache
+title: TTL cache with a size limit
+track: practical
+pattern: caching
+level: hard
+est_minutes: 25
+language: python
+tags: [caching, ordered-dict, classes, time]
+leetcode_link: https://leetcode.com/problems/lru-cache/
+resources: [fcc-system-design]

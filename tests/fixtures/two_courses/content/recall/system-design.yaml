@@ -1,0 +1,105 @@
+questions:
+  - id: sd-r901
+    track: system-design
+    level: easy
+    type: short
+    topic: s01-caching
+    question: What does a cache keep?
+    answer: "recent answers"
+    explanation: It keeps answers so the next ask is fast.
+  - id: sd-r902
+    track: system-design
+    level: easy
+    type: short
+    topic: s01-caching
+    question: What is a lookup the cache answers called?
+    answer: "a hit"
+    explanation: A hit finds the answer in the cache.
+  - id: sd-r903
+    track: system-design
+    level: medium
+    type: short
+    topic: s01-caching
+    question: What is a lookup the cache cannot answer called?
+    answer: "a miss"
+    explanation: A miss goes on to the slower store.
+  - id: sd-r904
+    track: system-design
+    level: easy
+    type: short
+    topic: s01-caching
+    course: true
+    question: What can a cached answer be?
+    answer: "stale"
+    explanation: The store may have changed since it was cached.
+  - id: sd-r905
+    track: system-design
+    level: medium
+    type: short
+    topic: s01-caching
+    course: true
+    question: What share of lookups is 3 hits and 1 miss?
+    answer: "0.75"
+    explanation: Three of the four lookups were hits.
+  - id: sd-r906
+    track: system-design
+    level: hard
+    type: short
+    topic: s01-caching
+    course: true
+    question: What is the hit rate with no lookups?
+    answer: "0"
+    explanation: With nothing asked, nothing was answered.
+  - id: sd-r907
+    track: system-design
+    level: easy
+    type: short
+    topic: s02-link-shortener
+    question: What does a link shortener turn a long link into?
+    answer: "a short one"
+    explanation: It maps a short code to the long link.
+  - id: sd-r908
+    track: system-design
+    level: easy
+    type: short
+    topic: s02-link-shortener
+    question: Where does a visitor of a short link go?
+    answer: "the long link"
+    explanation: The service redirects to the long link.
+  - id: sd-r909
+    track: system-design
+    level: medium
+    type: short
+    topic: s02-link-shortener
+    question: What must every short code be?
+    answer: "unique"
+    explanation: Two links cannot share one code.
+  - id: sd-r910
+    track: system-design
+    level: medium
+    type: short
+    topic: s02-link-shortener
+    course: true
+    question: What keeps popular links fast?
+    answer: "a cache"
+    explanation: Popular codes are answered from memory.
+  - id: sd-r911
+    track: system-design
+    level: easy
+    type: short
+    topic: s02-link-shortener
+    course: true
+    question: Name one way to make short codes.
+    answer: "a counter"
+    accept: ["a hash", "hash", "counter"]
+    explanation: A counter or a hash can both make codes.
+  - id: sd-r912
+    track: system-design
+    level: hard
+    type: short
+    topic: s02-link-shortener
+    course: true
+    question: Which is read more often, a link or its creation?
+    answer: "the link"
+    accept: ["link", "reads"]
+    explanation: Each link is made once and followed many times.

@@ -1,0 +1,13 @@
+Tamsin Verhoeven
+tamsin.verhoeven@example.invalid
+
+Backend Engineer, Corvid Harbor Labs, 2021–2025
+- Built a Python order-routing service handling 2 million requests a day
+- Cut checkout latency by 35% by adding Redis caching
+- Mentored two junior engineers
+
+Software Engineer, Pebblequill Systems, 2018–2021
+- Wrote nightly ETL jobs in Python and PostgreSQL for billing reports
+
+Skills: Python, PostgreSQL, Redis, Docker
+Education: BSc Computer Science, Northmoor Polytechnic, 2018

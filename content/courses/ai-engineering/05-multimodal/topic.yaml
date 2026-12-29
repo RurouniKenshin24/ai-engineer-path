@@ -1,0 +1,40 @@
+id: t05-multimodal
+order: 5
+title: Multimodal input
+summary: Sending images, PDFs and audio to a model, what they cost, and keeping uploads private.
+est_minutes: 60
+checked: 2026-12-26
+prerequisites:
+  [t01-llm-fundamentals, t02-calling-apis, t03-prompt-engineering, t04-structured-output-tools]
+prepare: [mdn-mime-types, mdn-base64]
+resources:
+  [hf-vlms-explained, anthropic-vision, openai-vision, gemini-image-understanding, tesseract-docs,
+   hf-audio-course]
+exercise: ai-05-image-message
+project:
+  title: Receipt reader
+  brief: >-
+    Photograph 20 real receipts, or whiteboards after meetings, with your phone, and type the
+    right answers for each into a small file by hand: for a receipt the merchant, date, currency,
+    line items, tax and total. Write a command-line tool that takes a folder of such photos,
+    checks each file's type from its bytes, refuses unsupported files, strips the metadata, and
+    downscales each image to a size you choose. It sends each image to a hosted vision model with
+    a JSON schema for the fields, validates the reply with code (the date parses, the line items
+    and tax add up to the total, required fields are present) and prints one JSON object per
+    photo, with a flag on any that fail a check. Record the input tokens and cost of every call
+    from the response's usage, then run the whole set at two image sizes and compare accuracy
+    against your hand-typed answers, cost per receipt and the number flagged, and write up the
+    size you would ship and why.
+  skills:
+    - detecting file types from bytes and checking size limits
+    - sending images to a vision model as base64 or by file ID
+    - trading image resolution against accuracy and cost
+    - extracting structured JSON from images and validating it with code
+    - removing metadata and personal data before upload
+  stretch:
+    - Run a local OCR engine such as Tesseract on the same photos, send its text to a text-only
+      model, and compare accuracy and cost with the vision route.
+    - Send the image and its OCR text together, and flag fields where the model and the OCR
+      disagree.
+    - Accept PDF receipts as well, using the PDF's own text when it has a text layer and page
+      images when it is a scan.

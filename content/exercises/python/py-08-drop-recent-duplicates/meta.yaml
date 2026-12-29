@@ -1,0 +1,9 @@
+id: py-08-drop-recent-duplicates
+title: Drop recently repeated events
+track: python
+pattern: generators, deque
+level: hard
+est_minutes: 25
+language: python
+tags: [generators, deque, sliding-window, streams]
+resources: [python-docs-tutorial]

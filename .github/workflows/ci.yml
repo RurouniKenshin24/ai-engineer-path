@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false  # no later step pushes: leave no token in .git/config
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.11.8"  # the uv the lock file was made with
+      - run: uv sync --locked --all-extras --group dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+      - run: uv run practice dev validate
+      - run: uv run practice dev resources --check
+      - name: No litellm anywhere in the dependency tree
+        # The tree goes to a file first: in a pipe, a failing `uv tree` would pass the check.
+        run: |
+          uv tree --locked --all-groups --universal > "$RUNNER_TEMP/tree.txt"
+          if grep -qi litellm "$RUNNER_TEMP/tree.txt"; then exit 1; fi
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # every commit is scanned, not just the last
+          persist-credentials: false  # no later step pushes: leave no token in .git/config
+      # The MIT-licensed gitleaks command itself, which needs no licence key, built from the
+      # release that .pre-commit-config.yaml uses, v8.30.1. Change the two together. Go's
+      # checksum database fixes what a module version holds, so the tag can't be moved under
+      # this pin. The runner's own Go starts the build; GOTOOLCHAIN has it fetch the Go that
+      # release's go.mod asks for.
+      - name: Scan the history for secrets
+        env:
+          GOTOOLCHAIN: go1.24.11
+        run: go run github.com/zricethezav/gitleaks/v8@v8.30.1 git --redact --no-banner --verbose .

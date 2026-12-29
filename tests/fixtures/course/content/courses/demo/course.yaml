@@ -1,0 +1,12 @@
+id: demo
+title: AI engineering
+subject: AI engineering
+order: 1
+topic_prefix: t
+recall_track: ai-engineering
+exercise_track: ai
+groups:
+  - first: 1
+    last: 1
+    kind: lessons
+    pages: [3, 5]

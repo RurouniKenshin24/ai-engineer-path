@@ -1,0 +1,43 @@
+id: t08-embeddings
+order: 8
+title: Embeddings and semantic search
+summary: Turning text into vectors, comparing them, and finding things by meaning, by keyword or both.
+est_minutes: 60
+checked: 2026-12-26
+prerequisites: [t01-llm-fundamentals, t02-calling-apis, t06-open-models-frameworks]
+prepare: [3b1b-dot-products, google-mlcc-embeddings]
+resources:
+  [openai-embeddings, gemini-embeddings, anthropic-embeddings, sbert-semantic-search,
+   hf-semantic-search, google-recsys-course]
+exercise: ai-08-semantic-search
+project:
+  title: Search your own notes
+  brief: >-
+    Gather at least 300 items of your own: notes, saved bookmarks with the text of each page,
+    or product reviews you have written or collected. Write a command-line tool that embeds
+    every item once with a hosted embedding model, in batches, and stores each vector in a
+    local file or SQLite database together with the model name, the dimension and the input
+    type that produced it, so a change of model can never mix two kinds of vector. Give it
+    three search modes: keyword search with BM25 (a small library or your own code), vector
+    search that ranks normalised vectors by cosine over the whole collection, and hybrid
+    search that merges the two with reciprocal rank fusion. Then write 30 queries by hand,
+    each with the items that should come back: some worded with none of the item's words,
+    some built around an exact name, number or code, and five that nothing in the collection
+    answers. Measure recall@5 for each mode, and choose a similarity cut-off that flags the
+    five unanswerable queries without hiding good results. Run everything again at a smaller
+    dimension, through the API's own option, and with an open model on your own machine, and
+    write up recall, storage size, embedding cost from the responses' usage and query time
+    for each setup, ending with the one you would ship and why.
+  skills:
+    - calling an embeddings API in batches and storing vectors with their settings
+    - normalising vectors and ranking them by cosine similarity
+    - merging keyword and vector results with reciprocal rank fusion
+    - measuring retrieval with recall@k on hand-labelled queries
+    - trading dimensions against recall, storage and cost
+  stretch:
+    - Add weighted score fusion next to reciprocal rank fusion, tune its weight on half the
+      queries, and check on the other half whether it still beats both single modes.
+    - Add a "more like this" command for any item, and use maximal marginal relevance to stop
+      the top five repeating each other; compare it with plain similarity on ten items.
+    - Cluster the collection with k-means on the vectors, have a chat model name each cluster
+      from five of its members, and compare the names with the themes you would have chosen.

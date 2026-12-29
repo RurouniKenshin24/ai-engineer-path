@@ -1,0 +1,5 @@
+description: >-
+  A senior SRE for an SRE role at a payments company. Every must-have is on the resume; card
+  payment compliance is not, and must stay a gap.
+match: strong
+lacks: [PCI]

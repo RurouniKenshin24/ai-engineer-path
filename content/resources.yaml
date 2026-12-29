@@ -1,0 +1,2020 @@
+resources:
+  - id: python-docs-tutorial
+    title: The Python Tutorial
+    url: https://docs.python.org/3/tutorial/
+    type: course
+    cost: free
+    topics: [python]
+  - id: fcc-dsa-python
+    title: Learn Data Structures and Algorithms in Python with Visualizations
+    url: https://youtu.be/ybe6EGe_wjo
+    type: video
+    cost: free
+    topics: [algorithms, python]
+  - id: neetcode-roadmap
+    title: NeetCode roadmap
+    url: https://neetcode.io/roadmap
+    type: course
+    cost: free
+    topics: [algorithms, interviews]
+  - id: fcc-system-design
+    title: Design Software Systems Like a Senior Engineer – Complete Course
+    url: https://youtu.be/soTfFFIQQ8U
+    type: video
+    cost: free
+    topics: [system-design, practical]
+  - id: anthropic-academy
+    title: Anthropic Academy
+    url: https://anthropic.skilljar.com/
+    type: course
+    cost: free
+    topics: [ai-engineering, agents, mcp]
+  - id: hf-agents-course
+    title: Hugging Face Agents Course
+    url: https://github.com/huggingface/agents-course
+    type: course
+    cost: free
+    topics: [agents, ai-engineering]
+  - id: ms-ai-agents-beginners
+    title: AI Agents for Beginners (Microsoft)
+    url: https://github.com/microsoft/ai-agents-for-beginners
+    type: course
+    cost: free
+    topics: [agents, ai-engineering]
+  - id: twelve-factor-agents
+    title: 12-Factor Agents
+    url: https://github.com/humanlayer/12-factor-agents
+    type: repo
+    cost: free
+    topics: [agents, system-design]
+  - id: hamel-blog
+    title: Hamel Husain's blog
+    url: https://hamel.dev
+    type: blog
+    cost: free
+    topics: [evals, ai-engineering]
+  - id: ai-engineering-hub
+    title: AI Engineering Hub
+    url: https://github.com/patchy631/ai-engineering-hub
+    type: repo
+    cost: free
+    topics: [ai-engineering, rag, agents]
+  - id: deepeval
+    title: DeepEval
+    url: https://github.com/confident-ai/deepeval
+    type: repo
+    cost: free
+    topics: [evals]
+  - id: fcc-codex-agents
+    title: Codex & AI Coding Agents – Learn Agentic Coding
+    url: https://youtu.be/ajfQWhGQGLE
+    type: video
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: fcc-agents-beginners
+    title: AI Agents for Beginners – From Architecture to a Working Sales & Lead Enrichment Agent
+    url: https://youtu.be/5tigibIvyFo
+    type: video
+    cost: free
+    topics: [agents]
+  - id: fcc-agents-js
+    title: Build AI Agents From Scratch with JavaScript – Full Course
+    url: https://youtu.be/mIIqpQvEkH8
+    type: video
+    cost: free
+    topics: [agents]
+    note: JavaScript
+  - id: fcc-mcp-security
+    title: MCP Security Fundamentals Course
+    url: https://youtu.be/gYXLRMycVMk
+    type: video
+    cost: free
+    topics: [mcp, security]
+  - id: fcc-backend-security
+    title: Cybersecurity for Back End Developers – Full Course
+    url: https://youtu.be/aFfeYlz90vw
+    type: video
+    cost: free
+    topics: [security]
+  - id: grind75
+    title: Grind 75
+    url: https://www.techinterviewhandbook.org/grind75/
+    type: course
+    cost: free
+    topics: [algorithms, interviews]
+  - id: book-ai-engineering
+    title: AI Engineering (Chip Huyen)
+    url: https://www.oreilly.com/library/view/ai-engineering/9781098166298/
+    type: book
+    cost: paid
+    topics: [ai-engineering, evals, rag]
+  - id: book-genai-sdi
+    title: Generative AI System Design Interview
+    url: https://bytebytego.com/courses/genai-system-design-interview
+    type: book
+    cost: paid
+    topics: [system-design, ai-engineering, interviews]
+  - id: karpathy-intro-llms
+    title: Intro to Large Language Models (Andrej Karpathy)
+    url: https://youtu.be/zjkBMFhNj_g
+    type: video
+    cost: free
+    topics: [ai-engineering]
+  - id: hf-bpe-tokenization
+    title: Byte-Pair Encoding tokenization (Hugging Face LLM Course)
+    url: https://huggingface.co/learn/llm-course/chapter6/5
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: hf-llm-inference
+    title: Deep dive into text generation inference with LLMs (Hugging Face LLM Course)
+    url: https://huggingface.co/learn/llm-course/chapter1/8
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: aws-backoff-jitter
+    title: Exponential Backoff and Jitter (AWS Architecture Blog)
+    url: https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/
+    type: blog
+    cost: free
+    topics: [ai-engineering, system-design]
+  - id: sre-cascading-failures
+    title: Addressing Cascading Failures (Google SRE book)
+    url: https://sre.google/sre-book/addressing-cascading-failures/
+    type: book
+    cost: free
+    topics: [ai-engineering, system-design]
+  - id: mdn-http-overview
+    title: Overview of HTTP (MDN)
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
+    type: course
+    cost: free
+    topics: [ai-engineering, system-design]
+  - id: mdn-sse
+    title: Using server-sent events (MDN)
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: dair-prompt-guide
+    title: Prompt Engineering Guide (DAIR.AI)
+    url: https://www.promptingguide.ai/
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: json-schema-guide
+    title: Understanding JSON Schema
+    url: https://json-schema.org/understanding-json-schema/reference
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: owasp-llm-top10
+    title: OWASP Top 10 for LLM Applications 2025
+    url: https://genai.owasp.org/llm-top-10/
+    type: course
+    cost: free
+    topics: [security, ai-engineering]
+  - id: mdn-mime-types
+    title: MIME types (MDN)
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: mdn-base64
+    title: Base64 (MDN glossary)
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Base64
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: hf-vlms-explained
+    title: Vision Language Models Explained (Hugging Face)
+    url: https://huggingface.co/blog/vlms
+    type: blog
+    cost: free
+    topics: [ai-engineering]
+  - id: anthropic-vision
+    title: Vision (Claude API docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/vision
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: openai-vision
+    title: Images and vision (OpenAI API docs)
+    url: https://developers.openai.com/api/docs/guides/images-vision
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: gemini-image-understanding
+    title: Image understanding (Gemini API docs)
+    url: https://aistudio.google.com/docs/image-understanding?generate-content=true
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: tesseract-docs
+    title: Tesseract OCR documentation
+    url: https://tesseract-ocr.github.io/tessdoc/
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: hf-audio-course
+    title: Hugging Face Audio Course
+    url: https://huggingface.co/learn/audio-course/chapter0/introduction
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: owasp-api-bola
+    title: Broken Object Level Authorization (OWASP API Security Top 10)
+    url: https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/
+    type: course
+    cost: free
+    topics: [security, ai-engineering]
+  - id: hf-llm-course-hub
+    title: The Hugging Face Hub (Hugging Face LLM Course, chapter 4)
+    url: https://huggingface.co/learn/llm-course/chapter4/1
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: osi-open-source-ai
+    title: The Open Source AI Definition (Open Source Initiative)
+    url: https://opensource.org/ai/open-source-ai-definition
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: hf-model-cards
+    title: Model cards (Hugging Face Hub docs)
+    url: https://huggingface.co/docs/hub/model-cards
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: hf-pickle-security
+    title: Pickle scanning and safer formats (Hugging Face Hub docs)
+    url: https://huggingface.co/docs/hub/security-pickle
+    type: course
+    cost: free
+    topics: [ai-engineering, security]
+  - id: hf-optimize-llm
+    title: Optimizing your LLM in production (Hugging Face blog)
+    url: https://huggingface.co/blog/optimize-llm
+    type: blog
+    cost: free
+    topics: [ai-engineering]
+  - id: llama-cpp
+    title: llama.cpp
+    url: https://github.com/ggml-org/llama.cpp
+    type: repo
+    cost: free
+    topics: [ai-engineering]
+  - id: vllm-docs
+    title: vLLM documentation
+    url: https://docs.vllm.ai/en/latest/
+    type: course
+    cost: free
+    topics: [ai-engineering, system-design]
+  - id: langchain-docs
+    title: LangChain overview (LangChain docs)
+    url: https://docs.langchain.com/oss/python/langchain/overview
+    type: course
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: langchain-runnable
+    title: The Runnable interface (LangChain reference)
+    url: https://reference.langchain.com/python/langchain-core/runnables/base/Runnable
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: langgraph-docs
+    title: LangGraph overview (LangChain docs)
+    url: https://docs.langchain.com/oss/python/langgraph/overview
+    type: course
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: llamaindex-docs
+    title: LlamaIndex framework documentation
+    url: https://developers.llamaindex.ai/python/framework/
+    type: course
+    cost: free
+    topics: [ai-engineering, rag]
+  - id: python-data-model
+    title: Emulating numeric types, the operator methods (Python data model)
+    url: https://docs.python.org/3/reference/datamodel.html#emulating-numeric-types
+    type: course
+    cost: free
+    topics: [python, ai-engineering]
+  - id: hf-llm-course-sft
+    title: Supervised Fine-Tuning (Hugging Face LLM Course)
+    url: https://huggingface.co/learn/llm-course/chapter11/1
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: trl-sft-docs
+    title: SFT Trainer (Hugging Face TRL documentation)
+    url: https://huggingface.co/docs/trl/sft_trainer
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: hf-peft-docs
+    title: PEFT documentation (Hugging Face)
+    url: https://huggingface.co/docs/peft/index
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: gemini-tuning-docs
+    title: Introduction to tuning (Gemini on Google Cloud)
+    url: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: bedrock-customization
+    title: Customize your model (Amazon Bedrock documentation)
+    url: https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: 3b1b-dot-products
+    title: Dot products and duality (3Blue1Brown)
+    url: https://www.3blue1brown.com/lessons/dot-products
+    type: video
+    cost: free
+    topics: [ai-engineering]
+  - id: google-mlcc-embeddings
+    title: Embeddings (Google Machine Learning Crash Course)
+    url: https://developers.google.com/machine-learning/crash-course/embeddings
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: openai-embeddings
+    title: Vector embeddings (OpenAI API docs)
+    url: https://developers.openai.com/api/docs/guides/embeddings
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: gemini-embeddings
+    title: Embeddings (Gemini API docs)
+    url: https://aistudio.google.com/docs/embeddings?generate-content=true
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: anthropic-embeddings
+    title: Embeddings (Claude API docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/embeddings
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: sbert-semantic-search
+    title: Semantic search (Sentence Transformers documentation)
+    url: https://sbert.net/examples/sentence_transformer/applications/semantic-search/README.html
+    type: course
+    cost: free
+    topics: [ai-engineering, rag]
+  - id: hf-semantic-search
+    title: Semantic search with FAISS (Hugging Face LLM Course)
+    url: https://huggingface.co/learn/llm-course/chapter5/6
+    type: course
+    cost: free
+    topics: [ai-engineering, rag]
+  - id: google-recsys-course
+    title: Recommendation Systems (Google for Developers)
+    url: https://developers.google.com/machine-learning/recommendation
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: pgvector
+    title: pgvector, vector search for PostgreSQL
+    url: https://github.com/pgvector/pgvector
+    type: repo
+    cost: free
+    topics: [ai-engineering, rag]
+  - id: faiss-indexes
+    title: FAISS indexes (FAISS wiki)
+    url: https://github.com/facebookresearch/faiss/wiki/Faiss-indexes
+    type: repo
+    cost: free
+    topics: [ai-engineering, rag]
+  - id: hnswlib-params
+    title: HNSW algorithm parameters (hnswlib)
+    url: https://github.com/nmslib/hnswlib/blob/master/ALGO_PARAMS.md
+    type: repo
+    cost: free
+    topics: [ai-engineering]
+  - id: ann-benchmarks
+    title: ANN-Benchmarks, approximate nearest neighbour benchmarks
+    url: https://github.com/erikbern/ann-benchmarks
+    type: repo
+    cost: free
+    topics: [ai-engineering]
+  - id: qdrant-filtering
+    title: Filtering in vector search (Qdrant docs)
+    url: https://qdrant.tech/documentation/search-design/vector-search-filtering/
+    type: course
+    cost: free
+    topics: [ai-engineering, rag]
+  - id: pinecone-multitenancy
+    title: Implement multitenancy (Pinecone docs)
+    url: https://docs.pinecone.io/guides/index-data/implement-multitenancy
+    type: course
+    cost: free
+    topics: [ai-engineering, system-design]
+  - id: weaviate-vector-index
+    title: Vector indexing (Weaviate docs)
+    url: https://docs.weaviate.io/weaviate/concepts/vector-index
+    type: course
+    cost: free
+    topics: [ai-engineering]
+  - id: milvus-multi-tenancy
+    title: Implement multi-tenancy (Milvus docs)
+    url: https://milvus.io/docs/multi_tenancy.md
+    type: course
+    cost: free
+    topics: [ai-engineering, system-design]
+  - id: hf-advanced-rag
+    title: Advanced RAG on Hugging Face documentation using LangChain (Hugging Face Cookbook)
+    url: https://huggingface.co/learn/cookbook/advanced_rag
+    type: course
+    cost: free
+    topics: [ai-engineering, rag]
+  - id: sbert-retrieve-rerank
+    title: Cross-encoders, and retrieve and re-rank (Sentence Transformers documentation)
+    url: https://www.sbert.net/examples/cross_encoder/applications/README.html
+    type: course
+    cost: free
+    topics: [ai-engineering, rag]
+  - id: anthropic-contextual-retrieval
+    title: Introducing Contextual Retrieval (Anthropic)
+    url: https://www.anthropic.com/news/contextual-retrieval
+    type: blog
+    cost: free
+    topics: [ai-engineering, rag]
+  - id: openai-file-search
+    title: File search (OpenAI API docs)
+    url: https://developers.openai.com/api/docs/guides/tools-file-search
+    type: course
+    cost: free
+    topics: [ai-engineering, rag]
+  - id: openai-retrieval
+    title: Retrieval and vector stores (OpenAI API docs)
+    url: https://developers.openai.com/api/docs/guides/retrieval
+    type: course
+    cost: free
+    topics: [ai-engineering, rag]
+  - id: gemini-file-search
+    title: File Search (Gemini API docs)
+    url: https://aistudio.google.com/docs/file-search?generate-content=true
+    type: course
+    cost: free
+    topics: [ai-engineering, rag]
+  - id: anthropic-citations
+    title: Citations (Claude API docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/citations
+    type: course
+    cost: free
+    topics: [ai-engineering, rag]
+  - id: ragas-metrics
+    title: Available metrics (Ragas documentation)
+    url: https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/
+    type: course
+    cost: free
+    topics: [ai-engineering, rag, evals]
+  - id: anthropic-building-agents
+    title: Building effective agents (Anthropic)
+    url: https://www.anthropic.com/engineering/building-effective-agents
+    type: blog
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: openai-agents-guide
+    title: A practical guide to building agents (OpenAI)
+    url: https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf
+    type: course
+    cost: free
+    topics: [ai-engineering, agents]
+    note: PDF
+  - id: langgraph-workflows-agents
+    title: Workflows and agents (LangGraph docs)
+    url: https://docs.langchain.com/oss/python/langgraph/workflows-agents
+    type: course
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: anthropic-writing-tools
+    title: Writing effective tools for agents (Anthropic)
+    url: https://www.anthropic.com/engineering/writing-tools-for-agents
+    type: blog
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: lilian-weng-agents
+    title: LLM Powered Autonomous Agents (Lilian Weng)
+    url: https://lilianweng.github.io/posts/2023-06-23-agent/
+    type: blog
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: anthropic-context-engineering
+    title: Effective context engineering for AI agents (Anthropic)
+    url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+    type: blog
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: openai-compaction
+    title: Compaction (OpenAI API docs)
+    url: https://developers.openai.com/api/docs/guides/compaction
+    type: course
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: openhands-condenser
+    title: Context condenser (OpenHands docs)
+    url: https://docs.openhands.dev/sdk/guides/context-condenser
+    type: course
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: anthropic-multi-agent
+    title: How we built our multi-agent research system (Anthropic)
+    url: https://www.anthropic.com/engineering/multi-agent-research-system
+    type: blog
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: openai-agents-sdk
+    title: OpenAI Agents SDK docs
+    url: https://openai.github.io/openai-agents-python/
+    type: course
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: google-adk
+    title: Agent Development Kit docs (Google)
+    url: https://adk.dev/
+    type: course
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: claude-code-hooks
+    title: Hooks reference (Claude Code docs)
+    url: https://code.claude.com/docs/en/hooks
+    type: course
+    cost: free
+    topics: [ai-engineering, agents]
+  - id: anthropic-sandboxing
+    title: Making Claude Code safer with sandboxing (Anthropic)
+    url: https://www.anthropic.com/engineering/claude-code-sandboxing
+    type: blog
+    cost: free
+    topics: [ai-engineering, agents, security]
+  - id: codex-sandboxing
+    title: Sandbox (Codex docs)
+    url: https://learn.chatgpt.com/docs/sandboxing
+    type: course
+    cost: free
+    topics: [ai-engineering, agents, security]
+  - id: willison-lethal-trifecta
+    title: The lethal trifecta for AI agents (Simon Willison)
+    url: https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
+    type: blog
+    cost: free
+    topics: [ai-engineering, agents, security]
+  - id: mcp-spec
+    title: Model Context Protocol specification (2026-07-28)
+    url: https://modelcontextprotocol.io/specification/2026-07-28
+    type: course
+    cost: free
+    topics: [ai-engineering, mcp, agents]
+  - id: mcp-security
+    title: Security best practices (MCP documentation)
+    url: https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices
+    type: course
+    cost: free
+    topics: [ai-engineering, mcp, security]
+  - id: jsonrpc-spec
+    title: JSON-RPC 2.0 specification
+    url: https://www.jsonrpc.org/specification
+    type: course
+    cost: free
+    topics: [practical, mcp]
+  - id: agent-skills-spec
+    title: Agent Skills specification
+    url: https://agentskills.io/specification
+    type: course
+    cost: free
+    topics: [ai-engineering, agents, skills]
+  - id: anthropic-agent-skills
+    title: Agent Skills (Claude API docs)
+    url: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
+    type: course
+    cost: free
+    topics: [ai-engineering, agents, skills]
+  - id: openai-skills
+    title: Build skills (OpenAI ChatGPT and Codex docs)
+    url: https://learn.chatgpt.com/docs/build-skills
+    type: course
+    cost: free
+    topics: [ai-engineering, agents, skills]
+  - id: hf-mcp-course
+    title: Model Context Protocol (MCP) Course (Hugging Face)
+    url: https://huggingface.co/learn/mcp-course/
+    type: course
+    cost: free
+    topics: [ai-engineering, mcp]
+    note: "Written for earlier revisions: teaches the initialize handshake that 2026-07-28 removed."
+  - id: hamel-evals-faq
+    title: "AI Evals: Everything You Need to Know (Husain and Shankar)"
+    url: https://hamel.dev/blog/posts/evals-faq/
+    type: blog
+    cost: free
+    topics: [evals, ai-engineering]
+  - id: openai-eval-best-practices
+    title: Evaluation best practices (OpenAI API docs)
+    url: https://developers.openai.com/api/docs/guides/evaluation-best-practices
+    type: course
+    cost: free
+    topics: [evals, ai-engineering]
+  - id: anthropic-agent-evals
+    title: Demystifying evals for AI agents (Anthropic)
+    url: https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
+    type: blog
+    cost: free
+    topics: [evals, agents]
+  - id: owasp-llm-top10-2026
+    title: OWASP Top 10 for LLM Applications 2026
+    url: https://genai.owasp.org/top-10-for-llm-applications-2026/
+    type: course
+    cost: free
+    topics: [security, ai-engineering]
+  - id: otel-genai-semconv
+    title: OpenTelemetry semantic conventions for generative AI
+    url: https://github.com/open-telemetry/semantic-conventions-genai
+    type: repo
+    cost: free
+    topics: [ai-engineering, observability]
+  - id: promptfoo
+    title: promptfoo
+    url: https://github.com/promptfoo/promptfoo
+    type: repo
+    cost: free
+    topics: [evals, security]
+  - id: inspect-ai
+    title: Inspect (UK AI Security Institute and Meridian Labs)
+    url: https://inspect.aisi.org.uk/
+    type: course
+    cost: free
+    topics: [evals]
+  - id: huyen-genai-platform
+    title: Building A Generative AI Platform (Chip Huyen)
+    url: https://huyenchip.com/2024/07/25/genai-platform.html
+    type: blog
+    cost: free
+    topics: [ai-engineering, system-design]
+  - id: eugeneyan-llm-patterns
+    title: Patterns for Building LLM-based Systems & Products (Eugene Yan)
+    url: https://eugeneyan.com/writing/llm-patterns/
+    type: blog
+    cost: free
+    topics: [ai-engineering, system-design, evals]
+  - id: sre-handling-overload
+    title: Handling Overload (Google SRE book)
+    url: https://sre.google/sre-book/handling-overload/
+    type: book
+    cost: free
+    topics: [system-design]
+  - id: openai-rate-limits
+    title: Rate limits (OpenAI API docs)
+    url: https://developers.openai.com/api/docs/guides/rate-limits
+    type: course
+    cost: free
+    topics: [ai-engineering, system-design]
+  - id: anthropic-rate-limits
+    title: Rate limits (Claude API docs)
+    url: https://platform.claude.com/docs/en/api/rate-limits
+    type: course
+    cost: free
+    topics: [ai-engineering, system-design]
+  - id: gemini-rate-limits
+    title: Rate limits (Gemini API docs)
+    url: https://aistudio.google.com/docs/rate-limits?generate-content=true
+    type: course
+    cost: free
+    topics: [ai-engineering, system-design]
+  - id: system-design-primer
+    title: The System Design Primer
+    url: https://github.com/donnemartin/system-design-primer
+    type: repo
+    cost: free
+    topics: [system-design, interviews]
+  - id: book-ddia
+    title: Designing Data-Intensive Applications, 2nd edition (Martin Kleppmann and Chris Riccomini)
+    url: https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/
+    type: book
+    cost: paid
+    topics: [system-design]
+  - id: book-sdi
+    title: System Design Interview (Alex Xu)
+    url: https://bytebytego.com/courses/system-design-interview
+    type: book
+    cost: paid
+    topics: [system-design, interviews]
+    note: Online edition at ByteByteGo
+  - id: dean-numbers-talk
+    title: Software Engineering Advice from Building Large-Scale Distributed Systems (Jeff Dean)
+    url: https://research.google.com/people/jeff/stanford-295-talk.pdf
+    type: course
+    cost: free
+    topics: [system-design]
+    note: Talk slides (PDF) with the original "numbers everyone should know"
+  - id: azure-network-latency
+    title: Azure network round-trip latency statistics (Microsoft Learn)
+    url: https://learn.microsoft.com/en-us/azure/networking/azure-network-latency
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: tail-at-scale
+    title: The Tail at Scale (Dean and Barroso)
+    url: https://research.google/pubs/the-tail-at-scale/
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, Communications of the ACM, 2013
+  - id: sre-load-balancing-datacenter
+    title: Load Balancing in the Datacenter (Google SRE book)
+    url: https://sre.google/sre-book/load-balancing-datacenter/
+    type: book
+    cost: free
+    topics: [system-design]
+  - id: twelve-factor-processes
+    title: "The Twelve-Factor App: Processes"
+    url: https://12factor.net/processes
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: mdn-http-caching
+    title: HTTP caching (MDN)
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: postgres-tutorial
+    title: The PostgreSQL tutorial (PostgreSQL docs)
+    url: https://www.postgresql.org/docs/current/tutorial.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: postgres-indexes
+    title: Indexes (PostgreSQL docs)
+    url: https://www.postgresql.org/docs/current/indexes.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: postgres-replication
+    title: Log-shipping standby servers and streaming replication (PostgreSQL docs)
+    url: https://www.postgresql.org/docs/current/warm-standby.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: dynamo-paper
+    title: "Dynamo: Amazon's Highly Available Key-value Store (DeCandia et al.)"
+    url: https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, SOSP 2007
+  - id: dynamodb-paper-2022
+    title: "Amazon DynamoDB: A Scalable, Predictably Performant, and Fully Managed NoSQL Database Service (Elhemali et al.)"
+    url: https://www.usenix.org/conference/atc22/presentation/elhemali
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, USENIX ATC 2022
+  - id: consistent-hashing-paper
+    title: "Consistent Hashing and Random Trees (Karger et al.)"
+    url: https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, STOC 1997
+  - id: jump-consistent-hash
+    title: A Fast, Minimal Memory, Consistent Hash Algorithm (Lamping and Veach)
+    url: https://arxiv.org/abs/1406.2294
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, 2014
+  - id: bigtable-paper
+    title: "Bigtable: A Distributed Storage System for Structured Data (Chang et al.)"
+    url: https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, OSDI 2006
+  - id: cassandra-dynamo-architecture
+    title: Dynamo (Apache Cassandra architecture docs)
+    url: https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: redis-cluster-spec
+    title: Redis Cluster specification
+    url: https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: dynamodb-write-sharding
+    title: Using write sharding to distribute workloads evenly (Amazon DynamoDB docs)
+    url: https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: mongodb-data-modeling
+    title: Data modeling (MongoDB docs)
+    url: https://www.mongodb.com/docs/manual/data-modeling/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: aws-caching-challenges
+    title: Caching challenges and strategies (Amazon Builders' Library)
+    url: https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: redis-eviction
+    title: Key eviction (Redis docs)
+    url: https://redis.io/docs/latest/develop/reference/eviction/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: memcache-at-facebook
+    title: Scaling Memcache at Facebook (Nishtala and others)
+    url: https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, NSDI 2013
+  - id: xfetch-paper
+    title: Optimal Probabilistic Cache Stampede Prevention (Vattani, Chierichetti and Lowenstein)
+    url: https://www.vldb.org/pvldb/vol8/p886-vattani.pdf
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper (PDF), VLDB 2015
+  - id: kafka-design
+    title: Design, including message delivery semantics (Apache Kafka 4.4 documentation)
+    url: https://kafka.apache.org/44/design/design/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: sqs-visibility-timeout
+    title: Amazon SQS visibility timeout (AWS docs)
+    url: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: rabbitmq-confirms
+    title: Consumer acknowledgements and publisher confirms (RabbitMQ docs)
+    url: https://www.rabbitmq.com/docs/confirms
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: aws-idempotent-apis
+    title: Making retries safe with idempotent APIs (Amazon Builders' Library)
+    url: https://builder.aws.com/content/3Ev0BENTyBr0XxzRk5FDZzgNYos/making-retries-safe-with-idempotent-apis
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: idempotency-key-draft
+    title: The Idempotency-Key HTTP Header Field (IETF HTTPAPI working group)
+    url: https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Internet-Draft, not yet an RFC
+  - id: stripe-idempotency
+    title: Idempotent requests (Stripe API reference)
+    url: https://docs.stripe.com/api/idempotent_requests
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: aws-transactional-outbox
+    title: Transactional outbox pattern (AWS Prescriptive Guidance)
+    url: https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: postgres-transaction-isolation
+    title: Transaction Isolation (PostgreSQL documentation)
+    url: https://www.postgresql.org/docs/current/transaction-iso.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: mysql-innodb-isolation
+    title: Transaction Isolation Levels (MySQL InnoDB documentation)
+    url: https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: critique-ansi-isolation
+    title: A Critique of ANSI SQL Isolation Levels (Berenson and others)
+    url: https://arxiv.org/abs/cs/0701157
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, ACM SIGMOD 1995
+  - id: hermitage
+    title: "Hermitage: testing transaction isolation levels"
+    url: https://github.com/ept/hermitage
+    type: repo
+    cost: free
+    topics: [system-design]
+  - id: mdn-conditional-requests
+    title: HTTP conditional requests (MDN)
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: jepsen-consistency-models
+    title: Consistency Models (Jepsen)
+    url: https://jepsen.io/consistency
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: brewer-cap-twelve-years
+    title: "CAP Twelve Years Later: How the \"Rules\" Have Changed (Eric Brewer)"
+    url: https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Article, IEEE Computer, 2012
+  - id: abadi-pacelc
+    title: Problems with CAP, and Yahoo's little known NoSQL system (Daniel Abadi)
+    url: https://dbmsmusings.blogspot.com/2010/04/problems-with-cap-and-yahoos-little.html
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Blog post, April 2010, proposing PACELC; the paper followed in IEEE Computer, February 2012
+  - id: cloudflare-rate-limiting
+    title: How we built rate limiting capable of scaling to millions of domains (Cloudflare)
+    url: https://blog.cloudflare.com/counting-things-a-lot-of-different-things/
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: api-gateway-throttling
+    title: Throttle requests to your REST APIs (Amazon API Gateway documentation)
+    url: https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: builders-timeouts-retries
+    title: Timeouts, retries, and backoff with jitter (Amazon Builders' Library)
+    url: https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: fowler-circuit-breaker
+    title: CircuitBreaker (Martin Fowler)
+    url: https://martinfowler.com/bliki/CircuitBreaker.html
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: builders-health-checks
+    title: Implementing health checks (Amazon Builders' Library)
+    url: https://builder.aws.com/content/3Ev53O39izHCtWLzp4XU6t8PC1O/implementing-health-checks
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: k8s-probes
+    title: Liveness, Readiness, and Startup Probes (Kubernetes documentation)
+    url: https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: sre-slos
+    title: Service Level Objectives (Google SRE book)
+    url: https://sre.google/sre-book/service-level-objectives/
+    type: book
+    cost: free
+    topics: [system-design, observability]
+  - id: sre-monitoring
+    title: Monitoring Distributed Systems (Google SRE book)
+    url: https://sre.google/sre-book/monitoring-distributed-systems/
+    type: book
+    cost: free
+    topics: [system-design, observability]
+  - id: sre-alerting-on-slos
+    title: Alerting on SLOs (Google SRE workbook)
+    url: https://sre.google/workbook/alerting-on-slos/
+    type: book
+    cost: free
+    topics: [system-design, observability]
+  - id: mdn-redirections
+    title: Redirections in HTTP (MDN)
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Redirections
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: rfc9110-http-semantics
+    title: HTTP Semantics, RFC 9110
+    url: https://www.rfc-editor.org/rfc/rfc9110.html
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: RFC; the redirect status codes are in section 15.4
+  - id: rfc9111-http-caching
+    title: HTTP Caching, RFC 9111
+    url: https://www.rfc-editor.org/rfc/rfc9111.html
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: RFC
+  - id: google-redirects-search
+    title: Redirects and Google Search (Google Search Central)
+    url: https://developers.google.com/search/docs/crawling-indexing/301-redirects
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: google-web-risk
+    title: Web Risk overview (Google Cloud docs)
+    url: https://docs.cloud.google.com/web-risk/docs/overview
+    type: course
+    cost: free
+    topics: [system-design, security]
+  - id: redis-hyperloglog
+    title: HyperLogLog (Redis docs)
+    url: https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: bloom-filter-survey
+    title: Network Applications of Bloom Filters, a Survey (Broder and Mitzenmacher)
+    url: https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, Internet Mathematics, 2004
+  - id: python-secrets
+    title: "secrets: generate secure random numbers (Python docs)"
+    url: https://docs.python.org/3/library/secrets.html
+    type: course
+    cost: free
+    topics: [system-design, python]
+  - id: redis-lua-scripting
+    title: Scripting with Lua (Redis documentation)
+    url: https://redis.io/docs/latest/develop/programmability/eval-intro/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: envoy-global-rate-limiting
+    title: Global rate limiting (Envoy documentation)
+    url: https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/other_features/global_rate_limiting
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: envoy-ratelimit-service
+    title: "envoyproxy/ratelimit: the Envoy project's rate limit service"
+    url: https://github.com/envoyproxy/ratelimit
+    type: repo
+    cost: free
+    topics: [system-design]
+  - id: kong-rate-limiting
+    title: Rate Limiting plugin reference (Kong)
+    url: https://developer.konghq.com/plugins/rate-limiting/reference/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: cloudflare-global-rate-limiting
+    title: Introducing global rate limiting (Cloudflare)
+    url: https://blog.cloudflare.com/global-rate-limiting/
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: stripe-rate-limiters
+    title: Scaling your API with rate limiters (Stripe)
+    url: https://stripe.com/blog/rate-limiters
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: rfc6585
+    title: "RFC 6585: Additional HTTP Status Codes"
+    url: https://www.rfc-editor.org/rfc/rfc6585.html
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: RFC that defines 429 Too Many Requests
+  - id: ratelimit-headers-draft
+    title: RateLimit header fields for HTTP (IETF draft)
+    url: https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Internet-Draft, not yet an RFC as of December 2026
+  - id: mdn-websockets-api
+    title: The WebSocket API (MDN)
+    url: https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: rfc6455-websocket
+    title: The WebSocket Protocol, RFC 6455
+    url: https://www.rfc-editor.org/rfc/rfc6455.html
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: RFC; ping and pong frames are in section 5.5
+  - id: signal-specifications
+    title: Signal Protocol specifications (X3DH, PQXDH, Double Ratchet, Sesame)
+    url: https://signal.org/docs/
+    type: course
+    cost: free
+    topics: [system-design, security]
+  - id: whatsapp-encryption-overview
+    title: WhatsApp Encryption Overview, technical white paper
+    url: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+    type: blog
+    cost: free
+    topics: [system-design, security]
+    note: White paper (PDF), version 10, October 2026
+  - id: slack-real-time-messaging
+    title: Real-time Messaging (Slack Engineering)
+    url: https://slack.engineering/real-time-messaging/
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: android-doze
+    title: Optimize for Doze and App Standby (Android Developers)
+    url: https://developer.android.com/training/monitoring-device-state/doze-standby
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: apns-sending-notifications
+    title: Sending notification requests to APNs (Apple Developer)
+    url: https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: redis-distributed-locks
+    title: Distributed Locks with Redis (Redis docs)
+    url: https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/
+    type: course
+    cost: free
+    topics: [system-design]
+    note: Releasing a lock safely is the compare-and-delete pattern
+  - id: cloudflare-waiting-room
+    title: Waiting Room queueing methods (Cloudflare docs)
+    url: https://developers.cloudflare.com/waiting-room/reference/queueing-methods/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: cloudflare-waiting-room-events
+    title: Create scheduled events (Cloudflare Waiting Room docs)
+    url: https://developers.cloudflare.com/waiting-room/additional-options/create-events/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: redis-replication
+    title: Redis replication (Redis docs)
+    url: https://redis.io/docs/latest/operate/oss_and_stack/management/replication/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: dynamodb-transactions
+    title: Amazon DynamoDB transactions, how they work (AWS docs)
+    url: https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: mysql-semisync
+    title: Semisynchronous replication (MySQL 8.4 reference manual)
+    url: https://dev.mysql.com/doc/refman/8.4/en/replication-semisync.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: stripe-place-hold
+    title: Place a hold on a payment method (Stripe docs)
+    url: https://docs.stripe.com/payments/place-a-hold-on-a-payment-method
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: stripe-webhooks
+    title: Receive Stripe events in your webhook endpoint (Stripe docs)
+    url: https://docs.stripe.com/webhooks
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: stripe-rate-limits
+    title: Rate limits (Stripe docs)
+    url: https://docs.stripe.com/rate-limits
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: adyen-idempotency
+    title: API idempotency (Adyen docs)
+    url: https://docs.adyen.com/development-resources/api-idempotency
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: linkedin-followfeed
+    title: "FollowFeed: LinkedIn's Feed Made Faster and Smarter (LinkedIn Engineering)"
+    url: https://www.linkedin.com/blog/engineering/feed/followfeed-linkedin-s-feed-made-faster-and-smarter
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: facebook-multifeed
+    title: "Serving Facebook Multifeed: Efficiency, performance gains through redesign (Engineering at Meta)"
+    url: https://engineering.fb.com/2015/03/10/production-engineering/serving-facebook-multifeed-efficiency-performance-gains-through-redesign/
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: meta-feed-ranking
+    title: How machine learning powers Facebook's News Feed ranking algorithm (Engineering at Meta)
+    url: https://engineering.fb.com/2021/01/26/core-infra/news-feed-ranking/
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: x-recommendation-algorithm
+    title: X For You feed algorithm, 2026 release (GitHub)
+    url: https://github.com/xai-org/x-algorithm
+    type: repo
+    cost: free
+    topics: [system-design]
+  - id: youtube-dnn-recommendations
+    title: Deep Neural Networks for YouTube Recommendations (Covington, Adams and Sargin)
+    url: https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, ACM RecSys 2016
+  - id: twitter-snowflake
+    title: Snowflake, Twitter's ID generator, 2010 release (GitHub)
+    url: https://github.com/twitter-archive/snowflake/tree/snowflake-2010
+    type: repo
+    cost: free
+    topics: [system-design]
+  - id: rfc9562-uuid
+    title: "RFC 9562: Universally Unique IDentifiers (UUIDs)"
+    url: https://www.rfc-editor.org/rfc/rfc9562.html
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: RFC that defines UUIDv7, a time-ordered UUID
+  - id: slack-api-pagination
+    title: Evolving API Pagination at Slack (Slack Engineering)
+    url: https://slack.engineering/evolving-api-pagination-at-slack/
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: postgres-limit-offset
+    title: LIMIT and OFFSET (PostgreSQL docs)
+    url: https://www.postgresql.org/docs/current/queries-limit.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: redis-zadd
+    title: ZADD (Redis docs)
+    url: https://redis.io/docs/latest/commands/zadd/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: apns-handling-responses
+    title: Handling notification responses from APNs (Apple Developer)
+    url: https://developer.apple.com/documentation/usernotifications/handling-notification-responses-from-apns
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: fcm-error-codes
+    title: ErrorCode, FCM HTTP v1 API reference (Firebase)
+    url: https://firebase.google.com/docs/reference/fcm/rest/v1/ErrorCode
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: fcm-manage-tokens
+    title: Best practices for FCM registration management (Firebase)
+    url: https://firebase.google.com/docs/cloud-messaging/manage-tokens
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: fcm-message-fields
+    title: "REST Resource: projects.messages (Firebase Cloud Messaging REST API)"
+    url: https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: fcm-message-types
+    title: Firebase Cloud Messaging message types (Firebase)
+    url: https://firebase.google.com/docs/cloud-messaging/customize-messages/set-message-type
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: fcm-throttling-quotas
+    title: FCM throttling and quotas (Firebase)
+    url: https://firebase.google.com/docs/cloud-messaging/throttling-and-quotas
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: gmail-bulk-senders
+    title: New Gmail protections for a safer, less spammy inbox (Google)
+    url: https://blog.google/products-and-platforms/products/gmail/gmail-security-authentication-spam-protection/
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: the bulk sender requirements, in force since February 2024
+  - id: yahoo-sender-practices
+    title: Sender best practices (Yahoo Sender Hub)
+    url: https://senders.yahooinc.com/best-practices/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: rfc8058
+    title: "RFC 8058: Signaling One-Click Functionality for List Email Headers"
+    url: https://www.rfc-editor.org/rfc/rfc8058.html
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: RFC
+  - id: ses-suppression-list
+    title: Using the Amazon SES account-level suppression list (Amazon SES)
+    url: https://docs.aws.amazon.com/ses/latest/dg/sending-email-suppression-list.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: ses-ip-warming
+    title: Warming up dedicated IP addresses (Amazon SES)
+    url: https://docs.aws.amazon.com/ses/latest/dg/dedicated-ip-warming.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: twilio-sms-segments
+    title: How long can a message be? SMS character limits (Twilio)
+    url: https://www.twilio.com/docs/glossary/what-sms-character-limit
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: twilio-error-21610
+    title: "Error 21610: Attempt to send to unsubscribed recipient (Twilio)"
+    url: https://www.twilio.com/docs/api/errors/21610
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: twilio-a2p-10dlc
+    title: Programmable Messaging and A2P 10DLC (Twilio)
+    url: https://www.twilio.com/docs/messaging/compliance/a2p-10dlc
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: resend-idempotency-keys
+    title: Idempotency keys (Resend)
+    url: https://resend.com/docs/dashboard/emails/idempotency-keys
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: eprivacy-directive
+    title: Directive 2002/58/EC on privacy and electronic communications (EUR-Lex)
+    url: https://eur-lex.europa.eu/eli/dir/2002/58/oj/eng
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: EU law text; article 13 covers unsolicited communications
+  - id: can-spam-act
+    title: 15 U.S.C. 7704, the CAN-SPAM Act's requirements (US Code, govinfo)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2023-title15/html/USCODE-2023-title15-chap103-sec7704.htm
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: US law text, from the official US Code
+  - id: postgres-partitioning
+    title: Table partitioning (PostgreSQL docs)
+    url: https://www.postgresql.org/docs/current/ddl-partitioning.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: iana-time-zones
+    title: Time Zone Database (IANA)
+    url: https://www.iana.org/time-zones
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: s2-cell-hierarchy
+    title: S2 cells (S2 Geometry developer guide)
+    url: https://s2geometry.io/devguide/s2cell_hierarchy
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: s2-cell-statistics
+    title: S2 cell statistics (S2 Geometry)
+    url: https://s2geometry.io/resources/s2cell_statistics
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: h3-resolution-table
+    title: Tables of cell statistics across resolutions (H3 docs)
+    url: https://h3geo.org/docs/core-library/restable
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: h3-aggregation
+    title: Aggregation (H3 docs)
+    url: https://h3geo.org/docs/highlights/aggregation
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: uber-h3-blog
+    title: "H3: Uber's Hexagonal Hierarchical Spatial Index (Uber engineering blog)"
+    url: https://www.uber.com/us/en/blog/h3/
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: June 2018
+  - id: elastic-geohash-grid
+    title: Geohash grid aggregation (Elasticsearch docs)
+    url: https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-geohashgrid-aggregation
+    type: course
+    cost: free
+    topics: [system-design]
+    note: The table of geohash cell sizes by length
+  - id: redis-geosearch
+    title: GEOSEARCH (Redis docs)
+    url: https://redis.io/docs/latest/commands/geosearch/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: redis-geoadd
+    title: GEOADD (Redis docs)
+    url: https://redis.io/docs/latest/commands/geoadd/
+    type: course
+    cost: free
+    topics: [system-design]
+    note: How geo members are stored and why a radius search reads 1+8 areas
+  - id: postgis-knn
+    title: The <-> distance operator (PostGIS docs)
+    url: https://postgis.net/docs/geometry_distance_knn.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: postgres-hot
+    title: Heap-only tuples (PostgreSQL docs)
+    url: https://www.postgresql.org/docs/current/storage-hot.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: postgres-partial-indexes
+    title: Partial indexes (PostgreSQL docs)
+    url: https://www.postgresql.org/docs/current/indexes-partial.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: osrm-api
+    title: OSRM API documentation (table and match services)
+    url: https://project-osrm.org/docs/v5.24.0/api/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: cockroach-survival-goals
+    title: Multi-region survival goals (CockroachDB docs)
+    url: https://docs.cockroachlabs.com/docs/stable/multiregion-survival-goals
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: scipy-linear-sum-assignment
+    title: linear_sum_assignment (SciPy docs)
+    url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linear_sum_assignment.html
+    type: course
+    cost: free
+    topics: [system-design]
+    note: Solves the assignment problem behind batched matching
+  - id: dropbox-streaming-sync
+    title: Streaming File Synchronization (Dropbox tech blog)
+    url: https://dropbox.tech/infrastructure/streaming-file-synchronization
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: dropbox-nucleus
+    title: Rewriting the heart of our sync engine (Dropbox tech blog)
+    url: https://dropbox.tech/infrastructure/rewriting-the-heart-of-our-sync-engine
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: dropbox-magic-pocket
+    title: Inside the Magic Pocket (Dropbox tech blog)
+    url: https://dropbox.tech/infrastructure/inside-the-magic-pocket
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: dropbox-conflicted-copies
+    title: What's a conflicted copy? (Dropbox Help)
+    url: https://help.dropbox.com/organize/conflicted-copy
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: dropbox-detecting-changes
+    title: Detecting changes (Dropbox API docs)
+    url: https://docs.dropboxapi.com/dropbox-api/docs/detecting-changes
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: lbfs-paper
+    title: A Low-bandwidth Network File System (Muthitacharoen, Chen and Mazières)
+    url: https://pdos.csail.mit.edu/papers/lbfs:sosp01/lbfs.pdf
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, SOSP 2001
+  - id: fastcdc-paper
+    title: "FastCDC: a Fast and Efficient Content-Defined Chunking Approach for Data Deduplication"
+    url: https://www.usenix.org/conference/atc16/technical-sessions/presentation/xia
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, USENIX ATC 2016
+  - id: dedup-side-channels
+    title: Side channels in cloud services, the case of deduplication in cloud storage
+    url: https://www.pinkas.net/PAPERS/hps.pdf
+    type: blog
+    cost: free
+    topics: [system-design, security]
+    note: Paper, IEEE Security & Privacy, 2010
+  - id: dark-clouds-paper
+    title: "Dark Clouds on the Horizon: Using Cloud Storage as Attack Vector and Online Slack Space"
+    url: https://www.usenix.org/conference/usenix-security-11/dark-clouds-horizon-using-cloud-storage-attack-vector-and-online-slack
+    type: blog
+    cost: free
+    topics: [system-design, security]
+    note: Paper, USENIX Security 2011
+  - id: proofs-of-ownership
+    title: Proofs of Ownership in Remote Storage Systems (Halevi and others)
+    url: https://eprint.iacr.org/2011/207
+    type: blog
+    cost: free
+    topics: [system-design, security]
+    note: Paper; an extended abstract appeared at ACM CCS 2011
+  - id: dupless-paper
+    title: "DupLESS: Server-Aided Encryption for Deduplicated Storage"
+    url: https://eprint.iacr.org/2013/429
+    type: blog
+    cost: free
+    topics: [system-design, security]
+    note: Paper, USENIX Security 2013
+  - id: s3-presigned-urls
+    title: Download and upload objects with presigned URLs (Amazon S3 docs)
+    url: https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: s3-object-integrity
+    title: Checking object integrity for data uploads (Amazon S3 docs)
+    url: https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity-upload.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: s3-performance
+    title: Optimizing Amazon S3 performance (Amazon S3 docs)
+    url: https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: s3-replication-time-control
+    title: S3 Replication Time Control (Amazon S3 docs)
+    url: https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: tus-protocol
+    title: Resumable upload protocol 1.0.x (tus)
+    url: https://tus.io/protocols/resumable-upload
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: ietf-resumable-upload
+    title: Resumable Uploads for HTTP (IETF draft)
+    url: https://datatracker.ietf.org/doc/draft-ietf-httpbis-resumable-upload/
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Internet-Draft, not yet an RFC; revision 16, November 2026
+  - id: syncthing-bep
+    title: Block Exchange Protocol v1 (Syncthing docs)
+    url: https://docs.syncthing.net/specs/bep-v1.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: zanzibar-paper
+    title: "Zanzibar: Google's Consistent, Global Authorization System (Pang and others)"
+    url: https://www.usenix.org/conference/atc19/presentation/pang
+    type: blog
+    cost: free
+    topics: [system-design, security]
+    note: Paper, USENIX ATC 2019
+  - id: rfc8216-hls
+    title: "RFC 8216: HTTP Live Streaming"
+    url: https://www.rfc-editor.org/rfc/rfc8216.html
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Informational RFC (August 2017)
+  - id: apple-hls-authoring
+    title: HLS Authoring Specification for Apple Devices (Apple)
+    url: https://developer.apple.com/documentation/http-live-streaming/hls-authoring-specification-for-apple-devices
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: apple-hls-content-steering
+    title: HLS Content Steering Specification (Apple)
+    url: https://developer.apple.com/streaming/HLSContentSteeringSpecification.pdf
+    type: course
+    cost: free
+    topics: [system-design]
+    note: Preliminary specification (PDF)
+  - id: dashif-iop-v5
+    title: DASH-IF Interoperability Points, version 5 (DASH Industry Forum)
+    url: https://dashif.org/guidelines/iop-v5/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: mediaconvert-auto-abr
+    title: Automated ABR (AWS Elemental MediaConvert)
+    url: https://docs.aws.amazon.com/mediaconvert/latest/ug/auto-abr.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: netflix-do-encoding
+    title: All of Netflix's HDR video streaming is now dynamically optimized (Netflix Research)
+    url: https://research.netflix.com/publication/all-of-netflixs-hdr-video-streaming-is-now-dynamically-optimized
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: netflix-vmaf
+    title: VMAF, perceptual video quality assessment (Netflix)
+    url: https://github.com/Netflix/vmaf
+    type: repo
+    cost: free
+    topics: [system-design]
+  - id: meta-av1-reels
+    title: How Meta brought AV1 to Reels (Engineering at Meta)
+    url: https://engineering.fb.com/2023/02/21/video-engineering/av1-codec-facebook-instagram-reels/
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: ffmpeg-docs
+    title: FFmpeg documentation
+    url: https://ffmpeg.org/documentation.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: ec2-spot-interruptions
+    title: Spot Instance interruption notices (Amazon EC2)
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: buffer-based-abr
+    title: Using the Buffer to Avoid Rebuffers (Huang, Johari, McKeown, Trunnell and Watson)
+    url: https://arxiv.org/abs/1401.2209
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper (preprint), 2014
+  - id: hlsjs-api
+    title: hls.js API and configuration (hls.js)
+    url: https://github.com/video-dev/hls.js/blob/master/docs/API.md
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: dashjs-abr
+    title: ABR settings (dash.js)
+    url: https://dashif.org/dash.js/pages/usage/abr/settings.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: fastly-request-collapsing
+    title: Request collapsing (Fastly documentation)
+    url: https://www.fastly.com/documentation/guides/concepts/edge-state/cache/request-collapsing/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: rfc8246-immutable
+    title: "RFC 8246: HTTP Immutable Responses"
+    url: https://www.rfc-editor.org/rfc/rfc8246.html
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Standards Track RFC (September 2017)
+  - id: fastly-shielding
+    title: Shielding (Fastly documentation)
+    url: https://www.fastly.com/documentation/guides/concepts/shielding/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: mrc-viewable-impressions
+    title: Viewable Ad Impression Measurement Guidelines (Media Rating Council)
+    url: https://mediaratingcouncil.org/sites/default/files/Standards/081815%20Viewable%20Ad%20Impression%20Guideline_v2.0_Final.pdf
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Version 2.0, August 2015
+  - id: nngroup-response-times
+    title: "Response Times: The 3 Important Limits (Nielsen Norman Group)"
+    url: https://www.nngroup.com/articles/response-times-3-important-limits/
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: es-suggesters
+    title: Suggester examples (Elasticsearch docs)
+    url: https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-suggesters
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: es-common-options
+    title: API common options, including fuzziness (Elasticsearch docs)
+    url: https://www.elastic.co/docs/reference/elasticsearch/rest-apis/common-options
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: lucene-fst
+    title: org.apache.lucene.util.fst package (Lucene 10.6.1 API docs)
+    url: https://lucene.apache.org/core/10_6_1/core/org/apache/lucene/util/fst/package-summary.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: lucene-wfst-suggester
+    title: WFSTCompletionLookup (Lucene 10.6.1 API docs)
+    url: https://lucene.apache.org/core/10_6_1/suggest/org/apache/lucene/search/suggest/fst/WFSTCompletionLookup.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: algolia-typo-1
+    title: minWordSizefor1Typo (Algolia docs)
+    url: https://www.algolia.com/doc/api-reference/api-parameters/minWordSizefor1Typo
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: algolia-typo-2
+    title: minWordSizefor2Typos (Algolia docs)
+    url: https://www.algolia.com/doc/api-reference/api-parameters/minWordSizefor2Typos
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: google-autocomplete-predictions
+    title: How Google autocomplete predictions are generated (Google blog)
+    url: https://blog.google/products-and-platforms/products/search/how-google-autocomplete-predictions-work/
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Blog post, October 2020
+  - id: rfc5861-stale-content
+    title: "RFC 5861: HTTP Cache-Control Extensions for Stale Content"
+    url: https://www.rfc-editor.org/rfc/rfc5861.html
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: RFC that defines stale-while-revalidate and stale-if-error
+  - id: cloudfront-expiration
+    title: Manage how long content stays in the cache (CloudFront docs)
+    url: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: cloudfront-custom-origin-behaviour
+    title: Request and response behavior for custom origins (CloudFront docs)
+    url: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: cloudfront-origin-failover
+    title: Optimize high availability with CloudFront origin failover (CloudFront docs)
+    url: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: cloudfront-origin-shield
+    title: Use Amazon CloudFront Origin Shield (CloudFront docs)
+    url: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: cloudfront-quotas
+    title: Quotas (CloudFront docs)
+    url: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: cloudfront-pricing
+    title: Amazon CloudFront pay-as-you-go pricing
+    url: https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: rfc9309-robots-exclusion
+    title: "RFC 9309: Robots Exclusion Protocol"
+    url: https://www.rfc-editor.org/rfc/rfc9309.html
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: RFC that standardises robots.txt (2022)
+  - id: rfc3986-uri-syntax
+    title: "RFC 3986: Uniform Resource Identifier (URI), Generic Syntax"
+    url: https://www.rfc-editor.org/rfc/rfc3986.html
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: RFC; section 6 covers normalisation and comparison
+  - id: rfc6596-canonical-link
+    title: "RFC 6596: The Canonical Link Relation"
+    url: https://www.rfc-editor.org/rfc/rfc6596.html
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: RFC
+  - id: google-robots-txt
+    title: How Google interprets the robots.txt specification (Google Search Central)
+    url: https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: google-reduce-crawl-rate
+    title: Reduce the Googlebot crawl rate (Google Search Central)
+    url: https://developers.google.com/search/docs/crawling-indexing/reduce-crawl-rate
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: google-verify-googlebot
+    title: Verifying Googlebot and other Google crawlers (Google Search Central)
+    url: https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: bing-crawl-delay-2012
+    title: To crawl or not to crawl, that is BingBot's question (Bing Webmaster Blog)
+    url: https://blogs.bing.com/webmaster/2012/05/03/to-crawl-or-not-to-crawl-that-is-bingbots-question/
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: 2012 post on how Bingbot reads Crawl-delay
+  - id: sitemaps-protocol
+    title: Sitemaps XML format (sitemaps.org)
+    url: https://www.sitemaps.org/protocol.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: google-build-sitemap
+    title: Build and submit a sitemap (Google Search Central)
+    url: https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: indexnow-docs
+    title: IndexNow documentation
+    url: https://www.indexnow.org/documentation
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: public-suffix-list
+    title: Public Suffix List
+    url: https://publicsuffix.org/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: warc-format
+    title: The WARC format 1.1 (IIPC specification)
+    url: https://iipc.github.io/warc-specifications/specifications/warc-format/warc-1.1/
+    type: course
+    cost: free
+    topics: [system-design]
+    note: The web-archive file format, standardised as ISO 28500
+  - id: google-public-dns-isp
+    title: Google Public DNS for ISPs, rate limits (Google for Developers)
+    url: https://developers.google.com/speed/public-dns/docs/isp
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: irlbot-paper
+    title: "IRLbot: Scaling to 6 Billion Pages and Beyond (Lee, Leonard, Wang and Loguinov)"
+    url: https://archives.iw3c2.org/www2008/papers/pdf/p427-leeA.pdf
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, WWW 2008
+  - id: cho-freshness-paper
+    title: Synchronizing a database to improve freshness (Cho and Garcia-Molina)
+    url: https://doi.org/10.1145/342009.335391
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, SIGMOD 2000
+  - id: manku-simhash-paper
+    title: Detecting Near-Duplicates for Web Crawling (Manku, Jain and Das Sarma)
+    url: https://research.google/pubs/detecting-near-duplicates-for-web-crawling/
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, WWW 2007
+  - id: broder-resemblance-paper
+    title: On the resemblance and containment of documents (Broder)
+    url: https://www.cs.princeton.edu/courses/archive/spring13/cos598C/broder97resemblance.pdf
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, 1997
+  - id: henzinger-near-duplicates
+    title: "Finding near-duplicate web pages: a large-scale evaluation of algorithms (Henzinger)"
+    url: https://doi.org/10.1145/1148170.1148222
+    type: blog
+    cost: free
+    topics: [system-design]
+    note: Paper, SIGIR 2006
+  - id: data-scraping-joint-statement
+    title: Joint statement on data scraping and the protection of privacy (12 data protection authorities)
+    url: https://www.edoeb.admin.ch/dam/en/sd-web/TvfoxgaTWHUl/Data%20Scraping%20-Joint%20Statement%20-%20August%2024%202023.pdf
+    type: blog
+    cost: free
+    topics: [system-design, security]
+    note: August 2023; this copy is hosted by the Swiss Federal Data Protection and Information Commissioner
+  - id: stripe-ledger-blog
+    title: "Ledger: Stripe's system for tracking and validating money movement (Stripe blog)"
+    url: https://stripe.dev/blog/ledger-stripe-system-for-tracking-and-validating-money-movement
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: square-books
+    title: "Books: an immutable double-entry accounting database service (Square blog)"
+    url: https://developer.squareup.com/blog/books-an-immutable-double-entry-accounting-database-service/
+    type: blog
+    cost: free
+    topics: [system-design]
+  - id: openstax-journal-entries
+    title: Use journal entries to record transactions and post to T-accounts (OpenStax, Principles of Accounting)
+    url: https://openstax.org/books/principles-financial-accounting/pages/3-5-use-journal-entries-to-record-transactions-and-post-to-t-accounts
+    type: book
+    cost: free
+    topics: [system-design]
+    note: free textbook section on debits, credits and balanced entries
+  - id: tigerbeetle-financial-accounting
+    title: Financial accounting (TigerBeetle docs)
+    url: https://docs.tigerbeetle.com/coding/financial-accounting/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: tigerbeetle-account
+    title: Account reference (TigerBeetle docs)
+    url: https://docs.tigerbeetle.com/reference/account/
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: iso-4217-six
+    title: ISO 4217 currency codes and their maintenance agency (SIX)
+    url: https://www.six-group.com/en/products-services/financial-information/market-reference-data/data-standards.html
+    type: course
+    cost: free
+    topics: [system-design]
+    note: links the current list of codes and their minor units
+  - id: python-floating-point
+    title: "Floating-point arithmetic: issues and limitations (Python tutorial)"
+    url: https://docs.python.org/3/tutorial/floatingpoint.html
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: stripe-paymentintent-lifecycle
+    title: How PaymentIntents work (Stripe docs)
+    url: https://docs.stripe.com/payments/paymentintents/lifecycle
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: stripe-refunds
+    title: Refund and cancel payments (Stripe docs)
+    url: https://docs.stripe.com/refunds
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: stripe-currencies
+    title: Supported currencies (Stripe docs)
+    url: https://docs.stripe.com/currencies
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: stripe-payout-reconciliation
+    title: Payout reconciliation report (Stripe docs)
+    url: https://docs.stripe.com/reports/payout-reconciliation
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: stripe-report-options
+    title: Report options and data availability (Stripe docs)
+    url: https://docs.stripe.com/reports/options
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: adyen-capture
+    title: Capture (Adyen docs)
+    url: https://docs.adyen.com/online-payments/capture
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: adyen-refund
+    title: Refund (Adyen docs)
+    url: https://docs.adyen.com/online-payments/refund
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: adyen-webhooks-handle
+    title: Handle webhook events (Adyen docs)
+    url: https://docs.adyen.com/development-resources/webhooks/handle-webhook-events
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: adyen-webhooks-troubleshoot
+    title: Troubleshoot webhooks (Adyen docs)
+    url: https://docs.adyen.com/development-resources/webhooks/troubleshoot
+    type: course
+    cost: free
+    topics: [system-design]
+  - id: adyen-settlement-details
+    title: Settlement details report (Adyen docs)
+    url: https://docs.adyen.com/reporting/settlement-reconciliation/transaction-level/settlement-details-report
+    type: course
+    cost: free
+    topics: [system-design]

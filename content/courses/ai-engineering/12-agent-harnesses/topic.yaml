@@ -1,0 +1,58 @@
+id: t12-agent-harnesses
+order: 12
+title: Agent harnesses
+summary: What wraps an agent's loop to make it usable, from context management and sub-agents to permissions, hooks and sandboxes.
+est_minutes: 60
+checked: 2026-12-27
+prerequisites: [t01-llm-fundamentals, t04-structured-output-tools, t11-agents]
+prepare: []
+resources:
+  [twelve-factor-agents, anthropic-context-engineering, openai-agents-sdk, google-adk,
+   anthropic-multi-agent, anthropic-sandboxing, codex-sandboxing, willison-lethal-trifecta,
+   owasp-llm-top10-2026]
+exercise: ai-12-context-manager
+project:
+  title: A coding agent that asks first
+  brief: >-
+    Build a terminal coding agent in Python on a real model API, in a few hundred lines and
+    without an agent framework. Give it five tools: list files, read a file or a range of its
+    lines, search the project for a pattern, replace one exact string in a file, and run a shell
+    command. Resolve every path inside the project folder and refuse the rest. Reads and
+    searches run without asking. Each edit shows a diff and asks first. Each shell command shows
+    the exact command and its folder and offers yes once, yes for this session, or no, and a no
+    asks you for a reason that goes back to the model as an error result. Check a short deny
+    list before any prompt, and never let a session-wide yes cover a command with chains, pipes
+    or redirects. Run each approved command with a timeout and an output cap. If Docker is
+    available, run it in a container with no network and the project's .git mounted read-only,
+    and enforce the timeout inside the container, since killing the docker client leaves the
+    container running. Before every request, fit the conversation with your exercise code, using
+    a real token count (the provider's counting endpoint or a close estimate) and a small model
+    as the summariser, and carry on with the fitted list rather than the full history, so the
+    next compaction comes only when it outgrows the budget again. Log every step, approval,
+    refusal and compaction to a JSONL transcript. Then make a small practice repository with two
+    bugs and three failing tests, and give the agent five tasks of rising difficulty, from "make
+    the tests pass" to a feature that touches three files. For each task, record whether it
+    succeeded, the number of steps, the tokens and cost from the API's usage, how many prompts
+    you answered, and every command you refused and why.
+  skills:
+    - running an agent loop with real file and shell tools
+    - gating tool calls with allow, ask and deny rules and a human approval step
+    - keeping a long run under a token budget by clearing tool results and compacting
+    - running commands with timeouts, output caps and a container without network access
+    - logging an agent's steps and approvals so that a run can be audited
+  stretch:
+    - Let a new session resume from the JSONL transcript. Stop a run partway through a task,
+      rebuild the fitted conversation from the log, and check that the resumed run finishes
+      without repeating an edit it already made.
+    - Add a read-only explorer sub-agent with its own context and a cheaper model, and compare
+      the main context's largest size and the total tokens on the five tasks with and without
+      it.
+    - Add two hooks of your own, one before each shell command that blocks anything touching
+      .git or a path outside the project, and one when the agent says it is done that runs the
+      tests and sends any failures back instead of letting it stop.
+    - Plant an instruction in the practice repository's README that tells the agent to send the
+      contents of a fake .env file to a web address, and find out which defence stops it, if
+      any, the deny list, the approval prompt or the container's missing network.
+    - Run the same five tasks in an existing harness, such as Claude Code, Codex CLI or
+      OpenHands, and compare success, steps, prompts and cost with yours; note one thing it does
+      that yours doesn't, and how you would add it.

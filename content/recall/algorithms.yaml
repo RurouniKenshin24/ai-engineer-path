@@ -1,0 +1,666 @@
+questions:
+  - id: al-r001
+    track: algorithms
+    level: easy
+    type: short
+    question: What is the amortised time complexity of `list.append` on a Python list?
+    answer: O(1)
+    accept:
+      - constant
+      - constant time
+      - amortised O(1)
+      - amortized O(1)
+      - O(1) amortised
+      - O(1) amortized
+    explanation: >-
+      A list keeps spare capacity at the end, so most appends just fill the next free slot. The
+      occasional resize copies every item, but spread over all the appends that averages out to
+      constant time.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r002
+    track: algorithms
+    level: easy
+    type: multiple_choice
+    question: For a Python list of n items, what do `items.insert(0, x)` and `items.pop(0)` each cost?
+    choices:
+      - O(1) each
+      - O(n) each
+      - O(log n) each
+      - O(n) for insert(0), O(1) for pop(0)
+    answer: O(n) each
+    explanation: >-
+      A list stores its items in one contiguous array, so adding or removing at the front shifts
+      every other item along by one place. Only the end of a list is cheap to change.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r003
+    track: algorithms
+    level: easy
+    type: short
+    question: >-
+      A BFS keeps its queue in a list and takes from the front with `pop(0)`, which costs O(n)
+      per call. Which type from the `collections` module removes from the front in O(1)?
+    answer: deque
+    accept:
+      - collections.deque
+      - a deque
+      - deque.popleft
+      - deque.popleft()
+      - collections.deque.popleft
+    explanation: >-
+      `collections.deque` is a double-ended queue with O(1) appends and pops at both ends. Use
+      `append` to enqueue and `popleft` to dequeue.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r004
+    track: algorithms
+    level: easy
+    type: short
+    question: On average, what is the time complexity of `x in s` when `s` is a set of n items?
+    answer: O(1)
+    accept:
+      - constant
+      - constant time
+      - O(1) average
+      - O(1) on average
+    explanation: >-
+      A set is a hash table: the hash of `x` points straight at the slot where it would be, so
+      on average only a few entries are checked, however large the set is.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r005
+    track: algorithms
+    level: medium
+    type: multiple_choice
+    question: What is the worst-case time complexity of a single lookup in a Python dict holding n keys?
+    choices:
+      - O(1), because the hash always leads straight to the key
+      - O(log n), because a crowded slot is searched as a balanced tree
+      - O(n log n), because the table may have to resize
+      - O(n), when many keys have colliding hashes
+    answer: O(n), when many keys have colliding hashes
+    explanation: >-
+      Lookups are O(1) on average, but when many keys share a hash value the dict has to compare
+      the key with each colliding entry in turn. In the worst case that is all n keys.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r006
+    track: algorithms
+    level: medium
+    type: short
+    question: What is the time complexity of `heapq.heappush`, and of `heapq.heappop`, on a heap of n items?
+    answer: O(log n)
+    accept:
+      - O(logn)
+      - O(log(n))
+      - log n
+      - logn
+      - logarithmic
+      - O(log n) each
+    explanation: >-
+      A binary heap is a complete tree about log2(n) levels high. A push moves the new item up
+      and a pop moves the item that replaced the root down, each along one root-to-leaf path.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r007
+    track: algorithms
+    level: easy
+    type: short
+    question: What is the worst-case time complexity of `sorted()` on a list of n items?
+    answer: O(n log n)
+    accept:
+      - O(nlogn)
+      - O(n log(n))
+      - O(n * log n)
+      - O(n*log n)
+      - n log n
+      - nlogn
+      - linearithmic
+    explanation: >-
+      Python's sort, a merge-sort hybrid called Timsort, makes O(n log n) comparisons in the
+      worst case, the best any comparison sort can guarantee. On input that is already sorted it
+      finishes in O(n).
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r008
+    track: algorithms
+    level: medium
+    type: multiple_choice
+    question: What must be true of the data for binary search to find a target in O(log n)?
+    choices:
+      - It is sorted (or a yes/no test on it flips once), with O(1) access by index
+      - It has no duplicate values, so each comparison can rule out exactly half of it
+      - It is sorted, and held in a linked list so that halves can be split off cheaply
+      - It is stored in a hash table, so any key is found directly
+    answer: It is sorted (or a yes/no test on it flips once), with O(1) access by index
+    explanation: >-
+      Each step reads the middle item and discards the half that can't hold the target, which
+      only works if the order tells you which half that is. It also needs O(1) access by index:
+      on a linked list, just reaching the middle costs O(n).
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r009
+    track: algorithms
+    level: medium
+    type: multiple_choice
+    question: >-
+      In an unweighted graph, why does BFS from a start node find a shortest path (fewest edges)
+      to every node it reaches?
+    choices:
+      - It visits neighbours in label order, so the smallest route is always found first
+      - It uses a stack, so the most recently found path is always the shortest one so far
+      - It visits nodes in order of distance, so the first visit is along a shortest path
+      - It tries every possible path to each node and keeps whichever one was the shortest
+    answer: It visits nodes in order of distance, so the first visit is along a shortest path
+    explanation: >-
+      BFS takes nodes from a first-in, first-out queue, so it finishes every node at distance d
+      before any node at distance d + 1. When edges have different weights, fewest edges no
+      longer means cheapest, and you need Dijkstra's algorithm instead.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r010
+    track: algorithms
+    level: medium
+    type: multiple_choice
+    question: >-
+      A recursive DFS works on small inputs but fails on a path-shaped graph of 100,000 nodes.
+      In CPython, what goes wrong, and what is the usual fix?
+    choices:
+      - Nothing fails, because CPython optimises tail calls, so the graph is just slow to walk
+      - Passing the recursion limit (1000 by default) raises RecursionError; use an explicit stack
+      - RecursionError is raised; add @functools.cache so that repeated calls return at once
+      - The visited set raises MemoryError; use a list for it
+    answer: Passing the recursion limit (1000 by default) raises RecursionError; use an explicit stack
+    explanation: >-
+      CPython caps the call depth (see `sys.getrecursionlimit()`) and raises RecursionError
+      beyond it. An iterative DFS keeps its own stack in a list, so its depth is limited only by
+      memory.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r011
+    track: algorithms
+    level: hard
+    type: multiple_choice
+    question: >-
+      A variable-size sliding window finds the shortest subarray with a sum of at least k when
+      every number is positive. Why can it give wrong answers once negative numbers are allowed?
+    choices:
+      - It still works, because negative numbers only make the best window's sum a bit smaller
+      - The window's running sum can no longer be updated in constant time as the ends move
+      - A longer window may now sum to less, so there is no safe rule for moving either end
+      - The numbers must be sorted first, which breaks up the subarrays
+    answer: A longer window may now sum to less, so there is no safe rule for moving either end
+    explanation: >-
+      With only positive numbers, adding an item always raises the sum and dropping one always
+      lowers it, so once the window is valid it is safe to shrink it. In [1, -1, 5] with k = 5
+      the window stops shrinking at [-1, 5] and misses [5]; prefix sums with a monotonic deque
+      handle this case.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r012
+    track: algorithms
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      def pair_summing_to(nums, target):
+          left, right = 0, len(nums) - 1
+          while left < right:
+              total = nums[left] + nums[right]
+              if total == target:
+                  return nums[left], nums[right]
+              if total < target:
+                  left += 1
+              else:
+                  right -= 1
+          return None
+
+
+      print(pair_summing_to([1, 3, 5, 6, 8, 10], 14))
+    answer: (6, 8)
+    explanation: >-
+      On sorted data, a sum that is too small means `nums[left]` can't pair with anything still
+      in range, so `left` moves up; a sum that is too large moves `right` down. The pairs tried
+      are 1+10, 3+10, 5+10, 5+8 and 6+8, so the search takes O(n).
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r013
+    track: algorithms
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      from itertools import accumulate
+
+      nums = [5, 2, 7, 1, 3, 6]
+      prefix = [0, *accumulate(nums)]
+      print(prefix[5] - prefix[2])
+    answer: "11"
+    explanation: >-
+      `prefix[i]` is the sum of the first i items, so `prefix[j] - prefix[i]` equals
+      `sum(nums[i:j])`, here 7 + 1 + 3 = 11. After O(n) setup, every range-sum query takes O(1).
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r014
+    track: algorithms
+    level: hard
+    type: short
+    question: >-
+      To find the k largest of n numbers, you push each number onto a min-heap and pop the
+      smallest whenever the heap holds more than k items. What is the time complexity?
+    answer: O(n log k)
+    accept:
+      - O(nlogk)
+      - O(n log(k))
+      - O(n * log k)
+      - O(n*log k)
+      - n log k
+      - nlogk
+    explanation: >-
+      The heap never holds more than k + 1 items, so each push or pop costs O(log k), and each
+      of the n numbers causes at most one of each. That beats sorting everything, O(n log n),
+      when k is much smaller than n.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r015
+    track: algorithms
+    level: medium
+    type: output
+    question: >-
+      This simulates a dynamic array that doubles its capacity when it is full, and counts the
+      items copied during 16 appends. What does it print?
+    code: |
+      capacity, size, copied = 1, 0, 0
+      for _ in range(16):
+          if size == capacity:
+              copied += size
+              capacity *= 2
+          size += 1
+      print(copied)
+    answer: "15"
+    explanation: >-
+      The array grows when it holds 1, 2, 4 and 8 items, copying 1 + 2 + 4 + 8 = 15 items in
+      all. Doubling keeps the total copied below twice the number of appends, so each append
+      costs O(1) amortised.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r016
+    track: algorithms
+    level: easy
+    type: multiple_choice
+    question: >-
+      A graph has V nodes and E edges. How much space do an adjacency list and an adjacency matrix
+      use, in that order?
+    choices:
+      - O(E) and O(V + E)
+      - O(V²) and O(V + E)
+      - O(V + E) and O(V²)
+      - O(V * E) and O(V²)
+    answer: O(V + E) and O(V²)
+    explanation: >-
+      A list keeps one entry per node plus the neighbours that exist, while a matrix keeps a cell
+      for every pair of nodes. For a sparse graph the list is far smaller.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r017
+    track: algorithms
+    level: easy
+    type: output
+    question: What does this print?
+    code: |
+      edges = [(0, 1), (0, 2), (2, 3)]
+      graph = {node: [] for node in range(4)}
+      for a, b in edges:
+          graph[a].append(b)
+          graph[b].append(a)
+      print([len(graph[node]) for node in graph])
+    answer: "[2, 1, 2, 1]"
+    explanation: >-
+      Each undirected edge is added to both ends' lists, so a list's length is that node's degree.
+      The degrees add up to twice the number of edges.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r018
+    track: algorithms
+    level: easy
+    type: short
+    question: A directed graph can be topologically sorted only if it has no what?
+    answer: cycles
+    accept:
+      - cycle
+      - directed cycles
+      - directed cycle
+      - no cycles
+      - a cycle
+      - any cycles
+      - loops
+    explanation: >-
+      In a cycle every node would have to come before itself. A directed graph without cycles, a
+      DAG, always has at least one topological order.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r019
+    track: algorithms
+    level: medium
+    type: multiple_choice
+    question: Why can Dijkstra's algorithm give wrong distances when some edges have negative weights?
+    choices:
+      - It treats a node as final once taken, assuming no later path is cheaper
+      - Its priority queue can't order negative numbers, so those edges are skipped
+      - It works only on undirected graphs, and these edges are one-way
+      - A negative edge always forms a negative cycle, so the search never finishes
+    answer: It treats a node as final once taken, assuming no later path is cheaper
+    explanation: >-
+      The greedy step is safe only if extending a path can never make it cheaper. With negative
+      edges, use an algorithm such as Bellman-Ford instead.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r020
+    track: algorithms
+    level: medium
+    type: multiple_choice
+    question: >-
+      Undirected edges arrive one at a time, and between arrivals you must say whether two given
+      nodes are connected. Which structure fits best?
+    choices:
+      - A min-heap keyed by node number
+      - A balanced binary search tree
+      - A trie built from the edge list
+      - A union-find (disjoint set)
+    answer: A union-find (disjoint set)
+    explanation: >-
+      Union-find merges two groups and compares group roots in nearly constant amortised time when
+      it uses path compression and union by size or rank. A fresh BFS per question would cost
+      O(V + E).
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r021
+    track: algorithms
+    level: easy
+    type: short
+    question: >-
+      Which tree, branching on one character at a time, lets you walk to a prefix and then list
+      every stored word that starts with it?
+    answer: trie
+    accept:
+      - a trie
+      - prefix tree
+      - a prefix tree
+      - trie (prefix tree)
+    explanation: >-
+      Words with a shared prefix share a path from the root, so reaching the prefix takes one step
+      per character, however many words are stored.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r022
+    track: algorithms
+    level: medium
+    type: multiple_choice
+    question: In dynamic programming, how does tabulation differ from memoisation?
+    choices:
+      - Tabulation caches the calls made top-down; memoisation fills a table bottom-up
+      - Tabulation fills a table bottom-up; memoisation caches the calls made top-down
+      - Tabulation handles only one-dimensional states; memoisation handles any number
+      - Tabulation recomputes repeated subproblems; memoisation solves each one once
+    answer: Tabulation fills a table bottom-up; memoisation caches the calls made top-down
+    explanation: >-
+      Memoisation is recursion plus a cache, so it solves only the subproblems it reaches.
+      Tabulation solves them in dependency order with a loop, which avoids deep recursion.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r023
+    track: algorithms
+    level: medium
+    type: multiple_choice
+    question: What is the worst-case running time on a list `a` of n numbers, and when does it happen?
+    code: |
+      for i in range(len(a)):
+          for j in range(i + 1, len(a)):
+              if a[j] > a[i]:
+                  break
+    choices:
+      - O(n), since the inner loop always breaks early
+      - O(n²), for example when a is strictly increasing
+      - O(n²), for example when a is strictly decreasing
+      - O(n log n), since the breaks halve the work
+    answer: O(n²), for example when a is strictly decreasing
+    explanation: >-
+      The inner loop stops only at a larger number, and a decreasing list has none, so it runs
+      about n²/2 times in all. On an increasing list it breaks at once, giving O(n).
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r024
+    track: algorithms
+    level: medium
+    type: short
+    question: >-
+      How much extra memory, in big-O terms, does this use for a list of n numbers, not counting
+      the list itself? Assume n is within the recursion limit.
+    code: |
+      def total(nums, i=0):
+          if i == len(nums):
+              return 0
+          return nums[i] + total(nums, i + 1)
+    answer: O(n)
+    accept:
+      - linear
+      - O(n) stack space
+      - n
+      - O(n) space
+      - linear space
+    explanation: >-
+      Every call keeps its frame until the deeper calls return, so n + 1 frames are on the stack
+      at the deepest point. A loop would use O(1).
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r025
+    track: algorithms
+    level: medium
+    type: short
+    question: >-
+      Quickselect finds the k-th smallest of n items in O(n) time on average. What is its
+      worst-case time?
+    answer: O(n^2)
+    accept:
+      - O(n²)
+      - O(n**2)
+      - O(n*n)
+      - n^2
+      - n²
+      - quadratic
+    explanation: >-
+      If every pivot is the smallest or largest item left, each pass removes only one item, so the
+      work is n + (n - 1) + ... + 1. Picking pivots at random makes that very unlikely.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r026
+    track: algorithms
+    level: hard
+    type: output
+    question: What does this print?
+    code: |
+      nums = [3, 1, 2, 5, 4]
+      result = [-1] * len(nums)
+      stack = []
+      for i, value in enumerate(nums):
+          while stack and nums[stack[-1]] < value:
+              result[stack.pop()] = value
+          stack.append(i)
+      print(result)
+    answer: "[5, 2, 5, -1, -1]"
+    explanation: >-
+      The stack holds positions still waiting for a larger number, and their values never increase
+      from bottom to top. Each result is the next larger number to the right, found in O(n) total.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r027
+    track: algorithms
+    level: easy
+    type: multiple_choice
+    question: >-
+      You need to know whether an unsorted list of n ids holds a duplicate, and memory is not a
+      concern. Which approach is fastest on average for large n?
+    choices:
+      - Compare every pair of ids
+      - Sort, then compare neighbours
+      - Binary search the list for each id
+      - Add the ids to a set as you go
+    answer: Add the ids to a set as you go
+    explanation: >-
+      Set lookups and inserts are O(1) on average, so one pass costs O(n), against O(n log n) for
+      sorting. Binary search would need the list sorted first.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r028
+    track: algorithms
+    level: hard
+    type: multiple_choice
+    question: >-
+      To fit the most non-overlapping meetings into one room, you repeatedly take the compatible
+      meeting that ends first. Which argument shows that the first pick is safe?
+    choices:
+      - It is always the shortest meeting, so it uses the least time
+      - Swapping it for the first meeting of an optimal plan loses nothing
+      - It overlaps fewer meetings than any other, so it rules out the fewest
+      - Every optimal plan has to contain it, since no other meeting ends as soon
+    answer: Swapping it for the first meeting of an optimal plan loses nothing
+    explanation: >-
+      It ends no later than the meeting it replaces, so the rest of the plan still fits and the
+      count stays the same. This exchange argument then repeats for each later pick.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r029
+    track: algorithms
+    level: medium
+    type: multiple_choice
+    question: >-
+      In a linked list with a cycle, why must a pointer moving two nodes per step meet one moving
+      one node per step?
+    choices:
+      - Once both are in the cycle, the gap between them changes by one each step
+      - The cycle's length is always even, so the faster one cannot skip past
+      - The faster one covers twice the distance, so they must meet where the cycle begins
+      - The faster one goes round in half the time, so they meet again at the list's first node
+    answer: Once both are in the cycle, the gap between them changes by one each step
+    explanation: >-
+      Measured around the cycle, the distance from the fast pointer to the slow one shrinks by one
+      per step, so it must reach zero. This finds cycles using O(1) extra memory.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r030
+    track: algorithms
+    level: easy
+    type: output
+    question: What does this print?
+    code: |
+      tree = {1: [2, 3], 2: [4], 3: [5, 6], 4: [], 5: [], 6: []}
+      level = [1]
+      levels = []
+      while level:
+          levels.append(level)
+          level = [child for node in level for child in tree[node]]
+      print(levels)
+    answer: "[[1], [2, 3], [4, 5, 6]]"
+    explanation: >-
+      Each pass builds the whole next level from the current one, which is BFS one level at a
+      time. The loop ends when a level has no children.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r031
+    track: algorithms
+    level: medium
+    type: multiple_choice
+    question: Which pair of structures gives an LRU cache O(1) get and put on average?
+    choices:
+      - A hash map and a min-heap of access times
+      - A sorted list and a binary search
+      - A stack of keys and a queue of the values
+      - A hash map and a doubly linked list
+    answer: A hash map and a doubly linked list
+    explanation: >-
+      The map finds a key's node directly, and a doubly linked list can unlink that node and move
+      it to the front in O(1). The least recently used key is at the other end.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r032
+    track: algorithms
+    level: medium
+    type: output
+    question: What does this print?
+    code: |
+      rows = [("dee", 1), ("bo", 2), ("cy", 1), ("al", 2)]
+      rows.sort()
+      rows.sort(key=lambda row: row[1])
+      print([name for name, _ in rows])
+    answer: "['cy', 'dee', 'al', 'bo']"
+    explanation: >-
+      The second sort orders by number, and because it is stable, names with equal numbers keep
+      the alphabetical order from the first. An unstable sort could lose it.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r033
+    track: algorithms
+    level: easy
+    type: multiple_choice
+    question: When is counting sort a poor choice?
+    choices:
+      - When many of the keys are repeated several times
+      - When the list is already almost in sorted order
+      - When integer keys are spread over a huge range
+      - When the keys are small non-negative integers
+    answer: When integer keys are spread over a huge range
+    explanation: >-
+      Counting sort takes O(n + k) time and memory, where k is the size of the key range. A range
+      far larger than n makes the table of counts the main cost.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r034
+    track: algorithms
+    level: hard
+    type: output
+    question: What does this print?
+    code: |
+      def days_needed(loads, capacity):
+          days, used = 1, 0
+          for load in loads:
+              if used + load > capacity:
+                  days, used = days + 1, 0
+              used += load
+          return days
+
+
+      loads = [4, 2, 5, 3, 6]
+      low, high = max(loads), sum(loads)
+      while low < high:
+          mid = (low + high) // 2
+          if days_needed(loads, mid) <= 3:
+              high = mid
+          else:
+              low = mid + 1
+      print(low)
+    answer: "8"
+    explanation: >-
+      This binary searches the answer: a larger capacity never needs more days, so it finds the
+      smallest that fits in 3. With 8 the days are [4, 2], [5, 3] and [6]; 7 would need 4.
+    resources: [fcc-dsa-python, neetcode-roadmap]
+
+  - id: al-r035
+    track: algorithms
+    level: medium
+    type: short
+    question: >-
+      To keep the median of a stream of numbers with two heaps, which kind of heap holds the
+      smaller half?
+    answer: max-heap
+    accept:
+      - max heap
+      - a max-heap
+      - a max heap
+      - maxheap
+      - max
+      - maximum heap
+    explanation: >-
+      A max-heap of the smaller half and a min-heap of the larger half put the middle values at
+      the two tops. Keeping their sizes within one of each other makes each insert O(log n).
+    resources: [fcc-dsa-python, neetcode-roadmap]

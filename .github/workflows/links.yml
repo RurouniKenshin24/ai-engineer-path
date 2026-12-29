@@ -1,0 +1,23 @@
+name: Links
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"  # Mondays, 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linkcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false  # no later step pushes: leave no token in .git/config
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.11.8"  # the uv the lock file was made with
+      - run: uv sync --locked
+      - run: uv run practice dev linkcheck

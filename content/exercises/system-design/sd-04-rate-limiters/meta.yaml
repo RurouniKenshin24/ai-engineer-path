@@ -1,0 +1,9 @@
+id: sd-04-rate-limiters
+title: Rate limiters
+track: system-design
+pattern: token bucket and sliding window log, per key, with an injected clock
+level: medium
+est_minutes: 25
+language: python
+tags: [system-design, rate-limiting, reliability, clocks]
+resources: [api-gateway-throttling, sre-handling-overload]

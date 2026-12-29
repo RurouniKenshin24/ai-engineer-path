@@ -1,0 +1,20 @@
+id: s02-link-shortener
+order: 2
+title: Design a link shortener
+summary: Turning long links into short ones, at scale.
+est_minutes: 60
+checked: 2026-12-28
+prerequisites: [s01-caching]
+project:
+  title: Shorten your own links
+  brief: Build a small link shortener that stores its links in a file.
+  skills: [hashing, storage]
+design_prompts:
+  - id: dp-s02-link-shortener
+    prompt: Design a service that turns long links into short ones.
+    checklist:
+      - Says how short codes are made
+      - Says where links are stored
+      - Says how redirects stay fast
+      - Says what happens when a code is unknown
+      - Says how many links are expected

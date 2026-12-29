@@ -1,0 +1,5 @@
+description: >-
+  A new computer science graduate with a short resume, for a junior backend role. The
+  must-haves and the internship are shown; containers are not.
+match: strong
+lacks: [Docker]

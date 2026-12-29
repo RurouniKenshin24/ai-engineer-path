@@ -1,0 +1,42 @@
+id: t06-open-models-frameworks
+order: 6
+title: Open models and frameworks
+summary: Open-weight versus hosted models, the Hugging Face Hub, local inference, and when a framework helps.
+est_minutes: 60
+checked: 2026-12-26
+prerequisites:
+  [t01-llm-fundamentals, t02-calling-apis, t03-prompt-engineering, t04-structured-output-tools]
+prepare: [hf-llm-course-hub]
+resources:
+  [osi-open-source-ai, hf-model-cards, hf-optimize-llm, llama-cpp, vllm-docs, langchain-docs,
+   langgraph-docs, llamaindex-docs]
+exercise: ai-06-tiny-chain
+project:
+  title: Local versus hosted, on your own prompts
+  brief: >-
+    Pick a small open-weight instruction model that fits your machine, such as one with 3 to 8
+    billion parameters in a 4-bit GGUF file, and write down from its model card its licence, base
+    model, context length and chat template. Run it with a local runtime such as Ollama, llama.cpp
+    or LM Studio, and choose one hosted model to compare it with. Write 20 prompts from your own
+    work, such as sorting a ticket, pulling fields out of an email or rewriting a paragraph, each
+    with a note on what a passing answer must contain. Write one script that sends every prompt to
+    both models through the same OpenAI-compatible client, changing only the base URL, the key and
+    the model name, and records each reply, the time to the first token, the total time, the tokens
+    per second and, for the hosted model, the cost, from the response's token usage and the
+    provider's price list. Note the local machine's peak memory. Grade every answer pass or fail
+    against your notes, then run the local model again at 8 bits and compare. Write one page on
+    where the local model is good enough and where it is not, what each option would cost a month at
+    the traffic you expect, and which you would ship for each kind of prompt.
+  skills:
+    - reading a model card and checking a licence before use
+    - running an open-weight model locally and pointing a client at it
+    - measuring the memory, speed and quality of quantized models
+    - comparing local and hosted models on cost, latency and pass rate
+  stretch:
+    - Serve the same model with vLLM or SGLang on a rented GPU, and measure total tokens per
+      second with 1, 4 and 16 requests in flight at once.
+    - Call the same open model through two hosted providers, and compare its answers, speed and
+      price with each other and with your local run.
+    - Put the two models behind a fallback, local first and hosted second, once with your own
+      chain from this topic's exercise and once with a framework such as LangChain or Haystack,
+      and compare how much of each request you can still see and log.

@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Learner work and personal prep material (root-anchored: src/aep/prep/ is source)
+/workspace/
+/prep/
+*.db
+
+# Local tooling
+.superpowers/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+evals/results/raw/
+# DeepEval's folder, should it ever make one (evals/__init__.py turns off what would)
+.deepeval/

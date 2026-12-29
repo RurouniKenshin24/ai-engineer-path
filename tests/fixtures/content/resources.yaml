@@ -1,0 +1,13 @@
+resources:
+  - id: fcc-dsa-python
+    title: Learn Data Structures and Algorithms in Python with Visualizations
+    url: https://youtu.be/ybe6EGe_wjo
+    type: video
+    cost: free
+    topics: [algorithms, python]
+  - id: python-docs-tutorial
+    title: The Python Tutorial
+    url: https://docs.python.org/3/tutorial/
+    type: course
+    cost: free
+    topics: [python]

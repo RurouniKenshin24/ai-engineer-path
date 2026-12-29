@@ -1,0 +1,75 @@
+id: s14-search-autocomplete
+order: 14
+title: Search autocomplete
+summary: Search suggestions for a marketplace in six countries, from estimates, API and data model to the best 8 for every prefix, a daily build with safe publishing, trending and removals, and edge caching within a 100 ms budget.
+est_minutes: 75
+checked: 2026-12-28
+prerequisites:
+  [s01-estimates-and-scaling, s02-storing-data, s03-caching-and-queues,
+   s04-consistency-and-reliability, s05-url-shortener]
+prepare: [mdn-http-caching, nngroup-response-times]
+resources:
+  [es-suggesters, es-common-options, lucene-fst, lucene-wfst-suggester, algolia-typo-1,
+   algolia-typo-2, google-autocomplete-predictions, rfc9111-http-caching, rfc5861-stale-content,
+   cloudfront-expiration, cloudfront-custom-origin-behaviour, cloudfront-origin-failover,
+   cloudfront-origin-shield, cloudfront-quotas, cloudfront-pricing, postgres-replication,
+   book-sdi, book-ddia, system-design-primer]
+project:
+  title: Suggestions you can rebuild, roll back and time
+  brief: >-
+    Build a small suggestion service in any language you like. Take Wikipedia article titles
+    in one language as the suggestions and score them with a month of Wikimedia's public
+    pageview counts, keeping titles above a floor. Write two indexes behind one lookup
+    function: a radix tree that stores the best 12 entries at every node, and a sorted list
+    searched with two binary searches. Measure each one's memory, build time and 50th and
+    99th percentile lookup times for one- to six-letter prefixes. Serve the lookup over HTTP
+    with the cache key and `Cache-Control` headers from this topic, behind a caching proxy
+    such as Varnish or NGINX, and replay keystrokes taken from real titles, one request per
+    letter, to record the proxy's hit ratio by prefix length. Then make publishing safe: keep
+    versions in PostgreSQL or SQLite, start two builds at once and a late rerun of an older
+    one, and show with the conditional updates that only the newest goes live and that a
+    rollback stays put. Finally, block a title while the replay runs and time how long the
+    last response containing it takes to stop arriving, through the proxy and in a browser.
+    Finish with a one-page note comparing what you measured with your estimates and the
+    removal bound you worked out before you started.
+  skills:
+    - building a prefix index with the best entries cached at every node
+    - measuring a cache's hit ratio for keystroke traffic
+    - publishing data versions with conditional updates and a rollback
+    - bounding how long a removal takes through every cache layer
+  stretch:
+    - Add typo tolerance with an edit budget of one, keeping the first letter exact, and
+      measure what it costs at the 99th percentile for short and long prefixes.
+    - Add a trending overlay built from one day of hourly pageview files, and show a title
+      whose views jump appearing within one window step.
+    - Fold accents and case in one normal form, and find titles in your language where
+      folding makes two different words share a key.
+    - Answer misses from a function at the edge, such as a CDN's or a local runtime with a
+      memory cap, and work out how much of the index fits.
+design_prompts:
+  - id: dp-s14-search-autocomplete
+    prompt: >-
+      Search suggestions for an online marketplace in six European countries, each in its own
+      language, with about 40,000 sellers. As a shopper types in the search box of the app or
+      the website, a list of up to 8 suggested searches appears under it, drawn from what
+      other shoppers in that country searched in the last 28 days; tapping the empty box shows
+      a short list too. Assume 120 million searches a day across the six countries, about 7
+      suggestion requests per search, a busiest hour at 3 times the average rate and sale days
+      that double it. Two cloud regions in Europe run the service, and a CDN has locations in
+      all six countries. Nine keystrokes in ten must see a list within 100 ms, timed on the
+      device; 99.9% of requests each month must be answered, and the search box must work
+      even when suggestions don't. A search that at least 300 different shoppers in one
+      country make within 15 minutes must be suggested within 30 minutes, unless it is
+      filtered. Nothing may be suggested that fewer than 20 different shoppers searched, no
+      shopper's searches may be shown to another, and a suggestion that trust and safety
+      removes must disappear everywhere within 10 minutes. Small typos should still find
+      suggestions.
+    checklist:
+      - Estimates peak requests, the size of the index and of the search log, and says which numbers decide the design
+      - Chooses a prefix structure that returns the best 8 for any prefix without scanning, with its memory worked out, and names an alternative and when it wins
+      - Builds and scores the index from the search log, then validates, publishes and rolls it back with conditional updates so that no server serves a half-built or older index
+      - Gets a surge suggested within 30 minutes, step by step, and keeps scripted or coordinated searches from pushing suggestions in
+      - Chooses the edge cache key and Cache-Control headers, keeps anything personal out of shared caches, and sizes the origin for an empty or failed edge
+      - Splits the 100 ms into a budget for each step, network and app included, for a hit and for a miss, and says why the sum covers 9 keystrokes in 10
+      - Handles small typos with a bounded edit distance or corrections learnt from the log, and says what it costs
+      - Filters personal and unsafe text before publishing, enforces the 20-shopper floor, and removes a suggestion everywhere within 10 minutes even if a cache purge is missed

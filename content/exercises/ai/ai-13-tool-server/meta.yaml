@@ -1,0 +1,9 @@
+id: ai-13-tool-server
+title: Tool server
+track: ai
+pattern: a JSON-RPC handler with MCP error shapes, and loading skills on demand
+level: medium
+est_minutes: 25
+language: python
+tags: [mcp, json-rpc, tools, skills, protocols, exceptions]
+resources: [jsonrpc-spec, mcp-spec]

@@ -1,0 +1,81 @@
+id: s16-payment-ledger
+order: 16
+title: Payment system with a ledger
+summary: Payments for a marketplace of 30,000 shops, from estimates, money as integers and the API to a double-entry ledger and its invariants, the provider's states and webhooks, what exactly-once can mean, refunds bounded per shop, daily reconciliation and weekly payouts.
+est_minutes: 75
+checked: 2026-12-28
+prerequisites:
+  [s01-estimates-and-scaling, s02-storing-data, s03-caching-and-queues,
+   s04-consistency-and-reliability, s08-ticket-sale]
+prepare: [stripe-idempotency, openstax-journal-entries]
+resources:
+  [stripe-ledger-blog, square-books,
+   tigerbeetle-financial-accounting, tigerbeetle-account, iso-4217-six,
+   python-floating-point, stripe-currencies, stripe-paymentintent-lifecycle,
+   stripe-place-hold, stripe-webhooks, stripe-refunds, stripe-rate-limits,
+   stripe-payout-reconciliation, stripe-report-options,
+   adyen-idempotency, adyen-capture, adyen-refund, adyen-webhooks-handle,
+   adyen-webhooks-troubleshoot, adyen-settlement-details, postgres-replication,
+   aws-transactional-outbox]
+project:
+  title: A payment ledger you can reconcile
+  brief: >-
+    Build a small payment service for a marketplace, in any language you like, on PostgreSQL
+    or SQLite. Write a fake card provider yourself as a small HTTP stub, or use a real
+    provider's test mode only: it honours idempotency keys, authorizes, captures part of a
+    hold, cancels and refunds, and sends signed webhooks that you can make arrive late, twice,
+    out of order or never. Make it decline one call in ten, answer one in twenty only after
+    your client has timed out, and fail one refund in fifty a few simulated days after
+    accepting it. Have it write a daily settlement report as CSV, with fees and decimal
+    amounts, and a bank statement with each day's deposit. Keep a double-entry ledger of
+    accounts, entries and lines, with one posting function and a unique source key per
+    entry. Run 10,000 simulated baskets from two or three shops each, with partial captures
+    and partial refunds, while killing your workers at random. Then check in SQL that every
+    entry sums to zero, that no shop's refunds exceed its part of a payment, that clearing
+    accounts are empty once settled, and that no payment was captured twice. Finally,
+    inject three bugs, such as a dropped webhook, a refund made directly at the stub and a
+    fee rounded the wrong way, and show that your reconciliation finds each one. Finish
+    with a one-page note: the invariants, what each run found and the breaks it raised.
+  skills:
+    - modelling money movement as balanced, append-only double-entry postings
+    - keeping payments idempotent through retries, duplicate webhooks and crashes
+    - bounding partial refunds and deciding races with conditional updates
+    - reconciling a ledger against a provider's report and a bank statement
+  stretch:
+    - Keep a balance row on the receivable account, add 10 to 25 ms of latency to every
+      commit with a tool such as tc netem, and measure captures a second before and after
+      removing the row.
+    - Add the Japanese yen and the Bahraini dinar, with 0 and 3 decimals, and check that
+      every amount in the report converts to minor units exactly.
+    - Pay shops weekly from their available balances, have the stub bank return one
+      transfer in a hundred, and check that no shop is paid twice or left unpaid.
+    - Add chargebacks that arrive weeks after capture, and decide and test what a shop's
+      negative balance does to its next payout.
+design_prompts:
+  - id: dp-s16-payment-ledger
+    prompt: >-
+      An online marketplace of 30,000 independent shops and about 4 million buyers in six
+      European countries. A buyer pays once, in euros or pounds, for a basket from several
+      shops, through one third-party payment provider; the buyer is charged only once each
+      shop has confirmed what it can send, within 24 hours. The marketplace keeps 12% of each
+      sale and gives it back on refunded items. An ordinary day brings 240,000 baskets worth
+      €36 on average from 1.5 shops each, with the busiest hour at 3 times the average; a
+      yearly sale brings 1.2 million baskets in a day, with its busiest hour at 4 times that
+      day's average. Support refunds all or part of about 5% of shop orders, sometimes in
+      several steps. The provider sends webhooks and pays each day's takings, net of refunds
+      and fees, into the marketplace's bank account with a report of what each payout holds.
+      Shops are paid every Monday what is owed to them beyond a 14-day return window.
+      Never charge a buyer twice, or for items a shop can't send, and never refund more than
+      a shop's part of a payment. Record every movement of money so finance can explain every
+      cent, with nothing edited and nothing lost even if a region is lost. Pay each shop
+      exactly once a week, and match every line of the provider's reports and the bank
+      statement to the records by 10:00 each business day.
+    checklist:
+      - Estimates payments, ledger lines, report lines and the provider's calls at the peak, with stated assumptions, and sizes the provider's request limits from them
+      - Stores money as integers of the currency's minor unit with a currency code, and says how the commission is rounded so that every entry still balances
+      - Designs a double-entry ledger with typed accounts, entries whose lines sum to zero per currency, corrections by reversing entries only, and the postings for a capture, a fee, a settlement, a refund and a payout
+      - States the ledger's invariants and how each is enforced or checked, including one posting per source event and keeping a busy house account from becoming a bottleneck
+      - Makes payment idempotent from the buyer's retries to the provider, maps the provider's states to its own, decides races such as capture against cancel with conditional updates, and finishes every in-between state after a crash
+      - Handles webhooks that arrive late, twice, out of order or never, and says precisely what "exactly-once" can and can't mean here
+      - Bounds partial refunds per shop's part of a payment, and says what happens when a refund fails after the provider accepted it
+      - Reconciles daily against the provider's settlement report and the bank statement with matching keys, timing differences, kinds of break, reruns that change nothing and a person for real differences, and pays shops weekly without paying twice

@@ -1,0 +1,32 @@
+id: t01-llm-fundamentals
+order: 1
+title: LLM fundamentals
+summary: How models read and write tokens, and what that means for limits, cost and speed.
+est_minutes: 60
+checked: 2026-12-26
+prerequisites: []
+prepare: [karpathy-intro-llms]
+resources: [hf-bpe-tokenization, hf-llm-inference, book-ai-engineering]
+exercise: ai-01-token-budget
+project:
+  title: Three models, twenty prompts
+  brief: >-
+    Pick three hosted models that differ in size or provider, and write 20 prompts taken from work
+    you really do, such as summarising a ticket, extracting fields from an email or explaining an
+    error, each with a short note on what a good answer must contain. Write a script that sends
+    every prompt to every model with streaming on, and records for each call the input and output
+    tokens from the response's usage, the cost from the provider's published prices, the time to
+    the first token and the total time. Grade each answer pass or fail against your note, then
+    write up a one-page comparison of quality, cost per 1,000 requests and median and slowest
+    latency, ending with the model you would ship and why.
+  skills:
+    - reading token usage from API responses
+    - estimating cost from token counts and prices
+    - measuring time to first token and total latency
+    - choosing a model with evidence
+  stretch:
+    - Send each prompt three times per model and report how often the verdict changes.
+    - Put a long shared instruction block first, turn on prompt caching, and measure the change in
+      cost and time to first token.
+    - Write a simple rule that sends each prompt to one of the three models, and compare its pass
+      rate and cost with always using the largest.

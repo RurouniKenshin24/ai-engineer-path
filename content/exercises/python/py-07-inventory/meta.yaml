@@ -1,0 +1,9 @@
+id: py-07-inventory
+title: Inventory with dataclasses
+track: python
+pattern: dataclasses
+level: easy
+est_minutes: 10
+language: python
+tags: [dataclasses, immutability, sorting]
+resources: [python-docs-tutorial]

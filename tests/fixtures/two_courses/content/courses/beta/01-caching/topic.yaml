@@ -1,0 +1,11 @@
+id: s01-caching
+order: 1
+title: Caching
+summary: Keeping answers close so they come back fast.
+est_minutes: 30
+checked: 2026-12-28
+exercise: sd-99-cache
+project:
+  title: Measure a cache
+  brief: Put a cache in front of a slow function and measure its hit rate.
+  skills: [caching, measuring]

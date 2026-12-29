@@ -1,0 +1,9 @@
+id: py-03-flatten-config
+title: Flatten a nested config
+track: python
+pattern: comprehensions, recursion
+level: medium
+est_minutes: 15
+language: python
+tags: [recursion, dict, config]
+resources: [python-docs-tutorial]

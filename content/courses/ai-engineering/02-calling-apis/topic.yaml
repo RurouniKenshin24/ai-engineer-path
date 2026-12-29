@@ -1,0 +1,35 @@
+id: t02-calling-apis
+order: 2
+title: Calling LLM APIs
+summary: What a model API call sends and gets back, and how to stream, retry and test it safely.
+est_minutes: 60
+checked: 2026-12-26
+prerequisites: [t01-llm-fundamentals]
+prepare: [mdn-http-overview]
+resources: [mdn-sse, aws-backoff-jitter, sre-cascading-failures]
+exercise: ai-02-resilient-client
+project:
+  title: A streaming chat CLI
+  brief: >-
+    Write a terminal chat program that talks to one hosted model through a small adapter of your
+    own, so that the rest of the code never sees the provider's request or event format. It keeps
+    the conversation itself, sends the whole history on each turn, and prints the reply as it
+    streams in. Retry rate limits, overloads, timeouts and dropped streams with capped, jittered
+    backoff in one layer only, and turn the SDK's own retries off if you use one; tell the user
+    in one plain line when a retry happens, and show the provider's message and request ID for
+    any error you don't retry. Say so when a reply stops at the output limit or is refused, and
+    show the tokens and estimated cost after each turn. Read the key from the environment, never
+    print it, and test the adapter, the retries and the stream handling with fakes and saved
+    streams, with no network.
+  skills:
+    - building requests and reading responses for a model API
+    - assembling a streamed reply and spotting a cut-off stream
+    - retrying only what can succeed, with backoff and jitter
+    - handling stop reasons, timeouts and keys safely
+    - testing API code with fakes
+  stretch:
+    - Add a second provider behind the same adapter, chosen with a command-line option, and run
+      the same tests against both.
+    - Add an overall deadline per turn that includes retries, and a key press that cancels a
+      reply without retrying it.
+    - Trim or summarise the oldest turns when the conversation nears the model's context window.

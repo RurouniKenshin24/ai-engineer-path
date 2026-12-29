@@ -1,0 +1,81 @@
+id: s07-chat-app
+order: 7
+title: Chat app like WhatsApp
+summary: A messaging app for phones on patchy networks, from estimates, API and data model to gateways and a session registry, per-conversation order, receipts and offline delivery, group fan-out, presence, files, linked devices and what end-to-end encryption changes.
+est_minutes: 80
+checked: 2026-12-28
+prerequisites:
+  [s01-estimates-and-scaling, s02-storing-data, s03-caching-and-queues,
+   s04-consistency-and-reliability, s06-rate-limiter-service]
+prepare: [mdn-websockets-api]
+resources:
+  [rfc6455-websocket, signal-specifications, whatsapp-encryption-overview,
+   slack-real-time-messaging, android-doze, apns-sending-notifications, aws-backoff-jitter,
+   aws-transactional-outbox, redis-cluster-spec, redis-distributed-locks, book-sdi, book-ddia,
+   system-design-primer]
+project:
+  title: A chat server that loses nothing
+  brief: >-
+    Build a small chat backend in any language you like. Run two or three gateway processes
+    that hold WebSocket connections behind a load balancer you run yourself, such as HAProxy
+    or NGINX, with a session registry in Redis or Valkey. Keep conversations, their sequence
+    numbers and the send records in PostgreSQL or SQLite, and give every device an inbox
+    table. Write a client simulator that opens 5,000 devices for 2,000 users, some with a
+    second device, sends messages in one-to-one chats and in groups of 5 to 500 members, and
+    goes offline and back at random. Every device logs what it receives. Before running, write
+    down how many inbox writes one message to a 500-member group causes, and how many
+    reconnects a second your gateways must accept if one dies and clients retry with full
+    jitter over 20 seconds. Then kill one gateway in the middle of a run, once with jittered
+    retries and once with immediate ones, and record the reconnect rate and the delay from
+    send to delivery at the 50th and 99th percentiles. Finish with a checker that reads every
+    device's log and proves three things: no confirmed message is missing, none appears twice,
+    and every device shows each conversation in the same order. Write a one-page note with
+    your predictions against what you measured and every invariant the checker caught
+    breaking, with its cause.
+  skills:
+    - holding many long-lived connections and routing each message to the right one
+    - giving each conversation one order with an atomic sequence number
+    - making delivery at-least-once and display exactly-once, and proving it
+    - predicting, then measuring, a reconnect storm with and without jitter
+  stretch:
+    - Move groups over 50 members to store-once delivery, with gateways subscribed to group
+      channels and offline devices syncing from a cursor, then compare inbox writes and
+      reconnect sync time with the fan-out-on-write version.
+    - Make gateway A's cleanup delete the registry entry without checking the session ID,
+      reproduce the race where an online device stops getting live messages, and fix it with
+      a compare-and-delete script.
+    - Add presence subscribed only for open chats, with a 15-second wait before "offline",
+      and count the presence frames sent per minute against broadcasting every change to
+      every contact.
+    - Encrypt message bodies end to end with a vetted library, such as libsodium's public-key
+      boxes, so the server stores only ciphertext, then list every server feature you had to
+      drop or move to the client.
+design_prompts:
+  - id: dp-s07-chat-app
+    prompt: >-
+      A messaging app for phones, aimed at countries where many people have low-cost phones,
+      pay for mobile data in small bundles and lose signal often. People chat one to one and
+      in groups of up to 1,000 members, sending text, photos, voice notes, videos and
+      documents. Each account has a phone and may link up to five more devices, which must
+      work while the phone is off. Assume 120 million daily users with 1.4 devices each, 25
+      messages sent per user a day, 70% of them one to one; of group messages, 8 in 9 go to
+      groups of up to 50 members (7 other members on average) and 1 in 9 to bigger groups (200
+      on average). The busiest hour runs at 3 times the average, New Year's Eve at 10 times
+      for a few minutes, and up to 30 million devices are connected at once. 1 message in 10
+      carries a file of 250 KB on average, up to 100 MB. Users are served from three regions.
+      A message the sender's app shows as sent must reach every device of every recipient,
+      including a phone that is off for up to 21 days, and no device may show it twice.
+      Everyone in a conversation sees the same order. Delivery between connected devices in
+      one region takes under 1 second at the 99th percentile. Senders see delivered and read
+      receipts; users see online, last seen and typing, within privacy settings. Every chat is
+      end-to-end encrypted: servers hold ciphertext and routing data only, and delete a
+      message once every device has it. Messaging stays up in 99.99% of minutes each month.
+    checklist:
+      - Estimates peak sends, device copies, concurrent connections and file bandwidth, with stated assumptions
+      - Chooses a connection protocol, sizes the gateway tier, and shows how a message finds the gateway holding a device, including a stale registry entry after a reconnect
+      - Gives each conversation one order with sequence numbers assigned atomically with the message, makes retried sends harmless, and says how a device detects a gap
+      - Delivers to offline devices through a per-device inbox, a push that wakes the app, a sync on reconnect and deletion on acknowledgement, with expiry after 21 days
+      - Records delivered and read receipts without one row or frame per message per member, and keeps presence and typing from being broadcast to every contact
+      - Picks a fan-out strategy by group size with its write costs, and orders membership changes against messages
+      - Sends every message to each linked device and the sender's own other devices, and keeps files off the connections through an object store and a CDN
+      - Says what end-to-end encryption changes, such as per-device copies and device-list checks, prekeys for offline devices, sender keys for groups, and the search, history and content scanning the server can no longer do
