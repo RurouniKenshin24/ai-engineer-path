@@ -1,7 +1,8 @@
 # Contributing
 
-Thanks for helping. This guide covers setting up the dev tools, the checks to run, and the rules
-for writing exercises, courses and their topics, recall questions and resources.
+Thanks for helping. This guide covers setting up the dev tools, the checks to run, the rules for
+writing exercises, courses and their topics, recall questions and resources, how to add to what is
+already there, and how to send your change as a pull request.
 
 ## Setting up
 
@@ -503,6 +504,36 @@ checks these bounds:
 - medium: 40–60%
 - hard: 5–25%
 
+## Adding to existing content
+
+More explanation on a topic, another page, and more questions or exercises at any level are all
+welcome. The app keeps each learner's progress under ids and file names, so adding is safe but
+renaming is not.
+
+- **Never rename or reuse an id or a page file.** That covers exercise ids and their folders,
+  question ids, topic ids and folders, design prompt ids and page file names. A learner's solved
+  exercises, review cards, read pages, design files and workspace copies are kept under them, and a
+  rename loses that history for everyone.
+- **Give a new item the next free id.** A new question takes one more than the highest id on its
+  track, such as `sd-r142` after `sd-r141`. A new exercise takes the next number on its track.
+- **Fix a question in place, but don't change what it asks.** Clearer wording, a better explanation
+  or a corrected answer are fine. To ask something else, add a new question: the learners' review
+  history belongs to the old one.
+- **Add text to a page, or a page at the end.** Keep a page to 600 words; past that, add a page
+  after the topic's last one. A page in the middle would mean renumbering the pages after it,
+  which marks them unread. The topic's group in `course.yaml` sets how many pages it may have: 3
+  to 5 for AI engineering and the system design building blocks, 5 to 7 for the system design
+  interview problems. A topic at its maximum takes more text only within its pages.
+- **Date what you checked.** When you change a fact, set the topic's `checked` to the day you
+  checked it.
+- **Keep the mix.** Add questions and exercises at any level, but keep each kind near the mix in
+  [Levels and the overall mix](#levels-and-the-overall-mix). Write a course's multiple-choice
+  choices alike, in length and in whether they give a reason. `make test` checks both; see
+  [Checking content](#checking-content-practice-dev-validate).
+- **Ask first for something new.** Open an issue before writing a new topic or course, to agree on
+  its scope. Then follow [Writing a course](#writing-a-course) and
+  [Writing a course topic](#writing-a-course-topic).
+
 ## Originality
 
 - All lesson, project, exercise and recall text is original: nothing is copied from another course
@@ -524,6 +555,27 @@ checks these bounds:
   - `ci:` for the CI workflows
   - `chore:` for tooling
 - Run `make lint test validate` first. The pre-commit hooks run when you commit.
+
+## Sending a change
+
+`main` changes only through pull requests, and only the maintainer merges them.
+
+1. Fork the repository, then make a branch for your change, such as
+   `git switch -c content/caching-questions`.
+2. Make the change and run `make lint test validate`. Commit as [Commits](#commits) describes.
+3. Push the branch to your fork and open a pull request against `main`. Keep it to one topic, and
+   fill in the checklist the template gives you.
+4. CI runs the tests and a secrets scan. For a pull request from outside the project, the runs wait
+   until the maintainer approves them.
+5. Your branch must be up to date with `main` before it can be merged. If GitHub says it is out of
+   date, click **Update branch**, or rebase onto `main` and push again.
+6. The maintainer squash-merges it: your commits become one commit on `main`, named after the pull
+   request. So title the pull request the way you would a commit, such as
+   `content: add three hard questions on caching`.
+
+Open an issue before a large change, such as a new topic, course or feature, so no work is wasted.
+Report a security problem privately, as [SECURITY.md](SECURITY.md) explains, never in an issue or a
+pull request.
 
 By contributing, you agree that your contribution is licensed under the MIT licence, for code and
 content alike.
