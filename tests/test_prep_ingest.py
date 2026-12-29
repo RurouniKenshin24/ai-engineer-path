@@ -190,6 +190,14 @@ def test_linkedin_is_never_fetched(url):
     assert error.hint == PASTE
 
 
+@pytest.mark.parametrize(
+    "url",
+    ["https://notlinkedin.com/jobs/1", "https://linkedin.com.example.invalid/jobs/1"],
+)
+def test_a_name_that_only_looks_like_linkedin_is_not_refused(url):
+    check_url(url)
+
+
 @pytest.mark.parametrize("userinfo", ["sam:hunter2", "sam", ":hunter2", ""])
 def test_a_url_with_a_user_name_or_password_is_refused(userinfo):
     error = refused(f"https://{userinfo}@jobs.example.invalid/1")

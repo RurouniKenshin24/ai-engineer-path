@@ -139,7 +139,9 @@ def check_url(url: str, allow_http_hosts: frozenset[str] = frozenset()) -> None:
     # urllib decodes %xx in the host after these checks would have read it.
     if not host or "%" in parts.netloc:
         raise invalid
-    if host.rstrip(".").endswith("linkedin.com"):
+    # LinkedIn itself or a name under it (www., uk.), not one that only ends the same way.
+    site = host.rstrip(".")
+    if site == "linkedin.com" or site.endswith(".linkedin.com"):
         raise AEPError("LinkedIn pages aren't fetched.", hint=_PASTE)
     if parts.scheme != "https" and not (parts.scheme == "http" and host in allow_http_hosts):
         raise AEPError("Only https:// job pages are fetched.", hint=_PASTE)
